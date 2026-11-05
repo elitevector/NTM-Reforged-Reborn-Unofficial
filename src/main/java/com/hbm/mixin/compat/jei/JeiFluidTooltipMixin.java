@@ -5,15 +5,14 @@
 package com.hbm.mixin.compat.jei;
 
 import com.hbm.inventory.fluid.trait.FluidTraitTooltip;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * backport-fix: BF-031 NTM fluids are NeoForge fluids in ntm-next, so JEI shows them as its own
@@ -24,15 +23,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p>JEI's NeoForge FluidHelper is internal: targeted by name and require = 0, so a JEI version
  * with another signature just skips it instead of failing to start.
+ *
+ * <p>backport-fix: BF-138 wraps the whole method instead of injecting at its TAIL. JEI 19.70's
+ * build reuses local slot 0 ({@code this}) for the fluid's registry key inside getTooltip, so at
+ * the TAIL slot 0 is no longer {@code this} and the injected handler call failed verification
+ * (VerifyError "Bad type on operand stack", JEI and the game did not start). A method wrapper
+ * calls the untouched original first and adds the lines after it, whatever its locals are.
  */
 @Pseudo
 @Mixin(targets = "mezz.jei.neoforge.platform.FluidHelper", remap = false)
 public abstract class JeiFluidTooltipMixin {
 
-    @Inject(method = "getTooltip", at = @At("TAIL"), require = 0)
+    @WrapMethod(
+            method =
+                    "getTooltip(Ljava/util/List;Lnet/neoforged/neoforge/fluids/FluidStack;"
+                            + "Lnet/minecraft/world/item/TooltipFlag;)V",
+            require = 0)
     private void hbm$fluidTraits(
-            List<Component> tooltip, FluidStack ingredient, TooltipFlag flag, CallbackInfo ci) {
-        if (ingredient.isEmpty()) return;
+            List<Component> tooltip,
+            FluidStack ingredient,
+            TooltipFlag flag,
+            Operation<Void> original) {
+        original.call(tooltip, ingredient, flag);
+        if (tooltip == null || ingredient.isEmpty()) return;
         FluidTraitTooltip.addInfo(ingredient.getFluid(), tooltip::add);
     }
 }

@@ -168,6 +168,9 @@ from other projects and keep their own licenses:
 
 - `com.hbm.lib.neotransfer` — derived from NeoForge (the 26.2 transfer API), **LGPL-2.1**
 - `com.hbm.lib.crankshaft` — derived from CrankShaft (movblock's Flywheel port) and Flywheel, **MIT**
+- Original NTM: DE assets (such as the Create electric motors) are **not** under the LGPL: they may be used
+  in modpacks, addons, resource packs, media and forks of NTM: DE, but not copied into other mods — see
+  [`LICENSES/LicenseRef-NTM-DE-Assets.txt`](LICENSES/LicenseRef-NTM-DE-Assets.txt)
 
 See [`NOTICE.md`](NOTICE.md) and [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES) for details.
 

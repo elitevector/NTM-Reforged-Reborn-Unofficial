@@ -138,20 +138,24 @@ public final class PonderOilScenes {
         scene.overlay().chaseBoundingBoxOutline(color, pos, new AABB(pos), ticks);
     }
 
+    // Camera: Ponder's default view shows the north and west faces; rotateCameraY(-90) turns it to the
+    // south-west, +90 to the north-east, +45 looks straight at the north side.
+
     // ---- Oil Derrick -----------------------------------------------------------------------------
 
     public static void oilDerrick(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("oil_derrick", "Pumping Oil with the Oil Derrick");
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.5f); // 3 layers of ground + 10-block derrick
-        scene.setSceneOffsetY(-1f);
+        scene.scaleSceneView(0.42f); // 3 layers of ground + the derrick, texts at its upper half in view
+        scene.setSceneOffsetY(-2f);
         BlockPos core = util.grid().at(3, 4, 3);
         BlockPos cableEnd = util.grid().at(2, 4, 3);
         BlockPos oilDuct = util.grid().at(3, 4, 1);
         BlockPos gasDuct = util.grid().at(5, 4, 3);
         BlockPos deposit = util.grid().at(3, 1, 3);
-        // MachineOilWell footprint 3x10x3 around the core; its bottom layer has cells only at the corners,
-        // the ports are the core's four horizontal faces, so (2,4,3) (3,4,2) (4,4,3) touch the core
+        Vec3 body = util.vector().of(3.5, 7.0, 2.0);
+        // MachineOilWell's bottom layer has cells only at the corners; the ports are the core's four
+        // horizontal faces, so (2,4,3) (3,4,2) (4,4,3) touch the core
         for (int x = 0; x <= 2; x++) rewireCable(scene, util.grid().at(x, 4, 3), Direction.EAST, Direction.WEST);
         for (int z = 0; z <= 2; z++) rewireDuct(scene, util.grid().at(3, 4, z), Direction.NORTH, Direction.SOUTH);
         for (int x = 4; x <= 6; x++) rewireDuct(scene, util.grid().at(x, 4, 3), Direction.EAST, Direction.WEST);
@@ -163,8 +167,8 @@ public final class PonderOilScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The Oil Derrick drills down to underground Oil Deposits and pumps up Crude Oil and Natural Gas. Place it right above the oil; it takes up 3x3x10 blocks.")
-                .pointAt(util.vector().of(3.5, 7.0, 2.0))
+                .text("The Oil Derrick drills down to underground Oil Deposits and pumps up Crude Oil and Natural Gas. Place it right above the oil.")
+                .pointAt(body)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
@@ -216,7 +220,10 @@ public final class PonderOilScenes {
         scene.world().showSection(util.select().fromTo(3, 4, 0, 3, 4, 2), Direction.SOUTH);
         scene.idle(10);
         scene.world().showSection(util.select().fromTo(4, 4, 3, 6, 4, 3), Direction.WEST);
-        scene.idle(15);
+        scene.idle(10);
+        // the gas duct leaves to the east: look from the north-east
+        scene.rotateCameraY(90);
+        scene.idle(25);
         scene.overlay().showControls(util.vector().centerOf(oilDuct), Pointing.DOWN, 50).withItem(typedDuct(NTMFluids.OIL));
         scene.overlay().showControls(util.vector().centerOf(gasDuct), Pointing.DOWN, 50).withItem(typedDuct(NTMFluids.GAS));
         scene.idle(10);
@@ -229,19 +236,21 @@ public final class PonderOilScenes {
 
         scene.overlay().showText(100)
                 .colored(PonderPalette.RED)
-                .text("It stops as soon as either of its 64,000 mB tanks is full. Keep the gas flowing too, or burn it off in a Flare Stack.")
+                .text("It stops as soon as either of its tanks is full. Keep the gas flowing too, or burn it off in a Flare Stack.")
                 .pointAt(util.vector().centerOf(gasDuct))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
 
+        scene.rotateCameraY(-90);
+        scene.idle(25);
         scene.overlay().showControls(util.vector().of(3.5, 9.0, 2.0), Pointing.LEFT, 70).rightClick()
                 .withItem(item("upgrade_afterburn_1"));
         scene.idle(10);
         scene.overlay().showText(110)
                 .colored(PonderPalette.BLUE)
                 .text("Its three upgrade slots take Speed, Power Saving, Overdrive and Afterburner upgrades, up to level 3. The Afterburner burns some of the gas to power the derrick.")
-                .pointAt(util.vector().of(3.5, 7.0, 2.0))
+                .pointAt(body)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
@@ -249,7 +258,7 @@ public final class PonderOilScenes {
         scene.overlay().showText(90)
                 .colored(PonderPalette.RED)
                 .text("Careful: an explosion hitting a derrick with oil or gas inside sets off a much bigger blast.")
-                .pointAt(util.vector().of(3.5, 7.0, 2.0))
+                .pointAt(body)
                 .placeNearTarget();
         scene.idle(100);
         scene.markAsFinished();
@@ -260,66 +269,83 @@ public final class PonderOilScenes {
     public static void pumpjack(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("pumpjack", "Pumping Oil with the Pumpjack");
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.8f);
-        BlockPos core = util.grid().at(7, 1, 4);
-        // MachinePumpjack, facing north: 7x4 base from x 1 to 7, ports on the long sides
+        scene.scaleSceneView(0.6f); // 3 layers of ground + the pumpjack
+        scene.setSceneOffsetY(-1f);
+        BlockPos core = util.grid().at(7, 4, 4);
+        // MachinePumpjack, facing north: the base runs from x 1 to x 7, the ports are on the long sides
         BlockPos[] ports = {
-                util.grid().at(5, 1, 3), util.grid().at(3, 1, 3),
-                util.grid().at(5, 1, 5), util.grid().at(3, 1, 5)
+                util.grid().at(5, 4, 3), util.grid().at(3, 4, 3),
+                util.grid().at(5, 4, 5), util.grid().at(3, 4, 5)
         };
-        BlockPos cable = util.grid().at(5, 1, 1);
-        BlockPos oilDuct = util.grid().at(3, 1, 1);
-        BlockPos gasDuct = util.grid().at(3, 1, 7);
+        BlockPos cable = util.grid().at(5, 4, 1);
+        BlockPos oilDuct = util.grid().at(3, 4, 1);
+        BlockPos gasDuct = util.grid().at(3, 4, 7);
+        Vec3 body = util.vector().of(4.5, 6.0, 4.0);
         for (int z = 0; z <= 2; z++) {
-            rewireCable(scene, util.grid().at(5, 1, z), Direction.NORTH, Direction.SOUTH);
-            rewireDuct(scene, util.grid().at(3, 1, z), Direction.NORTH, Direction.SOUTH);
-            rewireDuct(scene, util.grid().at(3, 1, z + 6), Direction.NORTH, Direction.SOUTH);
+            rewireCable(scene, util.grid().at(5, 4, z), Direction.NORTH, Direction.SOUTH);
+            rewireDuct(scene, util.grid().at(3, 4, z), Direction.NORTH, Direction.SOUTH);
+            rewireDuct(scene, util.grid().at(3, 4, z + 6), Direction.NORTH, Direction.SOUTH);
         }
+        Selection cut = util.select().fromTo(0, 1, 0, 8, 3, 3); // ground in front of the drill column
 
         scene.showBasePlate();
         scene.idle(0xA);
+        scene.world().showSection(util.select().fromTo(0, 1, 0, 8, 3, 8), Direction.UP);
+        scene.idle(15);
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(15);
         // BlockEntityMachinePumpjack#tickClient turns the rotor by speed while indicator == 0;
         // the server sends 5 without upgrades (#writeDrillState)
         scene.world().modifyBlockEntity(core, BlockEntityMachinePumpjack.class, be -> be.speed = 5f);
         scene.idle(10);
+        // cut-away as in the derrick scene, only for the picture: the drill column under the core
+        scene.world().hideSection(cut, Direction.NORTH);
+        scene.idle(15);
         scene.overlay().showText(110)
                 .text("The Pumpjack works like the Oil Derrick: placed above oil and powered, it drills down under this end and pumps up Crude Oil and Natural Gas.")
-                .pointAt(util.vector().blockSurface(core, Direction.NORTH))
+                .pointAt(util.vector().blockSurface(util.grid().at(7, 3, 4), Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(120);
+        scene.idle(15);
+        scene.world().setBlock(util.grid().at(7, 3, 4), block("oil_pipe"), true);
+        scene.idle(25);
+        scene.world().setBlock(util.grid().at(7, 2, 4), block("oil_pipe"), true);
+        scene.idle(80);
+        scene.world().showSection(cut, Direction.SOUTH);
+        scene.idle(20);
 
         scene.overlay().showText(110)
                 .colored(PonderPalette.BLUE)
                 .text("It is faster: every 25 ticks it pumps 750 mB of Crude Oil and 50 to 250 mB of Natural Gas, three times as much oil per tick as the derrick.")
-                .pointAt(util.vector().of(4.5, 3.0, 4.0))
+                .pointAt(body)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
 
         for (BlockPos port : ports) outline(scene, PonderPalette.GREEN, port, 110);
         scene.idle(10);
-        scene.world().showSection(util.select().fromTo(5, 1, 0, 5, 1, 2), Direction.SOUTH);
+        scene.world().showSection(util.select().fromTo(5, 4, 0, 5, 4, 2), Direction.SOUTH);
         scene.idle(15);
         scene.overlay().showText(100)
-                .text("Cables and ducts connect to four ports, two on each long side of its base. It draws 200 HE per tick and stores up to 250,000 HE.")
+                .text("Cables and ducts connect to four ports, two on each long side of its base. It draws 200 HE per tick.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
 
-        scene.world().showSection(util.select().fromTo(3, 1, 0, 3, 1, 2), Direction.SOUTH);
+        scene.world().showSection(util.select().fromTo(3, 4, 0, 3, 4, 2), Direction.SOUTH);
         scene.idle(10);
-        scene.world().showSection(util.select().fromTo(3, 1, 6, 3, 1, 8), Direction.NORTH);
-        scene.idle(15);
+        scene.world().showSection(util.select().fromTo(3, 4, 6, 3, 4, 8), Direction.NORTH);
+        scene.idle(10);
+        // the gas duct is on the far (south) side: look from the south-west
+        scene.rotateCameraY(-90);
+        scene.idle(25);
         scene.overlay().showControls(util.vector().centerOf(oilDuct), Pointing.DOWN, 50).withItem(typedDuct(NTMFluids.OIL));
         scene.overlay().showControls(util.vector().centerOf(gasDuct), Pointing.DOWN, 50).withItem(typedDuct(NTMFluids.GAS));
         scene.idle(10);
         scene.overlay().showText(100)
                 .text("Oil and gas share these ports: give one duct the Crude Oil type and another the Natural Gas type.")
-                .pointAt(util.vector().centerOf(oilDuct))
+                .pointAt(util.vector().centerOf(gasDuct))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
@@ -327,19 +353,21 @@ public final class PonderOilScenes {
         scene.overlay().showText(90)
                 .colored(PonderPalette.GREEN)
                 .text("A deposit runs dry with only a 2.5%% chance per pump, half as often as under a derrick.")
-                .pointAt(util.vector().blockSurface(core, Direction.NORTH))
+                .pointAt(body)
                 .placeNearTarget();
         scene.idle(100);
 
         scene.overlay().showText(90)
                 .colored(PonderPalette.RED)
-                .text("Like the derrick, it stops as soon as either of its 64,000 mB tanks is full.")
+                .text("Like the derrick, it stops as soon as either of its tanks is full.")
                 .pointAt(util.vector().centerOf(gasDuct))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(100);
 
-        scene.overlay().showControls(util.vector().of(4.5, 4.0, 4.5), Pointing.DOWN, 70).rightClick()
+        scene.rotateCameraY(90);
+        scene.idle(25);
+        scene.overlay().showControls(util.vector().of(4.5, 7.0, 4.5), Pointing.DOWN, 70).rightClick()
                 .withItem(item("upgrade_speed_1"));
         scene.idle(10);
         // speed 5 + 2 per Speed level (#writeDrillState): level 3
@@ -347,7 +375,7 @@ public final class PonderOilScenes {
         scene.overlay().showText(110)
                 .colored(PonderPalette.BLUE)
                 .text("It takes the same upgrades as the derrick: Speed, Power Saving, Overdrive and Afterburner. Speed and Overdrive also make it pump faster.")
-                .pointAt(util.vector().of(4.5, 3.0, 4.0))
+                .pointAt(body)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
@@ -359,21 +387,24 @@ public final class PonderOilScenes {
     public static void oilRefinery(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("oil_refinery", "Refining Oil");
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.6f); // 9-block refinery
-        scene.setSceneOffsetY(-1f);
+        scene.scaleSceneView(0.48f); // tall refinery, texts at its upper half in view
+        scene.setSceneOffsetY(-2f);
         BlockPos refinery = util.grid().at(6, 1, 4);
         BlockPos firebox = util.grid().at(2, 1, 4);
         BlockPos boiler = util.grid().at(2, 2, 4);
-        Vec3 front = util.vector().of(6.5, 4.0, 3.0); // north face of the 3x9x3 footprint
+        BlockPos hotOil = util.grid().at(4, 1, 3);
+        BlockPos cable = util.grid().at(5, 1, 7);
+        Vec3 front = util.vector().of(6.5, 4.0, 3.0); // north face of the refinery
         // MachineRefinery ports: the bottom corners, outer faces only (fluidFaces excludes DOWN)
         BlockPos[] corners = {
                 util.grid().at(5, 1, 3), util.grid().at(7, 1, 3),
                 util.grid().at(5, 1, 5), util.grid().at(7, 1, 5)
         };
         rewireDuct(scene, util.grid().at(0, 2, 4), Direction.EAST, Direction.WEST);
+        // hot crude oil: boiler east port (3,2,4) -> along the north edge of the gap -> corner (5,1,3), west face
         rewireDuct(scene, util.grid().at(4, 2, 4), Direction.WEST, Direction.DOWN);
-        rewireDuct(scene, util.grid().at(4, 1, 4), Direction.UP, Direction.SOUTH);
-        rewireDuct(scene, util.grid().at(4, 1, 5), Direction.NORTH, Direction.EAST);
+        rewireDuct(scene, util.grid().at(4, 1, 4), Direction.UP, Direction.NORTH);
+        rewireDuct(scene, hotOil, Direction.SOUTH, Direction.EAST);
         for (int z = 0; z <= 2; z++) {
             rewireDuct(scene, util.grid().at(5, 1, z), Direction.NORTH, Direction.SOUTH);
             rewireDuct(scene, util.grid().at(7, 1, z), Direction.NORTH, Direction.SOUTH);
@@ -387,7 +418,7 @@ public final class PonderOilScenes {
         scene.world().showSection(util.select().position(refinery), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Oil Refinery splits hot oil into four products. It takes up 3x3x9 blocks.")
+                .text("The Oil Refinery splits hot oil into four fluid products and a solid byproduct.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -399,14 +430,17 @@ public final class PonderOilScenes {
         scene.idle(10);
         scene.world().showSection(util.select().position(0, 2, 4), Direction.EAST);
         scene.idle(5);
-        scene.world().showSection(util.select().fromTo(4, 1, 4, 4, 2, 5), Direction.DOWN);
-        scene.idle(15);
-        scene.overlay().showControls(util.vector().of(2.5, 4.0, 3.0), Pointing.LEFT, 60).rightClick()
+        scene.world().showSection(util.select().fromTo(4, 1, 3, 4, 2, 4), Direction.DOWN);
+        scene.idle(10);
+        // look straight at the north side: the duct in the gap between boiler and refinery is in view
+        scene.rotateCameraY(45);
+        scene.idle(25);
+        scene.overlay().showControls(util.vector().of(2.5, 4.0, 3.0), Pointing.DOWN, 60).rightClick()
                 .withItem(identifier(NTMFluids.OIL));
         scene.idle(10);
         scene.overlay().showText(110)
                 .text("It cannot use Crude Oil directly. Heat it into Hot Crude Oil first in a Boiler set to Crude Oil, then pipe that into the refinery.")
-                .pointAt(util.vector().of(2.5, 3.5, 3.0))
+                .pointAt(util.vector().centerOf(hotOil))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
@@ -420,16 +454,20 @@ public final class PonderOilScenes {
                 .attachKeyFrame();
         scene.idle(110);
 
+        // the cable comes in from the south: look from the south-west
+        scene.rotateCameraY(-135);
+        scene.idle(30);
         scene.world().showSection(util.select().fromTo(5, 1, 6, 5, 1, 8), Direction.NORTH);
         scene.idle(15);
-        scene.overlay().showText(120)
-                .colored(PonderPalette.BLUE)
-                .text("Each tick it turns 100 mB of Hot Crude Oil into 50 mB of Heavy Oil, 25 mB of Naphtha, 15 mB of Light Oil and 10 mB of Petroleum Gas, using 5 HE.")
-                .pointAt(front)
+        scene.overlay().showText(90)
+                .text("It needs only 5 HE per tick while it works.")
+                .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(130);
+        scene.idle(100);
 
+        scene.rotateCameraY(90);
+        scene.idle(25);
         scene.world().showSection(util.select().fromTo(5, 1, 0, 5, 1, 2), Direction.SOUTH);
         scene.world().showSection(util.select().fromTo(7, 1, 0, 7, 1, 2), Direction.SOUTH);
         scene.idle(10);
@@ -440,7 +478,8 @@ public final class PonderOilScenes {
                 .withItem(typedDuct(NTMFluids.HEAVYOIL));
         scene.idle(10);
         scene.overlay().showText(120)
-                .text("All four products leave through the same ports, so give each output duct the type of one product. If any 24,000 mB output tank fills up, the refinery stops.")
+                .colored(PonderPalette.BLUE)
+                .text("Hot Crude Oil comes out as Heavy Oil, Naphtha, Light Oil and Petroleum Gas, all through the same ports: give each output duct the type of one product. If any output tank fills up, the refinery stops.")
                 .pointAt(util.vector().centerOf(util.grid().at(5, 1, 1)))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -449,7 +488,7 @@ public final class PonderOilScenes {
         scene.overlay().showControls(util.vector().of(6.5, 6.0, 3.0), Pointing.LEFT, 60).withItem(item("sulfur"));
         scene.idle(10);
         scene.overlay().showText(90)
-                .text("Every 1,000 mB of Hot Crude Oil also leaves 1 Sulfur in its solid output slot.")
+                .text("Hot Crude Oil also leaves Sulfur in its solid output slot.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(100);
@@ -499,8 +538,10 @@ public final class PonderOilScenes {
     public static void fractionTower(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fraction_tower", "Splitting Fluids in the Fractioning Tower");
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.6f); // up to 11 blocks of stacked towers
-        scene.setSceneOffsetY(-1f);
+        // scaleSceneView is not an instruction (PonderSceneBuilder sets PonderScene.scaleFactor once), so the
+        // scale is chosen for the tallest step: four stacked segments with a separator, 11 blocks
+        scene.scaleSceneView(0.4f);
+        scene.setSceneOffsetY(-2f);
         BlockPos bottom = util.grid().at(3, 1, 3);
         BlockPos middle = util.grid().at(3, 4, 3);
         BlockPos top = util.grid().at(3, 7, 3);
@@ -519,7 +560,7 @@ public final class PonderOilScenes {
         scene.world().showSection(util.select().position(bottom), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The Fractioning Tower splits one fluid into exactly two. It is 3x3x3 blocks and needs neither power nor heat.")
+                .text("The Fractioning Tower splits one fluid into exactly two. It needs neither power nor heat.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -538,24 +579,29 @@ public final class PonderOilScenes {
 
         scene.overlay().showText(100)
                 .colored(PonderPalette.BLUE)
-                .text("Every 10 ticks it splits 100 mB of input. Heavy Oil gives 30 mB of Bitumen and 70 mB of Industrial Oil.")
+                .text("Every 10 ticks it splits a batch of its input. Heavy Oil, for example, becomes Bitumen and Industrial Oil.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(110);
 
-        for (BlockPos port : ports) outline(scene, PonderPalette.GREEN, port, 110);
+        for (BlockPos port : ports) outline(scene, PonderPalette.GREEN, port, 140);
         scene.world().showSection(util.select().fromTo(0, 1, 3, 1, 1, 3), Direction.EAST);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(3, 1, 0, 3, 1, 1), Direction.SOUTH);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(3, 1, 5, 3, 1, 6), Direction.NORTH);
         scene.idle(10);
+        // one duct leaves to the south: look from the south-west, then back
+        scene.rotateCameraY(-90);
+        scene.idle(25);
         scene.overlay().showText(110)
                 .text("Ducts connect to the middle block of each side of its bottom layer. The input and both products share these ports, so give each duct its type.")
-                .pointAt(util.vector().centerOf(util.grid().at(1, 1, 3)))
+                .pointAt(util.vector().centerOf(util.grid().at(3, 1, 5)))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
+        scene.rotateCameraY(90);
+        scene.idle(25);
 
         scene.world().showSection(util.select().position(middle), Direction.DOWN);
         scene.idle(15);
@@ -579,7 +625,7 @@ public final class PonderOilScenes {
         scene.idle(110);
 
         // BlockEntityMachineFractionTower#tickServer only links to a tower exactly 3 blocks above;
-        // a 1-block separator in between breaks the link
+        // a separator in between breaks the link
         scene.world().hideSection(util.select().position(top), Direction.UP);
         scene.idle(20);
         scene.world().setBlock(top, block("fraction_spacer"), false);
@@ -600,12 +646,12 @@ public final class PonderOilScenes {
     public static void flareStack(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("flare_stack", "Burning Gas in the Flare Stack");
         scene.configureBasePlate(0, 0, 5);
-        scene.scaleSceneView(0.55f); // 12-block stack
-        scene.setSceneOffsetY(-1f);
+        scene.scaleSceneView(0.38f); // the tall stack, its flame and the texts at its tip in view
+        scene.setSceneOffsetY(-2f);
         BlockPos core = util.grid().at(2, 1, 2);
         BlockPos duct = util.grid().at(0, 1, 2);
         BlockPos cable = util.grid().at(2, 1, 0);
-        Vec3 front = util.vector().of(2.5, 5.0, 1.0); // north face of the 3x12x3 footprint
+        Vec3 front = util.vector().of(2.5, 5.0, 1.0); // north face of the stack
         Vec3 tip = util.vector().of(2.5, 12.9, 2.5);   // the flame sits at y + 11.75
         // MachineGasFlare ports: the middle block of each side of the bottom layer
         rewireDuct(scene, duct, Direction.EAST, Direction.WEST);
@@ -616,7 +662,7 @@ public final class PonderOilScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The Flare Stack gets rid of fluids you have no use for, such as surplus Natural Gas. It is 3x3 blocks wide and 12 blocks tall.")
+                .text("The Flare Stack gets rid of fluids you have no use for, such as surplus Natural Gas.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -683,12 +729,12 @@ public final class PonderOilScenes {
 
         scene.world().showSection(util.select().position(cable), Direction.SOUTH);
         scene.idle(15);
-        scene.overlay().showText(100)
-                .text("Power leaves through the same ports into cables, or charges a battery in its slot. It stores up to 100,000 HE.")
+        scene.overlay().showText(90)
+                .text("The power leaves through the same ports into cables.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(110);
+        scene.idle(100);
 
         scene.overlay().showControls(util.vector().of(2.5, 3.0, 1.0), Pointing.LEFT, 60).rightClick()
                 .withItem(item("upgrade_effect_1"));

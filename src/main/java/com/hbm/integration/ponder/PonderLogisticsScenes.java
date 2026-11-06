@@ -121,7 +121,7 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Tank stores up to 256,000 mB of a single fluid. It takes up 5x3x3 blocks.")
+                .text("The Tank stores up to 256,000 mB of a single fluid.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -142,13 +142,18 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().position(duct), Direction.DOWN);
         scene.idle(10);
         for (BlockPos port : ports)
-            scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, port, new AABB(port), 110);
+            scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, port, new AABB(port), 190);
         scene.overlay().showText(100)
                 .text("Ducts connect only to its four ports: on both long sides of the bottom layer, one block in from each end.")
                 .pointAt(util.vector().blockSurface(ports[0], Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(110);
+        scene.idle(80);
+        // the other two ports are on the south side: look from the south-west, then back
+        scene.rotateCameraY(-90);
+        scene.idle(60);
+        scene.rotateCameraY(90);
+        scene.idle(40);
 
         scene.overlay().showControls(top, Pointing.DOWN, 60).rightClick();
         scene.idle(10);
@@ -270,7 +275,7 @@ public final class PonderLogisticsScenes {
         scene.idle(15);
         scene.overlay().showControls(util.vector().topOf(ejector), Pointing.DOWN, 70).withItem(item("upgrade_ejector_1"));
         scene.overlay().showText(110)
-                .text("The Conveyor Ejector takes items out of the container behind it and puts them on the belt: 1 item per second, up to 64 items every 2 ticks with its upgrades.")
+                .text("The Conveyor Ejector takes items out of the container behind it and puts them on the belt. Upgrades make it faster and let it move whole stacks.")
                 .pointAt(util.vector().blockSurface(ejector, Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -281,7 +286,7 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().position(target), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(110)
-                .text("At the end of the line, a Conveyor Inserter puts the items into the container or machine behind it. Whatever does not fit waits in its own 21 slots.")
+                .text("At the end of the line, a Conveyor Inserter puts the items into the container or machine behind it. Whatever does not fit waits in its own inventory.")
                 .pointAt(util.vector().blockSurface(inserter, Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -373,7 +378,7 @@ public final class PonderLogisticsScenes {
                 .placeNearTarget();
         scene.idle(103);
         scene.overlay().showText(100)
-                .text("Right-click a template slot to choose how it matches ingredients: the exact item, any variant of it, or an item tag.")
+                .text("Right-click a template slot to choose how it matches ingredients: the exact item, any variant of it, or any item from a matching group.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(110);
@@ -390,12 +395,15 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 2, 2), Direction.EAST);
         scene.idle(15);
         scene.overlay().showText(90)
-                .text("Every craft uses 100 HE. It stores 10,000 HE from a cable or from a battery in its slot.")
+                .text("Every craft uses 100 HE, so connect a cable.")
                 .pointAt(util.vector().centerOf(cableIn))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(100);
 
+        // the hopper below hands the product to a chest on the east: look from the north-east
+        scene.rotateCameraY(90);
+        scene.idle(20);
         scene.overlay().showText(100)
                 .colored(PonderPalette.GREEN)
                 .text("The product lands in the output slot. Pull it out from any side, for example with a hopper below.")
@@ -403,9 +411,11 @@ public final class PonderLogisticsScenes {
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
+        scene.rotateCameraY(-90);
+        scene.idle(20);
         scene.overlay().showText(100)
                 .colored(PonderPalette.BLUE)
-                .text("It has no redstone control: it crafts, up to once per tick, whenever it has power, ingredients and room in the output.")
+                .text("It has no redstone control: it keeps crafting whenever it has power, ingredients and room in the output.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(110);
@@ -437,7 +447,7 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The Large Mining Drill takes up 7x7x7 blocks and digs a shaft straight down beneath it, until it hits Depth Rock or the bottom of the world.")
+                .text("The Large Mining Drill digs a shaft straight down beneath it, until it hits Depth Rock or the bottom of the world.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -456,7 +466,7 @@ public final class PonderLogisticsScenes {
         scene.idle(15);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, westPort, new AABB(westPort), 110);
         scene.overlay().showText(110)
-                .text("It needs 10,000 HE per tick. Cables connect to its ports on the fifth layer: the middle of the left and right sides and two blocks on the front.")
+                .text("It needs 10,000 HE per tick. Cables connect to its ports just above half its height: one on the left and right sides and two on the front.")
                 .pointAt(util.vector().blockSurface(westPort, Direction.WEST))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -503,7 +513,7 @@ public final class PonderLogisticsScenes {
         scene.overlay().showControls(top, Pointing.DOWN, 60).withItem(item("upgrade_effect_1"));
         scene.idle(10);
         scene.overlay().showText(110)
-                .text("Upgrades: Speed (it also raises the power draw), Power Saving, and Effectiveness, which widens the shaft from 3 to 7, 11 or 15 blocks.")
+                .text("Upgrades: Speed (it also raises the power draw), Power Saving, and Effectiveness, which widens the shaft.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -511,7 +521,7 @@ public final class PonderLogisticsScenes {
 
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, frontPort, new AABB(frontPort), 100);
         scene.overlay().showText(100)
-                .text("Some bedrock ores also need an acid: set its 16,000 mB tank with a Fluid Identifier in the GUI and pipe the acid into the same ports.")
+                .text("Mining bedrock ores may need a fluid, depending on the ore: water, Sulfuric Acid or Solvent. Set it with a Fluid Identifier in the GUI and pipe it into the same ports.")
                 .pointAt(util.vector().blockSurface(frontPort, Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -538,19 +548,22 @@ public final class PonderLogisticsScenes {
     public static void miningLaser(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("mining_laser", "Mining with the Mining Laser");
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.8f);
+        scene.scaleSceneView(0.55f);
+        scene.setSceneOffsetY(-1f);
         scene.showBasePlate();
         scene.idle(10);
-        BlockPos core = util.grid().at(3, 3, 3);
-        BlockPos chest = util.grid().at(3, 3, 1);
-        BlockPos cableTop = util.grid().at(3, 5, 3);
-        // footprint x/y/z 2..4 around the core: north face at z = 2, top at y = 5
-        Vec3 front = util.vector().of(3.5, 3.5, 2.0);
-        Vec3 top = util.vector().of(3.5, 5.0, 3.5);
+        // the laser hangs 4 empty layers above the ore layer (y = 1): BlockEntityMachineMiningLaser#scan
+        // steps down through empty layers, so in game it would reach that layer the same way
+        BlockPos core = util.grid().at(3, 7, 3);
+        BlockPos chest = util.grid().at(3, 7, 1);
+        BlockPos cableTop = util.grid().at(3, 9, 3);
+        // footprint x 2..4, y 6..8, z 2..4: north face at z = 2, top at y = 9
+        Vec3 front = util.vector().of(3.5, 7.5, 2.0);
+        Vec3 top = util.vector().of(3.5, 9.0, 3.5);
         rewire(scene, cableTop, "cable", Direction.DOWN, Direction.SOUTH);
-        rewire(scene, util.grid().at(3, 5, 4), "cable", Direction.NORTH, Direction.SOUTH);
-        rewire(scene, util.grid().at(3, 5, 5), "cable", Direction.NORTH, Direction.DOWN);
-        for (int y = 2; y <= 4; y++)
+        rewire(scene, util.grid().at(3, 9, 4), "cable", Direction.NORTH, Direction.SOUTH);
+        rewire(scene, util.grid().at(3, 9, 5), "cable", Direction.NORTH, Direction.DOWN);
+        for (int y = 2; y <= 8; y++)
             rewire(scene, util.grid().at(3, y, 5), "cable", Direction.UP, Direction.DOWN);
         rewire(scene, util.grid().at(3, 1, 5), "cable", Direction.UP);
         laserAt(scene, core, util.grid().at(3, 1, 3), false);
@@ -560,17 +573,17 @@ public final class PonderLogisticsScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The Mining Laser takes up 3x3x3 blocks and mines the ground under it layer by layer, from right below itself to the bottom of the world. Bedrock is skipped.")
+                .text("The Mining Laser mines the ground beneath it layer by layer, all the way down to the bottom of the world. Bedrock is skipped.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
 
-        scene.world().showSection(util.select().fromTo(3, 1, 5, 3, 5, 5), Direction.DOWN);
-        scene.world().showSection(util.select().fromTo(3, 5, 3, 3, 5, 4), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(3, 1, 5, 3, 9, 5), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(3, 9, 3, 3, 9, 4), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(100)
-                .text("Power goes in only through the top. Each operation costs 10,000 HE, and it stores up to 100,000,000 HE.")
+                .text("Power goes in only through the top. Each operation costs 10,000 HE.")
                 .pointAt(util.vector().centerOf(cableTop))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -609,11 +622,11 @@ public final class PonderLogisticsScenes {
                 .placeNearTarget();
         scene.idle(100);
 
-        scene.world().showSection(util.select().fromTo(3, 1, 1, 3, 3, 1), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(3, 1, 1, 3, 7, 1), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(110)
                 .colored(PonderPalette.GREEN)
-                .text("It collects the drops into its 21 output slots and pushes them into containers placed against the middle of any side. They can also be pulled out from any side.")
+                .text("It collects the drops inside and pushes them into containers placed against the middle of any side. They can also be pulled out from any side.")
                 .pointAt(util.vector().blockSurface(chest, Direction.NORTH))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -622,7 +635,7 @@ public final class PonderLogisticsScenes {
         scene.overlay().showControls(top, Pointing.DOWN, 60).withItem(item("upgrade_effect_1"));
         scene.idle(10);
         scene.overlay().showText(120)
-                .text("Its 8 upgrade slots take Effectiveness (2 more blocks to each side per level), Speed (faster, but more power), Power Saving, Overdrive (extra operations per tick) and Fortune.")
+                .text("It takes Effectiveness (a wider area), Speed (faster, but more power), Power Saving, Overdrive (several operations at once) and Fortune upgrades.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();

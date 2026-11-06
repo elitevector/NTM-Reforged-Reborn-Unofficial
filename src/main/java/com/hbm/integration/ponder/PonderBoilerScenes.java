@@ -216,7 +216,7 @@ public final class PonderBoilerScenes {
         // waterTimer > 0 spins the fans and puffs clouds (BlockEntityCondenserPowered#tickClient)
         scene.world().modifyBlockEntity(powered, BlockEntityCondenser.class, be -> be.waterTimer = 20);
         scene.overlay().showText(110)
-                .text("The High-Power Steam Condenser (7x3x3) handles up to 1,000,000 mB per tick, but it uses 10 HE of power for every mB.")
+                .text("The High-Power Steam Condenser handles up to 1,000,000 mB per tick, but it uses 10 HE of power for every mB.")
                 .pointAt(poweredFront)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -257,7 +257,7 @@ public final class PonderBoilerScenes {
                 .attachKeyFrame();
         scene.idle(120);
         scene.overlay().showText(110)
-                .text("The Auxiliary Cooling Tower (5x5, 19 blocks tall) handles up to 1,000 mB per tick. Its ports are in the middle of each side at the bottom.")
+                .text("The Auxiliary Cooling Tower handles up to 1,000 mB per tick. Its ports are in the middle of each side at the bottom.")
                 .pointAt(util.vector().of(11.5, 1.5, 0.0))
                 .placeNearTarget();
         scene.idle(120);
@@ -265,7 +265,7 @@ public final class PonderBoilerScenes {
         scene.world().showSection(util.select().position(largeTower), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(110)
-                .text("The Cooling Tower (9x9, 13 blocks tall) handles up to 10,000 mB per tick, through three ports on each side at the bottom.")
+                .text("The Cooling Tower handles up to 10,000 mB per tick, through three ports on each side at the bottom.")
                 .pointAt(util.vector().of(0.0, 1.5, 9.5))
                 .placeNearTarget()
                 .attachKeyFrame();

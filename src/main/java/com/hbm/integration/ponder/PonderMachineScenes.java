@@ -404,7 +404,7 @@ public final class PonderMachineScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The assembly machine builds parts and machines from their components. It takes up 3x3x3 blocks.")
+                .text("The assembly machine builds parts and machines from their components.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();

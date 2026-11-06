@@ -86,32 +86,34 @@ public final class PonderGeneratorScenes {
         scene.configureBasePlate(0, 0, 5);
         scene.scaleSceneView(0.9f);
         { scene.showBasePlate(); scene.idle(10); }
-        // core facing east: cells x 2..3, y 1..2, z 2..3; ports = the two bottom cells of the back
-        // (west) side, (2,1,2) and (2,1,3), on their west faces (MachineWoodBurner#caps)
-        BlockPos core = util.grid().at(3, 1, 2);
-        BlockPos cable = util.grid().at(1, 1, 2);
-        BlockPos duct = util.grid().at(1, 1, 3);
-        Vec3 back = util.vector().of(2.0, 2.0, 3.0);
-        Vec3 top = util.vector().of(3.0, 3.0, 3.0);
-        rewire(scene, cable, "cable", Direction.EAST, Direction.NORTH);
-        rewire(scene, util.grid().at(1, 1, 1), "cable", Direction.NORTH, Direction.SOUTH);
-        rewire(scene, util.grid().at(1, 1, 0), "cable", Direction.NORTH, Direction.SOUTH);
-        rewire(scene, duct, "fluid_pipe", Direction.EAST, Direction.WEST);
+        // core facing north: cells x 2..3, y 1..2, z 1..2 (multiblock_layouts); the front (north face,
+        // z = 1) looks at the default camera. Ports = the two bottom cells of the back row, (2,1,2) and
+        // (3,1,2), on their south faces (MachineWoodBurner#caps: side == FACING.getOpposite())
+        BlockPos core = util.grid().at(2, 1, 1);
+        // both ports take power and fluid (caps / multiblock_layouts make no difference between them);
+        // the model draws the power connector behind (2,1,2) and the fluid connector behind (3,1,2)
+        BlockPos cable = util.grid().at(2, 1, 3);
+        BlockPos duct = util.grid().at(3, 1, 3);
+        Vec3 front = util.vector().of(3.0, 1.5, 1.0);
+        Vec3 top = util.vector().of(3.0, 3.0, 2.0);
+        rewire(scene, duct, "fluid_pipe", Direction.NORTH, Direction.SOUTH);
+        rewire(scene, cable, "cable", Direction.NORTH, Direction.SOUTH);
+        rewire(scene, util.grid().at(2, 1, 4), "cable", Direction.NORTH, Direction.SOUTH);
 
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
                 .text("The wood-burning generator burns furnace fuel and makes 100 HE per tick while it burns.")
-                .pointAt(back)
+                .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(100);
 
-        scene.overlay().showControls(top, Pointing.DOWN, 60).rightClick().withItem(new ItemStack(Items.OAK_LOG));
+        scene.overlay().showControls(front, Pointing.DOWN, 60).rightClick().withItem(new ItemStack(Items.OAK_LOG));
         scene.idle(10);
         scene.overlay().showText(100)
                 .text("Right-click it to open the GUI, put fuel into the fuel slot and press the on/off button. It is switched off when placed.")
-                .pointAt(top)
+                .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
@@ -126,16 +128,19 @@ public final class PonderGeneratorScenes {
                 .placeNearTarget();
         scene.idle(120);
 
-        scene.overlay().showControls(top, Pointing.UP, 60).withItem(item("powder_ash_wood"));
+        scene.overlay().showControls(front, Pointing.DOWN, 60).withItem(item("powder_ash_wood"));
         scene.idle(10);
         scene.overlay().showText(100)
                 .text("Ash collects in its own slot: one Wood Ash, Coal Ash or Ash for every 2000 ticks of that kind of fuel burned. Keep the slot emptied.")
-                .pointAt(top)
+                .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(110);
 
-        scene.world().showSection(util.select().fromTo(1, 1, 0, 1, 1, 2), Direction.EAST);
+        // the ports are on the back (south): turn the camera round to it
+        scene.rotateCameraY(180);
+        scene.idle(30);
+        scene.world().showSection(util.select().fromTo(2, 1, 3, 2, 1, 4), Direction.NORTH);
         scene.idle(15);
         scene.overlay().showText(90)
                 .text("Cables and ducts connect only at the back: the two bottom blocks of the side opposite its front.")
@@ -144,7 +149,7 @@ public final class PonderGeneratorScenes {
                 .attachKeyFrame();
         scene.idle(100);
 
-        scene.world().showSection(util.select().fromTo(0, 1, 3, 1, 1, 3), Direction.EAST);
+        scene.world().showSection(util.select().fromTo(3, 1, 3, 3, 1, 4), Direction.NORTH);
         scene.idle(15);
         scene.overlay().showText(120)
                 .text("The mode switch in the GUI makes it burn flammable fluids instead: 2 mB per tick at 50%% efficiency. It takes Wood Oil by default; a Fluid Identifier in the GUI sets another fluid.")
@@ -153,10 +158,12 @@ public final class PonderGeneratorScenes {
                 .attachKeyFrame();
         scene.idle(130);
 
+        scene.rotateCameraY(-180);
+        scene.idle(30);
         scene.overlay().showText(100)
                 .colored(PonderPalette.BLUE)
-                .text("It stores up to 100,000 HE. When that is full, it pauses and keeps the rest of its fuel.")
-                .pointAt(back)
+                .text("When its power storage is full, it pauses and keeps the rest of its fuel.")
+                .pointAt(front)
                 .placeNearTarget();
         scene.idle(110);
         scene.markAsFinished();
@@ -169,11 +176,14 @@ public final class PonderGeneratorScenes {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(0xA);
+        // facing north: the front (north face) looks at the default camera; the cable is on the east
+        // side and the lever on the south side, shown after the camera turns round
         BlockPos diesel = util.grid().at(2, 1, 2);
         BlockPos duct = util.grid().at(1, 1, 2);
         BlockPos cable = util.grid().at(3, 1, 2);
-        BlockPos lever = util.grid().at(2, 1, 1);
+        BlockPos lever = util.grid().at(2, 1, 3);
         Vec3 top = util.vector().topOf(diesel);
+        Vec3 front = util.vector().blockSurface(diesel, Direction.NORTH);
         rewire(scene, duct, "fluid_pipe", Direction.EAST, Direction.WEST);
         rewire(scene, cable, "cable", Direction.EAST, Direction.WEST);
         rewire(scene, util.grid().at(4, 1, 2), "cable", Direction.EAST, Direction.WEST);
@@ -181,8 +191,8 @@ public final class PonderGeneratorScenes {
         scene.world().showSection(util.select().position(diesel), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-                .text("The diesel generator is a single block that burns liquid fuel to make power.")
-                .pointAt(top)
+                .text("The diesel generator burns liquid fuel to make power.")
+                .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(90);
@@ -230,14 +240,17 @@ public final class PonderGeneratorScenes {
                 .placeNearTarget();
         scene.idle(110);
 
+        // the cable and the lever are on the far sides: turn the camera round
+        scene.rotateCameraY(180);
+        scene.idle(30);
         scene.world().showSection(util.select().fromTo(3, 1, 2, 4, 1, 2), Direction.WEST);
         scene.idle(15);
-        scene.overlay().showText(90)
-                .text("Power goes out on every side into cables. It stores up to 50,000 HE.")
+        scene.overlay().showText(80)
+                .text("Power goes out on every side into cables.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(100);
+        scene.idle(90);
 
         scene.world().showSection(util.select().position(lever), Direction.DOWN);
         scene.idle(15);
@@ -253,6 +266,8 @@ public final class PonderGeneratorScenes {
         scene.world().toggleRedstonePower(util.select().position(lever));
         scene.idle(10);
 
+        scene.rotateCameraY(-180);
+        scene.idle(30);
         scene.overlay().showText(110)
                 .text("Its exhaust smoke can be piped out through ducts to a smokestack. When its small smoke buffer is full and the smoke has nowhere to go, it pollutes the air.")
                 .pointAt(top)
@@ -270,7 +285,7 @@ public final class PonderGeneratorScenes {
         scene.scaleSceneView(0.8f);
         scene.showBasePlate();
         scene.idle(10);
-        // core facing north: cells x 1..6, y 1..2, z 3..4 (multiblock_layouts);
+        // core facing north: cells x 1..6, y 1..2, z 3..4 (multiblock_layouts), front = north side;
         // ports: (2,1,3) and (4,1,3) on their north faces, (2,1,4) and (4,1,4) on their south faces
         BlockPos core = util.grid().at(3, 1, 3);
         BlockPos duct = util.grid().at(2, 1, 2);
@@ -279,8 +294,8 @@ public final class PonderGeneratorScenes {
                 util.grid().at(2, 1, 3), util.grid().at(4, 1, 3),
                 util.grid().at(2, 1, 4), util.grid().at(4, 1, 4)
         };
-        Vec3 front = util.vector().of(3.5, 2.0, 3.0);
-        Vec3 top = util.vector().of(3.5, 3.0, 4.0);
+        Vec3 front = util.vector().of(4.0, 2.0, 3.0);
+        Vec3 top = util.vector().of(4.0, 3.0, 4.0);
         rewire(scene, duct, "fluid_pipe", Direction.NORTH, Direction.SOUTH);
         rewire(scene, cable, "cable", Direction.NORTH, Direction.SOUTH);
         rewire(scene, util.grid().at(4, 1, 1), "cable", Direction.NORTH, Direction.SOUTH);
@@ -288,23 +303,23 @@ public final class PonderGeneratorScenes {
 
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
-        scene.overlay().showText(90)
-                .text("The industrial combustion engine burns liquid fuel in a set of pistons. It takes up 6x2x2 blocks.")
+        scene.overlay().showText(80)
+                .text("The industrial combustion engine burns liquid fuel to make power.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(103);
+        scene.idle(90);
 
         // playersUsing > 0 swings the hatch open (BlockEntityMachineCombustionEngine#tickClient)
         scene.overlay().showControls(top, Pointing.DOWN, 70).rightClick().withItem(item("piston_set_steel"));
         scene.world().modifyBlockEntity(core, BlockEntityMachineCombustionEngine.class, be -> be.playersUsing = 1);
         scene.idle(10);
         scene.overlay().showText(90)
-                .text("It needs a piston set in its GUI. Without one it makes no power.")
+                .text("It needs pistons to run: put a piston set into its GUI. Without pistons it doesn't work.")
                 .pointAt(top)
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(100);
+        scene.idle(103);
         scene.overlay().showText(120)
                 .colored(PonderPalette.BLUE)
                 .text("The set decides how well each fuel grade burns: steel suits low-grade fuel, high-speed steel medium, desh high grade. Starmetal is good at all of them and the only set that burns gaseous fuel.")
@@ -337,16 +352,21 @@ public final class PonderGeneratorScenes {
         scene.idle(120);
 
         for (BlockPos port : ports)
-            scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, port, new AABB(port), 110);
+            scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, port, new AABB(port), 210);
         scene.world().showSection(util.select().fromTo(2, 1, 1, 2, 1, 2), Direction.SOUTH);
         scene.world().showSection(util.select().fromTo(4, 1, 0, 4, 1, 2), Direction.SOUTH);
         scene.idle(15);
-        scene.overlay().showText(100)
+        scene.overlay().showText(200)
                 .text("Fuel goes in and power comes out through four ports: two on each long side of its bottom layer.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(110);
+        scene.idle(50);
+        // the other two ports are on the back (south): turn round to them and back again
+        scene.rotateCameraY(180);
+        scene.idle(80);
+        scene.rotateCameraY(-180);
+        scene.idle(80);
 
         scene.overlay().showText(110)
                 .colored(PonderPalette.RED)
@@ -380,7 +400,7 @@ public final class PonderGeneratorScenes {
     public static void solarBoiler(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("solar_boiler", "Boiling Water with Sunlight");
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.65f);
+        scene.scaleSceneView(0.6f); // tower + texts anchored at its top
         scene.setSceneOffsetY(-1f);
         scene.showBasePlate();
         scene.idle(10);
@@ -410,7 +430,7 @@ public final class PonderGeneratorScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-                .text("The solar tower boiler boils water with sunlight that heliostat mirrors reflect onto it. It takes up 3x3x3 blocks and belongs high up on a tower.")
+                .text("The solar tower boiler boils water with sunlight that heliostat mirrors reflect onto it. It stands high up on a tower.")
                 .pointAt(boilerFront)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -448,13 +468,15 @@ public final class PonderGeneratorScenes {
         }
         scene.idle(30);
 
-        scene.overlay().showText(110)
+        // ItemMirrorTool#backport$useOn: target t = boiler core + 1 (the boiler's centre block);
+        // withinReach = sqrt(dx² + dy² + dz²) <= 100, withinAngle = dx² + dz² <= dy²
+        scene.overlay().showText(130)
                 .colored(PonderPalette.RED)
-                .text("A mirror may be at most 100 blocks away, and the boiler must stand at least as high above it as it is away sideways (45°). Otherwise the tool refuses.")
+                .text("The tool only aims a mirror that is at most 100 blocks from the centre of the boiler in a straight line, and lies at least as far below it as it is away to the side (45° or steeper). Otherwise it refuses.")
                 .pointAt(util.vector().topOf(util.grid().at(4, 1, 0)))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(120);
+        scene.idle(140);
 
         // isOn makes BlockEntitySolarMirror#tickClient report the mirror to the boiler, whose
         // renderer then draws the light rays (BlockEntitySolarBoiler#secondary)
@@ -466,7 +488,11 @@ public final class PonderGeneratorScenes {
                 .pointAt(util.vector().topOf(first))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(120);
+        scene.idle(30);
+        scene.rotateCameraY(90); // a look at the mirror field from the side
+        scene.idle(90);
+        scene.rotateCameraY(-90);
+        scene.idle(30);
 
         scene.world().showSection(util.select().fromTo(0, 1, 4, 4, 3, 4), Direction.DOWN);
         scene.idle(15);

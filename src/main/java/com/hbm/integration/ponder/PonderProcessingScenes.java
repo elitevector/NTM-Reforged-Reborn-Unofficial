@@ -6,6 +6,7 @@ package com.hbm.integration.ponder;
 
 import com.hbm.blockentity.machine.BlockEntityCrucible;
 import com.hbm.blockentity.machine.BlockEntityMachineArcFurnace;
+import com.hbm.blockentity.machine.BlockEntityMachineChemicalPlant;
 import com.hbm.blockentity.machine.BlockEntityMachineEPress;
 import com.hbm.blockentity.machine.BlockEntityMachinePress;
 import com.hbm.inventory.material.Mats;
@@ -37,7 +38,8 @@ import net.minecraft.world.phys.Vec3;
  * are only Ponder's defaults; the game shows hbm.ponder.&lt;scene&gt;.header / .text_N. Multiblocks are
  * placed as their core only (the core renders the whole model); their footprints are kept clear.
  * Visible machine state is set through the same client sync path the server uses (readSyncUnit) or
- * through public render fields, so no looping machine sound is started.
+ * through public render fields, so no looping machine sound is started (the chemical plant's mixer is
+ * turned through its anim counter with isProgressing left off, see chemIdle).
  */
 public final class PonderProcessingScenes {
     private PonderProcessingScenes() {}
@@ -130,6 +132,7 @@ public final class PonderProcessingScenes {
     public static void burnerPress(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("burner_press", "Pressing Plates with the Burner Press");
         scene.configureBasePlate(0, 0, 5);
+        scene.scaleSceneView(0.9f);
         { scene.showBasePlate(); scene.idle(10); }
         BlockPos press = util.grid().at(2, 1, 2);
         BlockPos preheater = util.grid().at(1, 1, 2);
@@ -140,7 +143,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(press), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Burner Press stamps ingots and other items into plates, wires and other shapes. It is 3 blocks tall and runs on solid fuel.")
+                .text("The Burner Press stamps ingots and other items into plates, wires and other shapes. It runs on solid fuel.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -211,14 +214,6 @@ public final class PonderProcessingScenes {
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(100);
-
-        scene.overlay().showText(100)
-                .colored(PonderPalette.BLUE)
-                .text("Any item in the item tag hbm:stamps/<type> works as a stamp of that type, for example hbm:stamps/plate or hbm:stamps/wire.")
-                .pointAt(top)
-                .placeNearTarget()
-                .attachKeyFrame();
-        scene.idle(110);
         scene.markAsFinished();
     }
 
@@ -261,6 +256,7 @@ public final class PonderProcessingScenes {
     public static void electricPress(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("electric_press", "Pressing with Power in the Electric Press");
         scene.configureBasePlate(0, 0, 5);
+        scene.scaleSceneView(0.9f);
         scene.showBasePlate();
         scene.idle(10);
         BlockPos press = util.grid().at(2, 1, 2);
@@ -274,7 +270,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(press), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Electric Press does the same job as the Burner Press, but runs on power instead of fuel. It is 3 blocks tall.")
+                .text("The Electric Press does the same job as the Burner Press, but runs on power instead of fuel.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -283,7 +279,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 1, 2), Direction.EAST);
         scene.idle(15);
         scene.overlay().showText(90)
-                .text("It uses 100 HE per tick while working and stores 50,000 HE. Cables connect only to its bottom block; it also has a battery slot.")
+                .text("It uses 100 HE per tick while working and stores 50,000 HE. Cables connect only to its bottom block.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -318,7 +314,7 @@ public final class PonderProcessingScenes {
         scene.idle(30);
 
         scene.overlay().showText(100)
-                .text("It uses the same recipes and stamps, including items in the hbm:stamps/<type> tags. Stamps wear out just as in the Burner Press; desh stamps never do.")
+                .text("It uses the same recipes and stamps. Stamps wear out just as in the Burner Press; desh stamps never do.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -360,7 +356,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(shredder), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Shredder grinds items into powder. Ores give twice as much: Iron Ore becomes 2 Iron Powder.")
+                .text("The Shredder grinds items into powder. Ores give twice as much powder as they would give ingots.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -369,7 +365,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 1, 2), Direction.EAST);
         scene.idle(15);
         scene.overlay().showText(90)
-                .text("It uses 5 HE per tick while working and stores 10,000 HE. Connect a cable to any side or put a battery into its battery slot.")
+                .text("It uses 5 HE per tick while working and stores 10,000 HE. Connect a cable to any side.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -435,7 +431,7 @@ public final class PonderProcessingScenes {
     public static void centrifuge(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("centrifuge", "Separating Items in the Centrifuge");
         scene.configureBasePlate(0, 0, 5);
-        scene.scaleSceneView(0.9f);
+        scene.scaleSceneView(0.8f);
         scene.showBasePlate();
         scene.idle(10);
         BlockPos centrifuge = util.grid().at(2, 1, 2);
@@ -450,7 +446,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(centrifuge), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-                .text("The Centrifuge splits one item into up to four products. It stands 4 blocks tall.")
+                .text("The Centrifuge splits one item into up to four different products.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -459,7 +455,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 1, 2), Direction.EAST);
         scene.idle(15);
         scene.overlay().showText(90)
-                .text("It needs 200 HE per tick and stores up to 100,000 HE. Cables connect only to its bottom block; it also has a battery slot.")
+                .text("It needs 200 HE per tick and stores up to 100,000 HE. Cables connect only to its bottom block.")
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -474,7 +470,7 @@ public final class PonderProcessingScenes {
                 .attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(90)
-                .text("The products fill the 4 output slots: Iron Ore gives 3 Iron Powder and Gravel. The centrifuge stops when an output slot is full.")
+                .text("The products fill the 4 output slots: Iron Ore, for example, gives Iron Powder and Gravel. The centrifuge stops when an output slot is full.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(100);
@@ -482,7 +478,7 @@ public final class PonderProcessingScenes {
         scene.overlay().showControls(top, Pointing.DOWN, 50).withItem(new ItemStack(Items.REDSTONE_ORE));
         scene.idle(10);
         scene.overlay().showText(100)
-                .text("Raw ores work just like ore blocks, so Silk Touch is not needed. Redstone Ore is an early source of mercury: 6 Redstone, a Drop of Mercury and Gravel.")
+                .text("Raw ores work just like ore blocks, so Silk Touch is not needed. Redstone Ore is an early source of mercury: besides redstone, it gives Drops of Mercury.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -491,7 +487,7 @@ public final class PonderProcessingScenes {
         scene.overlay().showControls(top, Pointing.DOWN, 50).withItem(item("crystal_iron"));
         scene.idle(10);
         scene.overlay().showText(100)
-                .text("Ore crystals from the Ore Acidizer give more and add byproducts: Iron Crystals give 4 Iron Powder, Titanium Powder and a Tiny Pile of Lithium Powder.")
+                .text("Ore crystals from the Ore Acidizer give more powder and add byproducts: Iron Crystals also give Titanium and Lithium Powder.")
                 .pointAt(front)
                 .placeNearTarget();
         scene.idle(110);
@@ -517,10 +513,26 @@ public final class PonderProcessingScenes {
 
     // ---- chemical plant ------------------------------------------------------------------------
 
+    /**
+     * Idles while turning the mixer. BlockEntityMachineChemicalPlant#tickClient advances anim only while
+     * isProgressing, and isProgressing also starts the CHEMICAL_PLANT_LOOP sound (ChemPlantSound), so the
+     * scene advances anim itself one step per tick and leaves isProgressing off. The visual rotates the
+     * mixer by anim * 15 degrees and slides it by sin(anim * 0.125).
+     */
+    private static void chemIdle(SceneBuilder scene, BlockPos core, int ticks) {
+        for (int t = 0; t < ticks; t++) {
+            scene.world().modifyBlockEntity(core, BlockEntityMachineChemicalPlant.class, be -> {
+                be.prevAnim = be.anim;
+                be.anim++;
+            });
+            scene.idle(1);
+        }
+    }
+
     public static void chemicalPlant(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("chemical_plant", "Running Recipes in the Chemical Plant");
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.9f);
+        scene.scaleSceneView(0.85f);
         scene.showBasePlate();
         scene.idle(10);
         BlockPos core = util.grid().at(3, 1, 3);
@@ -539,7 +551,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(core), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-                .text("The Chemical Plant processes items and fluids with chemical recipes. It takes up 3x3x3 blocks.")
+                .text("The Chemical Plant processes items and fluids with chemical recipes.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -571,17 +583,10 @@ public final class PonderProcessingScenes {
                 .placeNearTarget();
         scene.idle(100);
 
-        scene.overlay().showText(90)
-                .text("The chosen recipe sets the fluid types of its three input and three output tanks, 24,000 mB each.")
-                .pointAt(front)
-                .placeNearTarget()
-                .attachKeyFrame();
-        scene.idle(100);
-
         scene.world().showSection(util.select().fromTo(2, 1, 0, 4, 1, 1), Direction.SOUTH);
         scene.idle(15);
         scene.overlay().showText(110)
-                .text("Input fluids arrive through ducts on the bottom layer, and fluid products are pushed out into connected ducts. Set each duct to the fluid it carries.")
+                .text("The chosen recipe sets the fluids of its three input and three output tanks. Input fluids arrive through ducts on the bottom layer, and fluid products are pushed out into connected ducts.")
                 .pointAt(util.vector().centerOf(ductIn))
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -593,24 +598,32 @@ public final class PonderProcessingScenes {
                 .placeNearTarget();
         scene.idle(120);
 
+        scene.overlay().showText(100)
+                .colored(PonderPalette.GREEN)
+                .text("While it works, the mixer in its window turns. It stops when power, ingredients or room for the products run out.")
+                .pointAt(front)
+                .placeNearTarget()
+                .attachKeyFrame();
+        chemIdle(scene, core, 110);
+
         scene.overlay().showControls(top, Pointing.DOWN, 70).withItem(item("upgrade_speed_1"));
-        scene.idle(10);
+        chemIdle(scene, core, 10);
         scene.overlay().showText(110)
                 .text("Two upgrade slots take Speed, Power Saving and Overdrive upgrades, up to level 3 each. Speed and Overdrive raise the power draw, Power Saving cuts it by 25%% per level.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(120);
+        chemIdle(scene, core, 120);
 
         scene.overlay().showControls(top, Pointing.DOWN, 70).withItem(item("machine_chemical_factory"));
-        scene.idle(10);
+        chemIdle(scene, core, 10);
         scene.overlay().showText(120)
                 .colored(PonderPalette.BLUE)
-                .text("The Chemical Factory is the big 5x3x5 version: it runs four recipes at once, each twice as fast for twice the power, and needs water for cooling, which comes out as low-pressure steam.")
+                .text("The Chemical Factory is its bigger version: it runs four recipes at once, each twice as fast for twice the power, and needs water for cooling, which comes out as low-pressure steam.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(130);
+        chemIdle(scene, core, 130);
         scene.markAsFinished();
     }
 
@@ -666,7 +679,7 @@ public final class PonderProcessingScenes {
     public static void arcFurnace(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("arc_furnace", "Smelting Batches in the Electric Arc Furnace");
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.65f);
+        scene.scaleSceneView(0.55f);
         scene.setSceneOffsetY(-1f);
         scene.showBasePlate();
         scene.idle(10);
@@ -686,7 +699,7 @@ public final class PonderProcessingScenes {
         scene.world().showSection(util.select().position(furnace), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-                .text("The Electric Arc Furnace smelts or melts a whole batch of items at once with electric arcs. It takes up 5x5x5 blocks.")
+                .text("The Electric Arc Furnace runs on electricity and smelts or melts a whole batch of items at once.")
                 .pointAt(front)
                 .placeNearTarget()
                 .attachKeyFrame();
@@ -701,7 +714,11 @@ public final class PonderProcessingScenes {
                 .pointAt(util.vector().centerOf(cable))
                 .placeNearTarget()
                 .attachKeyFrame();
-        scene.idle(110);
+        scene.idle(55);
+        scene.rotateCameraY(90); // the east side ports
+        scene.idle(55);
+        scene.rotateCameraY(-90);
+        scene.idle(20);
 
         scene.overlay().showControls(top, Pointing.DOWN, 60).rightClick().withItem(item("arc_electrode_graphite"));
         scene.idle(10);

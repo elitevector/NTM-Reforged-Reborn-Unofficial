@@ -25,7 +25,9 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -36,6 +38,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import com.hbm.backport.InteractionResult;
@@ -65,6 +68,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import org.jspecify.annotations.Nullable;
 import com.hbm.backport.compat.ItemCompat;
 
@@ -399,6 +405,9 @@ public class ItemToolAbility extends ItemCompat implements IKeybindReceiver {
     @Override
     public InteractionResult backport$useOn(UseOnContext context) {
         Player player = context.getPlayer();
+        // backport-fix: BF-141 right-click works a block like a vanilla axe/shovel; anything else cycles
+        InteractionResult worked = work(context);
+        if (worked != null) return worked;
         if (player == null
                 || !context.getLevel().isClientSide()
                 || context.getHand() != InteractionHand.MAIN_HAND) {
@@ -412,6 +421,65 @@ public class ItemToolAbility extends ItemCompat implements IKeybindReceiver {
         if (!level.isClientSide() || hand != InteractionHand.MAIN_HAND)
             return InteractionResult.PASS;
         return cycleFromUse(player.getItemInHand(hand));
+    }
+
+    /**
+     * backport-fix: BF-141 NTM axes and shovels are not AxeItem/ShovelItem, so right-click never
+     * stripped logs, scraped copper or made paths; on the default keybind it only cycled the ability
+     * preset. Owner's rule: if the block can be worked by the tool, work it like vanilla; on any
+     * other block keep the ability cycle. Axes (item tag minecraft:axes): strip, scrape, wax off
+     * (AxeItem#useOn order, sounds and level events). Shovels (minecraft:shovels): path, then douse
+     * a campfire, not from below (ShovelItem#useOn). One durability per use.
+     */
+    private static @Nullable InteractionResult work(UseOnContext context) {
+        ItemStack stack = context.getItemInHand();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        Player player = context.getPlayer();
+        BlockState worked = null;
+        if (stack.is(ItemTags.AXES)) {
+            if ((worked = state.getToolModifiedState(context, ItemAbilities.AXE_STRIP, false)) != null) {
+                level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+            } else if ((worked = state.getToolModifiedState(context, ItemAbilities.AXE_SCRAPE, false)) != null) {
+                level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.levelEvent(player, 3005, pos, 0);
+            } else if ((worked = state.getToolModifiedState(context, ItemAbilities.AXE_WAX_OFF, false)) != null) {
+                level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.levelEvent(player, 3004, pos, 0);
+            }
+        }
+        if (worked == null && stack.is(ItemTags.SHOVELS) && context.getClickedFace() != Direction.DOWN) {
+            if ((worked = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false)) != null) {
+                level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+            } else if ((worked = state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false)) != null
+                    && !level.isClientSide()) {
+                level.levelEvent(null, 1009, pos, 0);
+            }
+        }
+        if (worked == null) return null;
+        if (!level.isClientSide()) {
+            if (player instanceof ServerPlayer serverPlayer)
+                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+            level.setBlock(pos, worked, 0xB);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, worked));
+            if (player != null)
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * backport-fix: BF-141 NeoForge 1.21.1 hands out a block's stripped/scraped/path state
+     * (getToolModifiedState) only to an item that says it can do that action; AxeItem and
+     * ShovelItem say so, ItemToolAbility didn't, so work() never got a state. Axes and shovels by
+     * tag get the vanilla actions of their kind.
+     */
+    @Override
+    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
+        return stack.is(ItemTags.SHOVELS) && ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability)
+                || stack.is(ItemTags.AXES) && ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability)
+                || super.canPerformAction(stack, ability);
     }
 
     private InteractionResult cycleFromUse(ItemStack stack) {

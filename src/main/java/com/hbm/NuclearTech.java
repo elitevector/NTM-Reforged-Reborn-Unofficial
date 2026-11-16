@@ -220,6 +220,8 @@ public final class NuclearTech {
         com.hbm.backport.ChunkFullSafetyNet.init();
         com.hbm.uninos.graph.PhysicalGraph.init(); // backport-fix: BF-097 redraws deferred out of chunk loading // backport-fix: BF-037 safety net behind ChunkPublication
         AssembledMembers.init();
+        // backport-fix: BF-142 NTM chunk data also from ChunkDataEvent.Save
+        com.hbm.util.datafix.ChunkNtmSave.init();
         com.hbm.backport.SubLevelChunks.init(); // backport-fix: BF-075 contraption chunk hooks
         ResolvedCapCache.init();
         EndpointRegistry.init();

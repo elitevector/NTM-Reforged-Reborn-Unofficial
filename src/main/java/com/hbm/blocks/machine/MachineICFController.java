@@ -8,6 +8,7 @@ import com.hbm.blocks.ITickingBlock;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.multiblock.AssembledMembers;
+import com.hbm.blocks.multiblock.MemberRecovery;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.interfaces.ILookOverlay;
@@ -39,7 +40,11 @@ import com.hbm.backport.compat.BlockCompat;
 import com.hbm.backport.SubLevelRebuild;
 
 public class MachineICFController extends BlockCompat
-        implements ITickingBlock, ILookOverlay, ICapabilityBlock, SubLevelRebuild.Owner {
+        implements ITickingBlock,
+                ILookOverlay,
+                ICapabilityBlock,
+                SubLevelRebuild.Owner,
+                MemberRecovery.Owner {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final int MAX_SIZE = 1024;
@@ -225,6 +230,11 @@ public class MachineICFController extends BlockCompat
             return;
         }
 
+        takeApart(level, controller, scan);
+    }
+
+    private static void takeApart(
+            ServerLevel level, BlockEntityMachineICFController controller, Scan scan) {
         controller.abandon();
         for (BlockPos partPos : scan.assembly.keySet()) {
             BlockState shell = level.getBlockState(partPos);
@@ -233,6 +243,30 @@ public class MachineICFController extends BlockCompat
                 level.setBlock(partPos, shell.getValue(BlockICF.PART).original(), UPDATE_ALL);
             }
         }
+    }
+
+    /**
+     * backport-fix: BF-142 — as MachinePWRController#reclaim: an intact ICF whose shells lost
+     * their owner is claimed again, a broken one is taken apart.
+     */
+    @Override
+    public void reclaim(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof BlockEntityMachineICFController controller)
+                || !controller.assembled) return;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof MachineICFController)) return;
+
+        Scan scan = scan(level, pos, state, true);
+        boolean whole = scan.errors.isEmpty();
+        boolean owned = true;
+        for (BlockPos partPos : scan.assembly.keySet()) {
+            if (!whole) break;
+            if (partPos.equals(pos)) continue;
+            if (!(level.getBlockState(partPos).getBlock() instanceof BlockICF)) whole = false;
+            else if (!pos.equals(AssembledMembers.owner(level, partPos))) owned = false;
+        }
+        if (!whole) takeApart(level, controller, scan);
+        else if (!owned) claim(level, pos, scan);
     }
 
     @Override

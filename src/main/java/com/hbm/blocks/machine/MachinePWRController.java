@@ -8,6 +8,7 @@ import com.hbm.blocks.ITickingBlock;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.multiblock.AssembledMembers;
+import com.hbm.blocks.multiblock.MemberRecovery;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.inventory.IGUIProvider;
@@ -40,7 +41,7 @@ import com.hbm.backport.compat.BlockCompat;
 import com.hbm.backport.SubLevelRebuild;
 
 public class MachinePWRController extends BlockCompat
-        implements ITickingBlock, ICapabilityBlock, SubLevelRebuild.Owner {
+        implements ITickingBlock, ICapabilityBlock, SubLevelRebuild.Owner, MemberRecovery.Owner {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final int MAX_SIZE = 4096;
@@ -247,6 +248,11 @@ public class MachinePWRController extends BlockCompat
             return;
         }
 
+        takeApart(level, controller, scan);
+    }
+
+    private static void takeApart(
+            ServerLevel level, BlockEntityMachinePWRController controller, Scan scan) {
         controller.assembled = false;
         controller.markChanged();
         for (BlockPos partPos : scan.assembly.keySet()) {
@@ -256,5 +262,32 @@ public class MachinePWRController extends BlockCompat
                 level.setBlock(partPos, shell.getValue(BlockPWR.PART).original(), UPDATE_ALL);
             }
         }
+    }
+
+    /**
+     * backport-fix: BF-142 — the shells may have lost their owner (chunk saved without its core
+     * index): the reactor found behind the controller is claimed again when every part of it is
+     * still a shell, and taken apart when a part is missing or fell back to its block (a shell
+     * broken while nobody knew whose it was), as breaking a part does. An intact, owned reactor is
+     * left alone.
+     */
+    @Override
+    public void reclaim(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof BlockEntityMachinePWRController controller)
+                || !controller.assembled) return;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof MachinePWRController)) return;
+
+        Scan scan = scan(level, pos, state, true);
+        boolean whole = scan.errors.isEmpty();
+        boolean owned = true;
+        for (BlockPos partPos : scan.assembly.keySet()) {
+            if (!whole) break;
+            if (partPos.equals(pos)) continue;
+            if (!(level.getBlockState(partPos).getBlock() instanceof BlockPWR)) whole = false;
+            else if (!pos.equals(AssembledMembers.owner(level, partPos))) owned = false;
+        }
+        if (!whole) takeApart(level, controller, scan);
+        else if (!owned) claim(level, pos, scan);
     }
 }

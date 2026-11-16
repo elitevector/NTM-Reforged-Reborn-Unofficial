@@ -18,6 +18,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.BlockPWR;
 import com.hbm.blocks.multiblock.AssembledMembers;
+import com.hbm.blocks.multiblock.MemberRecovery;
 import com.hbm.inventory.container.MenuPWR;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
@@ -768,6 +769,8 @@ public class BlockEntityMachinePWRController extends BlockEntityMachineBase
     public void clearRemoved() {
         super.clearRemoved();
         SubLevelRebuild.onLoad(this);
+        // backport-fix: BF-142 check that the shells are still ours once their chunks are in
+        if (assembled) MemberRecovery.onLoad(this, members);
     }
 
     @Override

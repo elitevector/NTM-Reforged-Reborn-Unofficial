@@ -7,12 +7,10 @@ import com.hbm.backport.Nbt;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
 import com.hbm.entity.item.PendingFallers;
 import com.hbm.interfaces.injected.IChunkExtension;
-import com.hbm.util.datafix.HbmDataFixers;
+import com.hbm.util.datafix.ChunkNtmSave;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.Arrays;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.ChunkPos;
@@ -79,34 +77,7 @@ public abstract class MixinSerializableChunkData {
             ServerLevel level, ChunkAccess chunk, CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         if (tag == null) return;
-        HbmDataFixers.stamp(tag);
-        long[] entries = MultiblockCoreIndex.copyForSave(chunk);
-        if (entries != null && entries.length != 0)
-            tag.putLongArray(
-                    IChunkExtension.CORE_INDEX_NBT_KEY, Arrays.copyOf(entries, entries.length));
-        int fallers = chunk.hbm$pendingFallerSize();
-        if (fallers != 0) {
-            tag.put(
-                    IChunkExtension.PENDING_FALLERS_NBT_KEY,
-                    PendingFallers.save(
-                            chunk.hbm$pendingFallerPositions(),
-                            chunk.hbm$pendingFallerStates(),
-                            fallers));
-        }
-        // 26.x copyOf only carries a non-empty map over to write
-        Long2ObjectOpenHashMap<String> fluids = chunk.hbm$ductFluids();
-        if (fluids != null && !fluids.isEmpty()) {
-            long[] positions = new long[fluids.size()];
-            ListTag ids = new ListTag();
-            int i = 0;
-            for (var entry : fluids.long2ObjectEntrySet()) {
-                positions[i++] = entry.getLongKey();
-                ids.add(StringTag.valueOf(entry.getValue()));
-            }
-            CompoundTag out = new CompoundTag();
-            out.putLongArray("pos", positions);
-            out.put("fluid", ids);
-            tag.put(IChunkExtension.DUCT_FLUIDS_NBT_KEY, out);
-        }
+        // backport-fix: BF-142 the body moved to ChunkNtmSave (also used from ChunkDataEvent.Save)
+        ChunkNtmSave.write(chunk, tag);
     }
 }

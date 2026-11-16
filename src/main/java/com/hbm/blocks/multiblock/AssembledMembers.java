@@ -29,6 +29,8 @@ public final class AssembledMembers {
 
     public static void init() {
         NeoForgeServerEvents.onServerStopping(server -> WAITING.clear());
+        // backport-fix: BF-142 owners found again by the shape of the structure
+        MemberRecovery.init();
     }
 
     public interface Member {

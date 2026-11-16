@@ -779,5 +779,7 @@ public class BlockEntityMachineICFController extends BlockEntityCompat
     public void clearRemoved() {
         super.clearRemoved();
         com.hbm.backport.SubLevelRebuild.onLoad(this);
+        // backport-fix: BF-142 check that the shells are still ours once their chunks are in
+        if (assembled) com.hbm.blocks.multiblock.MemberRecovery.onLoad(this, members);
     }
 }

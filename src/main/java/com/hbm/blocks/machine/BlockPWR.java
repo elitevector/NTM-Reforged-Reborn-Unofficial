@@ -8,6 +8,7 @@ import com.hbm.api.fluidmk2.IFluidHandlerMK2;
 import com.hbm.blockentity.machine.BlockEntityMachinePWRController;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.multiblock.AssembledMembers;
+import com.hbm.blocks.multiblock.MemberRecovery;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.capability.NtmContracts.Contract;
@@ -36,6 +37,17 @@ import com.hbm.backport.compat.BlockCompat;
 public class BlockPWR extends BlockCompat implements ICapabilityBlock, AssembledMembers.Member {
 
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
+
+    /** backport-fix: BF-142 — from a shell to its controller through the core (see walkToController). */
+    private static final MemberRecovery.Walk WALK =
+            new MemberRecovery.Walk(
+                    s ->
+                            s.getBlock() instanceof BlockPWR
+                                    && MachinePWRController.isValidCore(
+                                            s.getValue(PART).original().getBlock()),
+                    (s, side) ->
+                            s.getBlock() instanceof MachinePWRController
+                                    && s.getValue(MachinePWRController.FACING) == side);
 
     public BlockPWR(Properties props) {
         super(props);
@@ -69,6 +81,9 @@ public class BlockPWR extends BlockCompat implements ICapabilityBlock, Assembled
                         : ChunkUtil.blockEntityIfLoaded(
                                 BlockEntityMachinePWRController.class, level, owner);
         if (controller != null) controller.disassemble();
+        // backport-fix: BF-142 no owner recorded: the controller is found by the structure and,
+        // the part being gone, takes the reactor apart
+        if (owner == null) MemberRecovery.request(level, pos, WALK);
     }
 
     @Override
@@ -126,10 +141,12 @@ public class BlockPWR extends BlockCompat implements ICapabilityBlock, Assembled
         if (!isPort(state)) return null;
         if (!(level instanceof ServerLevel server)) return null;
         BlockPos owner = AssembledMembers.owner(server, pos);
-        return owner == null
-                ? null
-                : ChunkUtil.blockEntityIfLoaded(
-                        BlockEntityMachinePWRController.class, level, owner);
+        if (owner == null) {
+            // backport-fix: BF-142 a port without a recorded owner: find the reactor by its shells
+            MemberRecovery.request(server, pos, WALK);
+            return null;
+        }
+        return ChunkUtil.blockEntityIfLoaded(BlockEntityMachinePWRController.class, level, owner);
     }
 
     public static @Nullable BlockEntityMachinePWRController walkToController(

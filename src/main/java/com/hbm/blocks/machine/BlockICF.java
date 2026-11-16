@@ -8,6 +8,7 @@ import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.blockentity.machine.BlockEntityMachineICFController;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.multiblock.AssembledMembers;
+import com.hbm.blocks.multiblock.MemberRecovery;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
 import com.hbm.platform.NeoForgeCaps;
@@ -30,6 +31,17 @@ import com.hbm.backport.compat.BlockCompat;
 public class BlockICF extends BlockCompat implements ICapabilityBlock, AssembledMembers.Member {
 
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
+
+    /** backport-fix: BF-142 — from a shell to its controller through the lasers and cells. */
+    private static final MemberRecovery.Walk WALK =
+            new MemberRecovery.Walk(
+                    s ->
+                            s.getBlock() instanceof BlockICF
+                                    && s.getValue(PART) != Part.CASING
+                                    && s.getValue(PART) != Part.PORT,
+                    (s, side) ->
+                            s.getBlock() instanceof MachineICFController
+                                    && s.getValue(MachineICFController.FACING) == side);
 
     public BlockICF(Properties props) {
         super(props);
@@ -63,6 +75,8 @@ public class BlockICF extends BlockCompat implements ICapabilityBlock, Assembled
                         : ChunkUtil.blockEntityIfLoaded(
                                 BlockEntityMachineICFController.class, level, owner);
         if (controller != null) controller.disassemble();
+        // backport-fix: BF-142 no owner recorded: the controller is found by the structure
+        if (owner == null) MemberRecovery.request(level, pos, WALK);
     }
 
     @Override
@@ -106,10 +120,12 @@ public class BlockICF extends BlockCompat implements ICapabilityBlock, Assembled
                 || state.getValue(PART) != Part.PORT
                 || !(level instanceof ServerLevel server)) return null;
         BlockPos owner = AssembledMembers.owner(server, pos);
-        return owner == null
-                ? null
-                : ChunkUtil.blockEntityIfLoaded(
-                        BlockEntityMachineICFController.class, level, owner);
+        if (owner == null) {
+            // backport-fix: BF-142 a port without a recorded owner: find the ICF by its shells
+            MemberRecovery.request(server, pos, WALK);
+            return null;
+        }
+        return ChunkUtil.blockEntityIfLoaded(BlockEntityMachineICFController.class, level, owner);
     }
 
     public enum Part implements StringRepresentable {

@@ -9,7 +9,8 @@
     "createfluid.CreateFluidHandlerSourceMixin",
     "createfluid.CreatePumpEndpointMixin",
     "createitem.CreateCapManipulationCellMixin",
-    "createitem.CreateChuteCellMixin"
+    "createitem.CreateChuteCellMixin",
+    "CreateSchematicPlaceMixin"
   ],
   "client": [
     "sodium.QuadTagMixin",

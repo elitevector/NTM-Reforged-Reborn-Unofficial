@@ -47,6 +47,9 @@ public abstract class ConveyorBendableBlock extends ConveyorBlockBase
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
+        // backport-fix: BF-143 structure templates (Create schematics, Ponder, world gen) mirror every
+        // state, Mirror.NONE included: a curve swapped left and right without any mirroring
+        if (Mirror.NONE == mirror) return state;
         return super.mirror(state, mirror).setValue(BEND, state.getValue(BEND).mirrored());
     }
 

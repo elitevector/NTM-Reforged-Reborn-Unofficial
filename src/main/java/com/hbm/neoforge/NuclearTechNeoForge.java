@@ -244,6 +244,8 @@ public final class NuclearTechNeoForge {
                         com.hbm.integration.create.CreateGogglesCompat.register();
                         // backport-fix: BF-127 hanging NTM blocks ride Create contraptions
                         com.hbm.integration.create.CreateContraptionCompat.register();
+                        // backport-fix: BF-143 the schematicannon takes conveyor wands for conveyors
+                        com.hbm.integration.create.CreateSchematicRequirements.register();
                     }
                     if (ModList.get().isLoaded("sophisticatedstorage")) {
                         HazardSystem.addTransformer(new HazardTransformerSophisticatedStorage());

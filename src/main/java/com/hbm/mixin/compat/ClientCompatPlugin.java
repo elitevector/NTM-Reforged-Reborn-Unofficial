@@ -28,6 +28,12 @@ public final class ClientCompatPlugin implements IMixinConfigPlugin {
                             .getClassLoader()
                             .getResource("com/simibubi/create/content/fluids/FluidPropagator.class")
                     != null;
+        // backport-fix: BF-143 shapes of NTM blocks set by Create's schematicannon, only with Create
+        if (mixin.endsWith(".CreateSchematicPlaceMixin"))
+            return getClass()
+                            .getClassLoader()
+                            .getResource("com/simibubi/create/foundation/utility/BlockHelper.class")
+                    != null;
         // backport-fix: BF-069 Create's JEI Item Drain page, only with Create installed
         if (mixin.contains(".create."))
             return getClass()

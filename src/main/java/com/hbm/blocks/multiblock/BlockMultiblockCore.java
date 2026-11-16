@@ -718,7 +718,12 @@ public abstract class BlockMultiblockCore extends BlockCompat
             BlockState state,
             @Nullable LivingEntity placer,
             ItemStack stack) {
-        if (!(placer instanceof Player pl)) return;
+        if (!(placer instanceof Player pl)) {
+            // backport-fix: BF-143 placed whole by a machine (Create's schematicannon calls this
+            // with no placer after setting the core with its facing): build the cells around it
+            if (null == placer) placedWithoutPlayer(level, pos);
+            return;
+        }
 
         boolean prev = BUSY.get();
         BUSY.set(true);
@@ -779,6 +784,20 @@ public abstract class BlockMultiblockCore extends BlockCompat
         }
 
         super.setPlacedBy(level, pos, state, placer, stack);
+    }
+
+    /**
+     * backport-fix: BF-143 — the core already stands where it belongs, turned as in the
+     * schematic. Its cells are built when their space is free; otherwise it stays as it is (the
+     * schematicannon would only shoot the core again if it were taken away).
+     */
+    private void placedWithoutPlayer(Level level, BlockPos pos) {
+        if (level.isClientSide()) return;
+        BlockState core = level.getBlockState(pos);
+        if (core.getBlock() != this || isCellState(core)) return;
+        Direction dir = core.getValue(FACING);
+        if (!cellsClear(level, pos, dir)) return;
+        fillSpace(level, pos, dir);
     }
 
     private static void detachGraphs(Level level, BlockPos pos) {

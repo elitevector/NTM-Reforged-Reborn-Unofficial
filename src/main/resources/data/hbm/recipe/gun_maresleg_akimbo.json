@@ -1,5 +1,16 @@
 {
   "type": "hbm:crafting_shaped",
+  "input_state": {
+    "U": {
+      "predicates": {
+        "hbm:any_component": {
+          "components": [
+            "hbm:gun_state"
+          ]
+        }
+      }
+    }
+  },
   "key": {
     "M": "#hbm:gun_mechanisms/weapon_steel",
     "U": "hbm:gun_maresleg"

@@ -1,5 +1,16 @@
 {
   "type": "hbm:crafting_shaped",
+  "input_state": {
+    "A": {
+      "predicates": {
+        "hbm:any_component": {
+          "components": [
+            "hbm:gun_state"
+          ]
+        }
+      }
+    }
+  },
   "key": {
     "A": "hbm:gun_light_revolver",
     "M": "#hbm:gun_mechanisms/weapon_steel"

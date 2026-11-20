@@ -148,6 +148,8 @@ public final class NuclearTech {
         ModStats.register();
         HbmCriteria.register();
         FluidContentPredicate.register();
+        // backport-fix: BF-146 recipes may accept a stack with these components, any value
+        com.hbm.backport.recipe.AnyComponentPredicate.register();
         ModEntityData.register();
         GeneratedConductors.init();
         load(ModItems.class);

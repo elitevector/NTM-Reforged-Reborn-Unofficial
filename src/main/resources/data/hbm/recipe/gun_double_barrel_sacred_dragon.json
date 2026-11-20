@@ -1,5 +1,16 @@
 {
   "type": "hbm:crafting_shapeless",
+  "input_state": {
+    "0": {
+      "predicates": {
+        "hbm:any_component": {
+          "components": [
+            "hbm:gun_state"
+          ]
+        }
+      }
+    }
+  },
   "ingredients": [
     "hbm:gun_double_barrel",
     "hbm:item_secret_selenium_steel"

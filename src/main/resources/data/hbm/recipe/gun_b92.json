@@ -1,5 +1,16 @@
 {
   "type": "hbm:crafting_shaped",
+  "input_state": {
+    "R": {
+      "predicates": {
+        "hbm:any_component": {
+          "components": [
+            "hbm:gun_state"
+          ]
+        }
+      }
+    }
+  },
   "key": {
     "C": "hbm:circuit_bismoid",
     "D": "hbm:plate_dineutronium",

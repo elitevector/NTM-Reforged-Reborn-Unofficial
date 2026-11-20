@@ -28,6 +28,18 @@ public final class ClientCompatPlugin implements IMixinConfigPlugin {
                             .getClassLoader()
                             .getResource("com/simibubi/create/content/fluids/FluidPropagator.class")
                     != null;
+        // backport-fix: BF-145 flat NTM items drawn flat by Create's item renderers, only with Create
+        if (mixin.contains(".CreateFlatItem"))
+            return getClass()
+                            .getClassLoader()
+                            .getResource("com/simibubi/create/content/kinetics/belt/BeltRenderer.class")
+                    != null;
+        // backport-fix: BF-144 NTM variants in Create's filters, only with Create
+        if (mixin.endsWith(".CreateFilterVariantMixin"))
+            return getClass()
+                            .getClassLoader()
+                            .getResource("com/simibubi/create/content/logistics/filter/FilterItem.class")
+                    != null;
         // backport-fix: BF-143 shapes of NTM blocks set by Create's schematicannon, only with Create
         if (mixin.endsWith(".CreateSchematicPlaceMixin"))
             return getClass()

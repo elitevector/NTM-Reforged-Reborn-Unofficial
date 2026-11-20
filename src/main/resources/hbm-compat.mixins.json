@@ -10,14 +10,17 @@
     "createfluid.CreatePumpEndpointMixin",
     "createitem.CreateCapManipulationCellMixin",
     "createitem.CreateChuteCellMixin",
-    "CreateSchematicPlaceMixin"
+    "CreateSchematicPlaceMixin",
+    "CreateFilterVariantMixin"
   ],
   "client": [
     "sodium.QuadTagMixin",
     "sodium.LightCacheMixin",
     "sodium.QuadLightDataMixin",
     "jei.JeiFluidTooltipMixin",
-    "create.CreateDrainJeiMixin"
+    "create.CreateDrainJeiMixin",
+    "CreateFlatItemMixin",
+    "CreateFlatItemStaticMixin"
   ],
   "injectors": {
     "defaultRequire": 1

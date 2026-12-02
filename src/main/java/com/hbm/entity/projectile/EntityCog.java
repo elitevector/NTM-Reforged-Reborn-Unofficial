@@ -159,16 +159,6 @@ public class EntityCog extends EntityThrowableInterp implements FarVisible {
     }
 
     @Override
-    public void tick() {
-        if (!level().isClientSide()) {
-            int orientation = entityData.get(ORIENTATION);
-            if (orientation >= LANDED && !inGround)
-                entityData.set(ORIENTATION, orientation - LANDED);
-        }
-        super.tick();
-    }
-
-    @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return true;
     }

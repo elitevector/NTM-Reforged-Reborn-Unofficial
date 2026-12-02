@@ -50,6 +50,8 @@ public record ConfigEntry<T>(
     public enum Domain {
         CONTENT,
         RUNTIME,
+        /** Gun, turret and power armor damage values (GunValues), hbm-guns.toml; /ntmserver. */
+        GUNS,
         CLIENT
     }
 

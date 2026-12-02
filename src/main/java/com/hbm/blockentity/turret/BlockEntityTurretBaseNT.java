@@ -14,6 +14,8 @@ import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.entity.logic.EntityBomber;
 import com.hbm.entity.missile.EntityMissileBaseNT;
 import com.hbm.entity.missile.EntityMissileCustom;
+import com.hbm.entity.projectile.EntityArtilleryRocket;
+import com.hbm.entity.projectile.EntityArtilleryShell;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.train.EntityRailCarBase;
 import com.hbm.handler.CasingEjector;
@@ -155,10 +157,14 @@ public abstract class BlockEntityTurretBaseNT extends BlockEntityMachineBase
 
         if (target != null && !target.isAlive()) {
             target = null;
+            onTargetCleared();
             stattrak++;
         }
 
-        if (target != null && !entityInLOS(target)) target = null;
+        if (target != null && !entityInLOS(target)) {
+            target = null;
+            onTargetCleared();
+        }
 
         tPos = target != null ? getEntityPos(target) : null;
 
@@ -172,6 +178,7 @@ public abstract class BlockEntityTurretBaseNT extends BlockEntityMachineBase
         if (target != null && !target.isAlive()) {
             target = null;
             tPos = null;
+            onTargetCleared();
             stattrak++;
         }
 
@@ -214,6 +221,9 @@ public abstract class BlockEntityTurretBaseNT extends BlockEntityMachineBase
             else lastRotationYaw -= Math.PI * 2;
         }
     }
+
+    /** Called when the current target is dropped because it died or left line of sight. */
+    protected void onTargetCleared() {}
 
     protected void seekNewTarget() {
         Vec3 pos = getTurretPos();
@@ -359,6 +369,8 @@ public abstract class BlockEntityTurretBaseNT extends BlockEntityMachineBase
             if (e instanceof AbstractMinecart) return true;
             if (e instanceof EntityRailCarBase) return true;
             if (e instanceof EntityBomber) return true;
+            if (e instanceof EntityArtilleryRocket) return true;
+            if (e instanceof EntityArtilleryShell) return true;
         }
 
         if (targetPlayers) {
@@ -418,14 +430,16 @@ public abstract class BlockEntityTurretBaseNT extends BlockEntityMachineBase
 
     public void manualSetup() {}
 
-    public void spawnBullet(BulletConfig bullet, float baseDamage) {
+    public abstract float getBaseDamage();
+
+    public void spawnBullet(BulletConfig bullet) {
         Vec3 tip = toWorld(barrelTip());
 
         EntityBulletBaseMK4 proj =
                 new EntityBulletBaseMK4(
                         level,
                         bullet,
-                        baseDamage,
+                        getBaseDamage(),
                         bullet.spread,
                         (float) worldYaw(),
                         (float) worldPitch());

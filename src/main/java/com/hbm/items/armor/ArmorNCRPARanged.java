@@ -8,6 +8,7 @@ import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.GunState;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryRocket;
 import com.hbm.items.weapon.sedna.mags.MagazineBelt;
 import com.hbm.sound.EntitySounds;
@@ -21,7 +22,6 @@ public class ArmorNCRPARanged implements IPARanged {
     public static final MagazineBelt rocketSteerMag = new MagazineBelt();
     public static final MagazineBelt rocketMag = new MagazineBelt();
 
-    private static final float DAMAGE = 25F;
     private static final float SIDE_OFFSET = 0.25F;
     private static final int COOLDOWN = 10;
 
@@ -66,7 +66,15 @@ public class ArmorNCRPARanged implements IPARanged {
 
         mag.useUpAmmo(stack, player.getInventory(), 1);
         float side = SIDE_OFFSET * (player.getRandom().nextBoolean() ? -1F : 1F);
-        EntityBulletBaseMK4 rocket = new EntityBulletBaseMK4(player, cfg, DAMAGE, 0F, side, 0D, 0D);
+        EntityBulletBaseMK4 rocket =
+                new EntityBulletBaseMK4(
+                        player,
+                        cfg,
+                        GunValues.get(GunValues.RANGED_NCRPA_DAMAGE),
+                        0F,
+                        side,
+                        0D,
+                        0D);
         player.level().addFreshEntity(rocket);
         EntitySounds.play(
                 player,

@@ -3,31 +3,19 @@
 
 package com.hbm.blocks.network;
 
-import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.blockentity.network.BlockEntityCableDiode;
 import com.hbm.blocks.CapabilityDependentShape;
-import com.hbm.blocks.ITickingBlock;
-import com.hbm.blocks.ModBlockEntities;
-import com.hbm.capability.ICapabilityBlock;
-import com.hbm.capability.MachineCaps;
-import com.hbm.interfaces.ILookOverlay;
-import com.hbm.interfaces.IToolable;
 import com.hbm.uninos.graph.PhysicalGraph;
-import com.hbm.util.BobMathUtil;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import com.hbm.backport.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import com.hbm.backport.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -39,21 +27,19 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import com.hbm.backport.Orientation;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import com.hbm.backport.compat.BlockCompat;
-import com.hbm.backport.InteractionResults;
 
-public class CableDiodeBlock extends BlockCompat
-        implements CapabilityDependentShape.Endpoint,
-                ITickingBlock,
-                IToolable,
-                ILookOverlay,
-                ICapabilityBlock {
+/**
+ * The red copper diode, deprecated in 1.7.10 master (replaced by the {@link NetworkSeparatorBlock}).
+ * Kept registered so existing worlds keep their blocks, but out of the creative tab and without a
+ * recipe, and it now is what Bob's deprecated CableDiode is: TileEntityDiode extends
+ * TileEntityCableBaseNT, a plain cable connecting on all six sides. No GUI, no limit, no priority,
+ * no tools. The facing and the arm properties stay for the model and for saved block states.
+ */
+public class CableDiodeBlock extends CableConductorBlockBase
+        implements CapabilityDependentShape, EntityBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    public static Consumer<BlockEntityCableDiode> OPEN_SCREEN = diode -> {};
 
     public CableDiodeBlock(BlockBehaviour.Properties props) {
         super(CapabilityDependentShape.deferShapeToFullChunk(props));
@@ -149,89 +135,5 @@ public class CableDiodeBlock extends BlockCompat
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BlockEntityCableDiode(pos, state);
-    }
-
-    @Override
-    protected InteractionResult backport$useItemOn(
-            ItemStack stack,
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Player player,
-            InteractionHand hand,
-            BlockHitResult hit) {
-        IToolable.ToolType tool = IToolable.ToolType.getType(stack);
-        if (tool == ToolType.SCREWDRIVER
-                || tool == ToolType.HAND_DRILL
-                || tool == ToolType.DEFUSER) {
-            return InteractionResult.PASS;
-        }
-        return InteractionResults.fromVanilla(useWithoutItem(state, level, pos, player, hit));
-    }
-
-    @Override
-    protected InteractionResult backport$useWithoutItem(
-            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (level.isClientSide()
-                && level.getBlockEntity(pos) instanceof BlockEntityCableDiode diode) {
-            OPEN_SCREEN.accept(diode);
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public boolean onScrew(
-            Level level,
-            Player player,
-            BlockPos pos,
-            @Nullable Direction side,
-            Vec3 hit,
-            ToolType tool) {
-        if (!(level.getBlockEntity(pos) instanceof BlockEntityCableDiode diode)) return false;
-        if (level.isClientSide())
-            return tool == ToolType.SCREWDRIVER
-                    || tool == ToolType.HAND_DRILL
-                    || tool == ToolType.DEFUSER;
-
-        switch (tool) {
-            case SCREWDRIVER -> {
-                diode.stepLimitUp();
-            }
-            case HAND_DRILL -> {
-                diode.stepLimitDown();
-            }
-            case DEFUSER -> {
-                int p = diode.priority.ordinal() + 1;
-                if (p > 4) p = 0;
-                diode.priority = IEnergyHandlerMK2.ConnectionPriority.VALUES[p];
-            }
-            default -> {
-                return false;
-            }
-        }
-        diode.settingsChanged();
-        return true;
-    }
-
-    @Override
-    public void buildLookOverlay(Level level, BlockPos pos, ILookOverlay.LookInfo info) {
-        if (!(level.getBlockEntity(pos) instanceof BlockEntityCableDiode diode)) return;
-        info.title(getName().getString(), 0xffff00, 0x404000)
-                .line("Max.: " + BobMathUtil.getShortNumber(diode.getMaxPower()) + "HE/t")
-                .line("Priority: " + diode.priority.name());
-    }
-
-    @Override
-    public boolean hasPowerContact(Level level, BlockPos pos, BlockState state, Direction side) {
-        return true;
-    }
-
-    @Override
-    public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.CABLE_DIODE)
-                .powerIn()
-                .powerOut()
-                .roleFaces(BlockEntityCableDiode.class, BlockEntityCableDiode::acceptsFace);
     }
 }

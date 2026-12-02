@@ -52,6 +52,8 @@ public final class PonderFluidScenes {
     private PonderFluidScenes() {}
 
     private static final int LINE_Z = 3;
+    /** Line of the valves scene (its plate is wider than the duct scenes' one). */
+    private static final int VALVES_Z = 4;
 
     // ---------------------------------------------------------------- helpers
 
@@ -337,19 +339,22 @@ public final class PonderFluidScenes {
 
     public static void fluidValves(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fluid_valves", "Valves, Pump and Flow Gauge");
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(0, 0, 9);
+        scene.scaleSceneView(0.9f);
         // typed ducts: barrel - duct - valve and valve - duct - pump intake
-        rewire(scene, util.grid().at(1, 1, LINE_Z), duct(ModBlocks.FLUID_PIPE.get(), true, true));
-        rewire(scene, util.grid().at(3, 1, LINE_Z), duct(ModBlocks.FLUID_PIPE.get(), true, true));
+        rewire(scene, util.grid().at(1, 1, VALVES_Z), duct(ModBlocks.FLUID_PIPE.get(), true, true));
+        rewire(scene, util.grid().at(3, 1, VALVES_Z), duct(ModBlocks.FLUID_PIPE.get(), true, true));
         scene.showBasePlate();
         scene.idle(10);
 
-        BlockPos valve = util.grid().at(2, 1, LINE_Z);
-        BlockPos lever = util.grid().at(2, 2, LINE_Z);
-        BlockPos pump = util.grid().at(4, 1, LINE_Z);
-        BlockPos gauge = util.grid().at(5, 1, LINE_Z);
+        BlockPos valve = util.grid().at(2, 1, VALVES_Z);
+        BlockPos lever = util.grid().at(2, 2, VALVES_Z);
+        // flow control pump: core (5,1,z), intake end (4,1,z), output end (6,1,z)
+        BlockPos pump = util.grid().at(5, 1, VALVES_Z);
+        BlockPos pumpIntake = util.grid().at(4, 1, VALVES_Z);
+        BlockPos gauge = util.grid().at(7, 1, VALVES_Z);
 
-        scene.world().showSection(util.select().fromTo(0, 1, LINE_Z, 6, 1, LINE_Z), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(0, 1, VALVES_Z, 8, 1, VALVES_Z), Direction.DOWN);
         scene.idle(20);
         text(scene, 100, "Valves and the Flow Gauge Pipe are ducts too: give them a fluid type with the identifier like any other duct.",
                 util.vector().blockSurface(valve, Direction.NORTH), true, null);
@@ -389,9 +394,9 @@ public final class PonderFluidScenes {
                 util.vector().blockSurface(valve, Direction.NORTH), false, null);
         scene.idle(100);
 
-        // FluidPumpBlock / BlockEntityFluidPump: facing south -> intake west, output east
+        // FlowControlPumpBlock / BlockEntityFlowControlPump: facing south -> intake west end, output east end
         text(scene, 110, "The Flow Control Pump moves one fluid type from its intake on this side to the opposite side. Right-click it with an identifier to set the type.",
-                util.vector().blockSurface(pump, Direction.WEST), true, null);
+                util.vector().blockSurface(pumpIntake, Direction.WEST), true, null);
         scene.idle(30);
         scene.overlay().showControls(util.vector().topOf(pump), Pointing.DOWN, 40).rightClick()
                 .withItem(identifier(NTMFluids.WATER, NTMFluids.OIL));
@@ -435,7 +440,7 @@ public final class PonderFluidScenes {
         typed.add("fluid_duct_paintable");
         helper.forComponents(ids(typed)).addStoryBoard("fluid_duct_types", PonderFluidScenes::fluidDuctTypes);
 
-        helper.forComponents(ids(List.of("fluid_valve", "fluid_switch", "fluid_counter_valve", "fluid_pump", "fluid_duct_gauge")))
+        helper.forComponents(ids(List.of("fluid_valve", "fluid_switch", "fluid_counter_valve", "flow_control_pump", "fluid_duct_gauge")))
                 .addStoryBoard("fluid_valves", PonderFluidScenes::fluidValves);
     }
 }

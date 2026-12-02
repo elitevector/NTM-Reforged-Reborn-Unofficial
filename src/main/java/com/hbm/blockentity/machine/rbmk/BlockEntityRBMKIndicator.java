@@ -7,6 +7,7 @@ package com.hbm.blockentity.machine.rbmk;
 import com.hbm.api.control.IControlReceiver;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.Synced;
+import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.blockentity.network.RTTYSystem.RTTYChannel;
 import com.hbm.blockentity.network.RTTYSystem;
 import com.hbm.blocks.ModBlockEntities;
@@ -146,7 +147,7 @@ public class BlockEntityRBMKIndicator extends BlockEntityCompat
 
             if (chan != null && chan.signal != null) {
                 try {
-                    sigVal = Integer.parseInt(chan.signal.toString());
+                    sigVal = IRORInteractive.parseInt(chan.signal.toString());
                 } catch (Exception ex) {
                 }
                 decideLight(sigVal);

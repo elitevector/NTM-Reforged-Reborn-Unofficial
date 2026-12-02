@@ -11,6 +11,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "hbm:fluid_content"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "hbm:barrel_corroded"
         }
       ],

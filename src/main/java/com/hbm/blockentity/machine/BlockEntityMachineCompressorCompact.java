@@ -18,16 +18,8 @@ public class BlockEntityMachineCompressorCompact extends BlockEntityMachineCompr
         return false;
     }
 
+    // the compact model is static since upstream df0f1b5a7: no fan, and none of the large compressor's
+    // piston animation or sounds
     @Override
-    public void tickClient() {
-        prevFanSpin = fanSpin;
-
-        if (!isOn) return;
-
-        fanSpin += 45;
-        if (fanSpin >= 360) {
-            prevFanSpin -= 360;
-            fanSpin -= 360;
-        }
-    }
+    public void tickClient() {}
 }

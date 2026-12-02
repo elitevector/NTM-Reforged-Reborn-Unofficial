@@ -377,7 +377,7 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(30F)
+                                                                        .dmg(GunValues.GUN_ANTI_MATERIEL_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0.05F)
@@ -429,7 +429,7 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(50F)
+                                                                        .dmg(GunValues.GUN_SUBTLETY_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0.05F)
@@ -483,7 +483,7 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(45F)
+                                                                        .dmg(GunValues.GUN_PENANCE_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spreadHipfire(0F)
@@ -536,7 +536,7 @@ public class XFactory50 {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(7.5F)
+                                                                        .dmg(GunValues.GUN_M2_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(10)
                                                                         .auto(true)

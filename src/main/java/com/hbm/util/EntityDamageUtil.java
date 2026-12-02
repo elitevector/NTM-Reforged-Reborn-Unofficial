@@ -94,6 +94,7 @@ public final class EntityDamageUtil {
         if (entity instanceof Player player) amount = PlayerShield.absorb(player, amount);
         HbmLivingProps props = HbmLivingProps.peek(entity);
         if (props != null && props.contagion > 0 && amount < 100F) amount *= 2F;
+        if (HbmLivingProps.hasAnthrax(entity)) amount *= 1.5F;
         amount = ArmorModHandler.modifyDamage(entity, source, amount);
         amount = ArmorDamageHandler.filterHurt(entity, source, amount);
         if (source.is(ModDamageTypes.ELECTRIC)

@@ -180,6 +180,32 @@ public class BlockFluidBarrel extends BlockCompat implements IPersistentInfoProv
         }
     }
 
+    /** Has a tank and leaks, but can't be opened or retyped. */
+    public static class Corroded extends Functional {
+
+        public Corroded(Properties props, int capacity, int descLines) {
+            super(props, capacity, descLines);
+        }
+
+        @Override
+        protected InteractionResult backport$useItemOn(
+                ItemStack stack,
+                BlockState state,
+                Level level,
+                BlockPos pos,
+                Player player,
+                InteractionHand hand,
+                BlockHitResult hit) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        @Override
+        protected InteractionResult backport$useWithoutItem(
+                BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return InteractionResult.PASS;
+        }
+    }
+
     public static class BarrelBlockItem extends PersistentInfoBlockItem {
 
         public BarrelBlockItem(BlockFluidBarrel block, Properties props) {

@@ -238,9 +238,6 @@ public final class MachineVisuals {
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.COMPRESSOR.get())
                 .factory(CompressorVisual::new)
                 .apply();
-        SimpleBlockEntityVisualizer.builder(ModBlockEntities.COMPRESSOR_COMPACT.get())
-                .factory(CompressorCompactVisual::new)
-                .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.CONDENSER_POWERED.get())
                 .factory(CondenserPoweredVisual::new)
                 .apply();

@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -47,6 +48,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import com.hbm.backport.transfer.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -63,6 +66,20 @@ public final class NeoForgePlatform {
 
     public static boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
+    }
+
+    /**
+     * Fires the right-click-block interaction event for {@code pos} and reports whether nothing
+     * cancelled it, so GUI control packets honour the same protection (claims, spawn protection)
+     * that would block opening the machine by hand.
+     */
+    public static boolean allowPlayerInteract(ServerPlayer player, BlockPos pos) {
+        return !CommonHooks.onRightClickBlock(
+                        player,
+                        InteractionHand.MAIN_HAND,
+                        pos,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false))
+                .isCanceled();
     }
 
     public static boolean allowPlayerBreak(

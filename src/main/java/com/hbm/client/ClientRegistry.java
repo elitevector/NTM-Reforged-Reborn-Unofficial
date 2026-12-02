@@ -18,9 +18,9 @@ import com.hbm.blocks.machine.rbmk.RBMKKeyPad;
 import com.hbm.blocks.machine.rbmk.RBMKLever;
 import com.hbm.blocks.machine.rbmk.RBMKNumitron;
 import com.hbm.blocks.machine.rbmk.RBMKTerminal;
-import com.hbm.blocks.network.CableDiodeBlock;
 import com.hbm.blocks.network.CraneRouter;
-import com.hbm.blocks.network.FluidPumpBlock;
+import com.hbm.blocks.network.FlowControlPumpBlock;
+import com.hbm.blocks.network.NetworkSeparatorBlock;
 import com.hbm.blocks.network.RadioAUTOCAL;
 import com.hbm.blocks.network.RadioTelex;
 import com.hbm.blocks.network.RadioTorchBlock;
@@ -60,6 +60,7 @@ import com.hbm.items.tool.ItemBoltgun;
 import com.hbm.items.tool.ItemCatalog;
 import com.hbm.items.tool.ItemDesignatorManual;
 import com.hbm.items.tool.ItemGuideBook;
+import com.hbm.items.tool.ItemRTTYDesignator;
 import com.hbm.items.tool.ItemRTTYPager;
 import com.hbm.items.tool.ItemSatelliteInterface;
 import com.hbm.items.tool.ItemToolAbility;
@@ -91,6 +92,7 @@ import com.hbm.blockentity.machine.storage.BlockEntityBatteryREDD;
 import com.hbm.blockentity.machine.storage.CrateType;
 import com.hbm.blockentity.network.BlockEntityRadioTorch;
 import com.hbm.blockentity.network.BlockEntityRadioTorchCounter;
+import com.hbm.blockentity.network.BlockEntityRadioTorchRelay;
 import com.hbm.wiaj.cannery.Jars;
 import com.mojang.serialization.MapCodec;
 import java.lang.reflect.Field;
@@ -281,17 +283,24 @@ public final class ClientRegistry {
                 player ->
                         Minecraft.getInstance()
                                 .setScreen(new ScreenPager(player.getMainHandItem()));
+        ItemRTTYDesignator.OPEN_SCREEN =
+                player ->
+                        Minecraft.getInstance()
+                                .setScreen(new ScreenRTTYDesignator(player.getMainHandItem()));
         ItemHolotapeImage.OPEN_SCREEN =
                 hand -> Minecraft.getInstance().setScreen(new ScreenHolotape(hand));
-        FluidPumpBlock.OPEN_GUI =
+        // 1.7.10 master: GUIPump / GUIDiode now belong to the flow control pump / network separator
+        FlowControlPumpBlock.OPEN_GUI =
                 pump -> Minecraft.getInstance().setScreen(new ScreenFluidPump(pump));
-        CableDiodeBlock.OPEN_SCREEN =
-                diode -> Minecraft.getInstance().setScreen(new ScreenCableDiode(diode));
+        NetworkSeparatorBlock.OPEN_SCREEN =
+                separator -> Minecraft.getInstance().setScreen(new ScreenCableDiode(separator));
         RadioRec.OPEN_GUI =
                 radio -> Minecraft.getInstance().setScreen(new ScreenRadioRec(radio));
         RadioTorchBlock.OPEN_SCREEN =
                 radio -> {
-                    if (radio instanceof BlockEntityRadioTorch rtty
+                    if (radio instanceof BlockEntityRadioTorchRelay relay) {
+                        Minecraft.getInstance().setScreen(new ScreenRadioTorchRelay(relay));
+                    } else if (radio instanceof BlockEntityRadioTorch rtty
                             && !(rtty instanceof BlockEntityRadioTorchCounter)) {
                         Minecraft.getInstance().setScreen(new ScreenRadioTorch(rtty));
                     }
@@ -873,6 +882,7 @@ public final class ClientRegistry {
         reg.accept(ModEntities.BOBMAZON_DELIVERY.get(), RenderMinerRocket::bobmazon);
         reg.accept(ModEntities.SOYUZ.get(), RenderSoyuz::new);
         reg.accept(ModEntities.SOYUZ_CAPSULE.get(), RenderSoyuzCapsule::new);
+        reg.accept(ModEntities.LAMBDA_ROCKET.get(), RenderLambdaRocket::new);
         reg.accept(ModEntities.SATELLITE_POD.get(), RenderDropship::new);
         reg.accept(ModEntities.TOM_THE_MOONSTONE.get(), RenderTom::new);
         reg.accept(ModEntities.EMP_BLAST.get(), RenderEMPBlast::new);
@@ -1096,6 +1106,7 @@ public final class ClientRegistry {
         reg.accept(ModMenus.SOYUZ_CAPSULE.get(), ScreenSoyuzCapsule::new);
         reg.accept(ModMenus.SOYUZ_LAUNCHER.get(), ScreenSoyuzLauncher::new);
         reg.accept(ModMenus.LAUNCHPAD_SOYUZ.get(), ScreenLaunchpadSoyuz::new);
+        reg.accept(ModMenus.LAUNCHPAD_LAMBDA.get(), ScreenLaunchpadLambda::new);
         reg.accept(ModMenus.SAT_DOCK.get(), ScreenSatDock::new);
         reg.accept(ModMenus.RADIO_TORCH_COUNTER.get(), ScreenRadioTorchCounter::new);
         reg.accept(ModMenus.DRONE_CRATE.get(), ScreenDroneCrate::new);
@@ -1234,14 +1245,20 @@ public final class ClientRegistry {
         reg.accept(ModBlockEntities.STEAM_PUMP.get(), context -> new RenderPump());
         reg.accept(ModBlockEntities.SOLARMIRROR.get(), context -> new RenderSolarMirror());
         reg.accept(ModBlockEntities.SOLARBOILER.get(), context -> new RenderSolarBoiler(context));
-        reg.accept(
-                ModBlockEntities.COMPRESSOR_COMPACT.get(),
-                context -> new RenderCompressorCompact());
         reg.accept(ModBlockEntities.FLUID_TANK.get(), context -> new RenderFluidTank());
         reg.accept(ModBlockEntities.FLUID_BARREL.get(), context -> new RenderBarrel());
         reg.accept(ModBlockEntities.MASS_STORAGE.get(), RenderMassStorage::new);
         reg.accept(ModBlockEntities.FILE_CABINET.get(), context -> new RenderFileCabinet());
-        reg.accept(ModBlockEntities.PIOE_ANCHOR.get(), context -> new RenderPipeAnchor());
+        reg.accept(
+                ModBlockEntities.PIOE_ANCHOR.get(),
+                context -> new RenderPipeAnchor(ResourceManager.pipe_anchor_tex, true));
+        reg.accept(
+                ModBlockEntities.PIPE_ANCHOR_EXHAUST.get(),
+                context -> new RenderPipeAnchor(ResourceManager.pipe_anchor_exhaust_tex, false));
+        reg.accept(
+                ModBlockEntities.PIPE_ANCHOR_PNEUMATIC.get(),
+                context -> new RenderPipeAnchor(ResourceManager.pipe_anchor_pneumatic_tex, false));
+        reg.accept(ModBlockEntities.FLOW_CONTROL_PUMP.get(), context -> new RenderFlowControlPump());
         reg.accept(ModBlockEntities.PYLON_REDWIRE.get(), context -> new RenderPylonWires());
         reg.accept(ModBlockEntities.PYLON_MEDIUM.get(), context -> new RenderPylonWires());
         reg.accept(ModBlockEntities.CONNECTOR_REDWIRE.get(), context -> new RenderPylonWires());
@@ -1290,6 +1307,7 @@ public final class ClientRegistry {
         reg.accept(
                 ModBlockEntities.LAUNCHPAD_SOYUZ_ANCHOR.get(),
                 context -> new RenderLaunchpadSoyuz());
+        reg.accept(ModBlockEntities.LAUNCHPAD_LAMBDA.get(), context -> new RenderLaunchpadLambda());
         reg.accept(ModBlockEntities.MISSILE_ASSEMBLY.get(), context -> new RenderMissileAssembly());
         reg.accept(ModBlockEntities.RBMK_ROD.get(), context -> new RenderRBMKFuelRod());
         reg.accept(ModBlockEntities.RBMK_ROD_REASIM.get(), context -> new RenderRBMKFuelRod());

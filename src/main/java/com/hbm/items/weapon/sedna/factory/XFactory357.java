@@ -266,7 +266,7 @@ public class XFactory357 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(7.5F)
+                                                                        .dmg(GunValues.GUN_LIGHT_REVOLVER_DAMAGE)
                                                                         .delay(11)
                                                                         .reload(55)
                                                                         .jam(45)
@@ -315,7 +315,7 @@ public class XFactory357 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(12.5F)
+                                                                        .dmg(GunValues.GUN_ATLAS_DAMAGE)
                                                                         .delay(11)
                                                                         .reload(55)
                                                                         .jam(45)
@@ -364,7 +364,7 @@ public class XFactory357 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_DANI_CELESTIAL_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(11)
                                                                         .reload(55)
@@ -407,7 +407,7 @@ public class XFactory357 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_DANI_LUNAR_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(11)
                                                                         .reload(55)

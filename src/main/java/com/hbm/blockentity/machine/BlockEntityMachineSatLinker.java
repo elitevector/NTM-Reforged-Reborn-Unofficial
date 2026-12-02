@@ -3,6 +3,8 @@
 
 package com.hbm.blockentity.machine;
 
+import com.hbm.api.redstoneoverradio.IRORInteractive;
+import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.blockentity.BlockEntityMachineBase;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.IGUIProvider;
@@ -22,14 +24,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-public class BlockEntityMachineSatLinker extends BlockEntityMachineBase implements IGUIProvider {
+public class BlockEntityMachineSatLinker extends BlockEntityMachineBase
+        implements IGUIProvider, IRORValueProvider, IRORInteractive {
 
     public static final int SLOT_SOURCE = 0;
     public static final int SLOT_TARGET = 1;
     public static final int SLOT_RANDOMIZE = 2;
     public static final int SLOT_COUNT = 3;
 
-    public static final int FREQ_BOUND = 100000;
+    public static final int FREQ_BOUND = 10_000_000;
 
     private static final int[] ACCESS_TOP = {SLOT_SOURCE};
     private static final int[] ACCESS_BOTTOM = {SLOT_TARGET};
@@ -105,6 +108,31 @@ public class BlockEntityMachineSatLinker extends BlockEntityMachineBase implemen
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
         return true;
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return new String[] {
+            PREFIX_VALUE + "freq", PREFIX_FUNCTION + "setfreq" + NAME_SEPARATOR + "freq"
+        };
+    }
+
+    @Override
+    public @Nullable String provideRORValue(String name) {
+        if ((PREFIX_VALUE + "freq").equals(name)) return "" + ISatChip.getFreqS(getItem(SLOT_SOURCE));
+        return null;
+    }
+
+    @Override
+    public @Nullable String runRORFunction(String name, String[] params) {
+        if ((PREFIX_FUNCTION + "setfreq").equals(name) && params.length == 1) {
+            ISatChip.setFreqS(getItem(SLOT_SOURCE), IRORInteractive.parseInt(params[0], 1, FREQ_BOUND));
+            // the linker copies the source chip on change, upstream does it every tick
+            setChanged();
+            return null;
+        }
+
+        return null;
     }
 
     @Override

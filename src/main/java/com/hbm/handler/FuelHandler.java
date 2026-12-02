@@ -73,6 +73,7 @@ public final class FuelHandler {
         out.accept(ModItems.BRIQUETTE.get(EnumBriquetteType.COAL), SINGLE * 10);
         out.accept(ModItems.BRIQUETTE.get(EnumBriquetteType.LIGNITE), SINGLE * 8);
         out.accept(ModItems.BRIQUETTE.get(EnumBriquetteType.WOOD), SINGLE * 2);
+        out.accept(ModItems.BRIQUETTE.get(EnumBriquetteType.PEAT), SINGLE * 6);
         out.accept(ModItems.POWDER_ASH.get(EnumAshType.WOOD), SINGLE / 2);
         out.accept(ModItems.POWDER_ASH.get(EnumAshType.COAL), SINGLE);
         out.accept(ModItems.POWDER_ASH.get(EnumAshType.MISC), SINGLE / 2);

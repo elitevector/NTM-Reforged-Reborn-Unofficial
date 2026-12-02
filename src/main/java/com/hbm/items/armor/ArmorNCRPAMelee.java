@@ -5,6 +5,8 @@
 package com.hbm.items.armor;
 
 import com.hbm.client.model.Meshes;
+import com.hbm.config.ConfigEntry;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.BusAnimation;
@@ -44,6 +46,21 @@ public class ArmorNCRPAMelee extends ArmorPAMeleeBase {
     @Override
     protected boolean isHeavyHit(int timer) {
         return timer == 5;
+    }
+
+    @Override
+    protected ConfigEntry<Double> lightDamage() {
+        return GunValues.MELEE_NCRPA_SWINGS_DAMAGE;
+    }
+
+    @Override
+    protected ConfigEntry<Double> heavyDamage() {
+        return GunValues.MELEE_NCRPA_SWEEP_DAMAGE;
+    }
+
+    @Override
+    protected ConfigEntry<Double> largeMult() {
+        return GunValues.MELEE_NCRPA_LARGE_MULT;
     }
 
     @Override

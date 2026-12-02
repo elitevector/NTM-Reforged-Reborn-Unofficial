@@ -8,6 +8,8 @@ import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.IFluidHandlerMK2;
 import com.hbm.api.item.IDesignatorItem;
+import com.hbm.api.redstoneoverradio.IRORInteractive;
+import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.blockentity.BlockEntityMachineBase;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.entity.ModEntities;
@@ -61,6 +63,8 @@ public class BlockEntityCompactLauncher extends BlockEntityMachineBase
                 IFluidHandlerMK2,
                 IRadarCommandReceiver,
                 MenuProvider,
+                IRORValueProvider,
+                IRORInteractive,
                 SyncUnitSchema {
 
     public static final int SLOT_MISSILE = 0;
@@ -270,7 +274,7 @@ public class BlockEntityCompactLauncher extends BlockEntityMachineBase
     }
 
     public boolean canLaunch() {
-        return power >= MAX_POWER * 0.75 && isMissileValid() && hasDesignator() && hasFuel();
+        return power >= MAX_POWER * 0.75 && isMissileValid() && hasFuel();
     }
 
     @Override
@@ -286,6 +290,60 @@ public class BlockEntityCompactLauncher extends BlockEntityMachineBase
         if (!canLaunch()) return false;
         launchTo(x, z);
         return true;
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return new String[] {
+            PREFIX_VALUE + "power",
+            PREFIX_VALUE + "solid",
+            PREFIX_VALUE + "fuel",
+            PREFIX_VALUE + "oxidizer",
+            PREFIX_VALUE + "canlaunch",
+            PREFIX_FUNCTION + "launch",
+            PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "entity",
+            PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "x" + PARAM_SEPARATOR + "z"
+        };
+    }
+
+    @Override
+    public @Nullable String provideRORValue(String name) {
+        if ((PREFIX_VALUE + "power").equals(name)) return "" + this.power;
+        if ((PREFIX_VALUE + "solid").equals(name)) return "" + this.solid;
+        if ((PREFIX_VALUE + "fuel").equals(name)) return "" + this.fuelTank.getFill();
+        if ((PREFIX_VALUE + "oxidizer").equals(name)) return "" + this.oxidizerTank.getFill();
+        if ((PREFIX_VALUE + "canlaunch").equals(name)) return this.canLaunch() ? "1" : "0";
+        return null;
+    }
+
+    @Override
+    public @Nullable String runRORFunction(String name, String[] params) {
+        if ((PREFIX_FUNCTION + "launch").equals(name)) {
+            switch (params.length) {
+                case 0:
+                    if (this.canLaunch()) this.launchFromDesignator();
+                    return null;
+                case 1:
+                    if (this.canLaunch()) {
+                        Entity entity = getLevel().getEntity(IRORInteractive.parseInt(params[0]));
+                        if (entity != null && entity.isAlive())
+                            this.launchTo(
+                                    (int) Math.floor(entity.getX()),
+                                    (int) Math.floor(entity.getZ()));
+                    }
+                    return null;
+                case 2:
+                    if (this.canLaunch())
+                        this.launchTo(
+                                IRORInteractive.parseInt(params[0]),
+                                IRORInteractive.parseInt(params[1]));
+                    return null;
+                default:
+                    break;
+            }
+        }
+
+        return null;
     }
 
     public IBomb.BombReturnCode launchFromDesignator() {

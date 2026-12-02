@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.RenderType;
 import com.hbm.backport.client.rendertype.RenderTypes;
 import com.hbm.backport.client.core.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import com.hbm.backport.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluids;
@@ -34,8 +35,14 @@ public class RenderPipeAnchor
     private static final int RING = ResourceManager.pipe_anchor.partId("Ring");
 
     private final HFRWavefrontObject model = ResourceManager.pipe_anchor;
-    private final RenderType renderType =
-            RenderTypes.entityCutoutCull(ResourceManager.pipe_anchor_tex);
+    private final RenderType renderType;
+    // 1.7.10 master RenderPipeAnchor: only fluid anchors tint the pipe with the fluid colour
+    private final boolean tinted;
+
+    public RenderPipeAnchor(ResourceLocation texture, boolean tinted) {
+        this.renderType = RenderTypes.entityCutoutCull(texture);
+        this.tinted = tinted;
+    }
 
     public static boolean isDominant(Vec3 first, Vec3 second) {
         if (first.x != second.x) return first.x < second.x;
@@ -73,7 +80,10 @@ public class RenderPipeAnchor
                 be, state, partialTicks, cameraPosition, breakProgress);
         state.runs.clear();
         if (be.fluid == Fluids.EMPTY && be.connections.length == 0) return;
-        state.color = lighten(ARGB.transparent(FluidPipeTintData.colorFor(be.fluid)), 0.25);
+        state.color =
+                tinted
+                        ? lighten(ARGB.transparent(FluidPipeTintData.colorFor(be.fluid)), 0.25)
+                        : 0xFFFFFF;
 
         Vec3 self = Vec3.atCenterOf(be.getBlockPos());
         for (long key : be.connections) {
@@ -81,7 +91,7 @@ public class RenderPipeAnchor
             if (!(be.getLevel() != null
                     && be.getLevel().getBlockEntity(otherPos)
                             instanceof BlockEntityPipeAnchor other)) continue;
-            if (other.fluid != be.fluid) continue;
+            if (other.getType() != be.getType() || other.fluid != be.fluid) continue;
             // dominance on the plain positions, so exactly one end draws even across spaces
             if (!isDominant(self, Vec3.atCenterOf(otherPos))) continue;
             // backport: Sable compat - the other anchor where it is drawn, in this anchor's frame

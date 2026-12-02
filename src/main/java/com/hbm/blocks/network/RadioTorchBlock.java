@@ -7,6 +7,7 @@ import com.hbm.blockentity.network.BlockEntityRadioTorch;
 import com.hbm.blockentity.network.BlockEntityRadioTorchController;
 import com.hbm.blockentity.network.BlockEntityRadioTorchCounter;
 import com.hbm.blockentity.network.BlockEntityRadioTorchReader;
+import com.hbm.blockentity.network.BlockEntityRadioTorchRelay;
 import com.hbm.blocks.ITickingBlock;
 import com.hbm.capability.NtmContracts;
 import com.hbm.interfaces.ILookOverlay;
@@ -60,6 +61,9 @@ public final class RadioTorchBlock extends BlockCompat implements ITickingBlock,
         return switch (kind) {
             case READER -> NtmContracts.ROR_VALUE_PROVIDER.at(level, support, state) != null;
             case CONTROLLER -> NtmContracts.ROR_INTERACTIVE.at(level, support, state) != null;
+            case RELAY ->
+                    state.isFaceSturdy(level, support, face)
+                            || (state.isCollisionShapeFullBlock(level, support) && !state.isAir());
             case COUNTER ->
                     state.isFaceSturdy(level, support, face)
                             || InventoryUtil.containerAt(level, support) != null;
@@ -189,6 +193,16 @@ public final class RadioTorchBlock extends BlockCompat implements ITickingBlock,
                                     .withStyle(ChatFormatting.AQUA));
                 }
             }
+            case BlockEntityRadioTorchRelay relay -> {
+                if (!relay.channel.isEmpty()) {
+                    info.line(
+                            Component.translatable("overlay.hbm.radio.freq", relay.channel)
+                                    .withStyle(ChatFormatting.AQUA));
+                }
+                info.line(
+                        Component.translatable("overlay.hbm.radio.signal", relay.result)
+                                .withStyle(ChatFormatting.RED));
+            }
             case BlockEntityRadioTorchController controller ->
                     info.line(
                             Component.translatable("overlay.hbm.radio.freq", controller.channel)
@@ -222,7 +236,8 @@ public final class RadioTorchBlock extends BlockCompat implements ITickingBlock,
         COUNTER,
         LOGIC,
         READER,
-        CONTROLLER
+        CONTROLLER,
+        RELAY
     }
 
     @Override

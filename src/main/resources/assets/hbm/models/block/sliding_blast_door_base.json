@@ -3,7 +3,8 @@
   "gui_light": "side",
   "textures": {
     "particle": "hbm:block/models/pheodoors/blast_door",
-    "sheet0": "hbm:block/models/pheodoors/blast_door"
+    "sheet0": "hbm:block/models/pheodoors/blast_door",
+    "sheet1": "hbm:block/models/pheodoors/blast_door_industrial"
   },
   "render_type": "minecraft:cutout"
 }

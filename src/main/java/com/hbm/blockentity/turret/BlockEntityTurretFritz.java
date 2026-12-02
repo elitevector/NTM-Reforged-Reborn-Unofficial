@@ -19,6 +19,7 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryFlamer;
 import com.hbm.packet.SyncField;
 import com.hbm.sound.ModSounds;
@@ -120,6 +121,11 @@ public class BlockEntityTurretFritz extends BlockEntityTurretBaseNT
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_FRITZ_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         Fluid type = tank.getTankType();
         if (type == null
@@ -132,7 +138,8 @@ public class BlockEntityTurretFritz extends BlockEntityTurretBaseNT
         markChanged();
 
         Vec3 tip = toWorld(barrelTip()); // backport-fix: BF-053
-        float damage = Math.min((float) (trait.getHeatEnergy() / 500_000F), 20F);
+        float damage =
+                Math.min((float) (trait.getHeatEnergy() / 500_000F), 20F) * getBaseDamage();
         EntityBulletBaseMK4 proj =
                 new EntityBulletBaseMK4(
                         level,

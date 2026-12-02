@@ -28,14 +28,20 @@ public final class BedrockOreField {
     }
 
     public double richness(int x, int z) {
+        x = chunkCenter(x);
+        z = chunkCenter(z);
         return richness.get(x * INPUT_SCALE, z * INPUT_SCALE);
     }
 
     public double oreLevel(double sharedRichness, int x, int z, BedrockOreKind kind) {
+        x = chunkCenter(x);
+        z = chunkCenter(z);
         return density(sharedRichness, channel(kind).get(x * INPUT_SCALE, z * INPUT_SCALE));
     }
 
     public double averageOreLevel(BedrockOreSet set, int x, int z) {
+        x = chunkCenter(x);
+        z = chunkCenter(z);
         double scaledX = x * INPUT_SCALE;
         double scaledZ = z * INPUT_SCALE;
         double sharedRichness = richness.get(scaledX, scaledZ);
@@ -44,6 +50,11 @@ public final class BedrockOreField {
             total += density(sharedRichness, channel(kind).get(scaledX, scaledZ));
         }
         return total / set.kinds().size();
+    }
+
+    /** orig-update [044]: one ore level per chunk, read at the chunk's center (1.7.10 X5842). */
+    private static int chunkCenter(int coord) {
+        return ((coord >> 4) << 4) + 8;
     }
 
     private FractalSimplexNoise channel(BedrockOreKind kind) {

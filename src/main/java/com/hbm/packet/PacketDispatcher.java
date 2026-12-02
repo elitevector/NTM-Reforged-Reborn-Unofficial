@@ -274,6 +274,12 @@ public final class PacketDispatcher {
                         PayloadHandlerThread.MAIN));
         NeoForgeNetwork.clientbound.add(
                 new NeoForgeNetwork.Registration<>(
+                        ASATEffectPayload.TYPE,
+                        ASATEffectPayload.STREAM_CODEC,
+                        ASATEffectPayload::handleClient,
+                        PayloadHandlerThread.MAIN));
+        NeoForgeNetwork.clientbound.add(
+                new NeoForgeNetwork.Registration<>(
                         SparkBurstPayload.TYPE,
                         SparkBurstPayload.STREAM_CODEC,
                         SparkBurstPayload::handleClient,

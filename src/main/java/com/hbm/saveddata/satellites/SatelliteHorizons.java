@@ -49,6 +49,11 @@ public class SatelliteHorizons extends Satellite {
     }
 
     @Override
+    public boolean isTrackable() {
+        return false;
+    }
+
+    @Override
     public List<Component> getInfo(ServerLevel level) {
         return List.of(
                 Component.translatable(type().stationNameKey()),

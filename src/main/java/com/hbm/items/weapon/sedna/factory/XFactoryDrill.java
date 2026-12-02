@@ -159,7 +159,7 @@ public class XFactoryDrill {
                                                 .crosshair(Crosshair.L_CIRCUMFLEX)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(10F)
+                                                                .dmg(GunValues.GUN_DRILL_DAMAGE)
                                                                 .delay(20)
                                                                 .dry(30)
                                                                 .auto(true)

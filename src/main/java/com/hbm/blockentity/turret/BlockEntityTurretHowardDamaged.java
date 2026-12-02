@@ -4,6 +4,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.blocks.ModBlockEntities;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.EntityDamageUtil;
@@ -80,6 +81,11 @@ public class BlockEntityTurretHowardDamaged extends BlockEntityTurretHoward {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_METHUSALEM_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         timer++;
 
@@ -99,7 +105,7 @@ public class BlockEntityTurretHowardDamaged extends BlockEntityTurretHoward {
                 EntityDamageUtil.attackEntityFromIgnoreIFrame(
                         target,
                         level.damageSources().source(ModDamageTypes.SHRAPNEL),
-                        2F + level.getRandom().nextInt(2));
+                        getBaseDamage() + level.getRandom().nextInt(2));
             }
 
             muzzleFlash(barrelTip().add(alongBarrel(0, 0.25, 0)), 1.5F, 1);

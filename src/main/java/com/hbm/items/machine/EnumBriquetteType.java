@@ -6,5 +6,6 @@ package com.hbm.items.machine;
 public enum EnumBriquetteType {
     COAL,
     LIGNITE,
-    WOOD
+    WOOD,
+    PEAT
 }

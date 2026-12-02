@@ -13,7 +13,6 @@ import com.hbm.entity.projectile.rocketbehavior.RocketSteeringBallisticArc;
 import com.hbm.entity.projectile.rocketbehavior.RocketTargetingPredictive;
 import com.hbm.items.weapon.ItemAmmoHIMARS;
 import com.hbm.util.ChunkUtil;
-import com.hbm.util.DamageResistanceHandler;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -32,12 +31,17 @@ import org.jspecify.annotations.Nullable;
 public class EntityArtilleryRocket extends EntityThrowableInterp
         implements IRadarDetectable, FarVisible {
 
+    public int health = 100;
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (amount >= 250F
-                && DamageResistanceHandler.CATEGORY_ENERGY.equals(
-                        DamageResistanceHandler.typeToCategory(source))) discard();
-        return false;
+        if (isInvulnerableTo(source)) return false;
+        if (this.health > 0) {
+            this.health -= (int) amount;
+
+            if (this.health <= 0) discard();
+        }
+        return true;
     }
 
     private static final EntityDataAccessor<Integer> ROCKET_TYPE =
@@ -141,21 +145,13 @@ public class EntityArtilleryRocket extends EntityThrowableInterp
                                         + getDeltaMovement().y * getDeltaMovement().y
                                         + getDeltaMovement().z * getDeltaMovement().z)
                         * motionMult();
-        Entity targetEntity = getTargetEntity();
         if (delta.length() <= momentum * 1.5) {
-            if (targetEntity == null || !targetEntity.isAlive()) {
-                this.targeting = null;
-                this.steering = null;
-            }
-            delta = delta.normalize();
-            this.setDeltaMovement(
-                    delta.x * momentum / motionMult(),
-                    delta.y * momentum / motionMult(),
-                    delta.z * momentum / motionMult());
+            disableSteering(delta, momentum);
         } else {
+            Entity targetEntity = getTargetEntity();
             if (this.targeting != null && targetEntity != null)
                 this.targeting.recalculateTargetPosition(this, targetEntity);
-            if (this.steering != null) this.steering.adjustCourse(this, 25D, 15D);
+            if (this.steering != null) this.steering.adjustCourse(this, 10D, 15D);
         }
 
         ChunkUtil.holdOwnChunk(this);
@@ -218,5 +214,19 @@ public class EntityArtilleryRocket extends EntityThrowableInterp
     @Override
     public int approachNum() {
         return 0;
+    }
+
+    public void disableSteering(Vec3 delta, double momentum) {
+
+        if (this.steering != null || this.targeting != null) {
+            this.steering = null;
+            this.targeting = null;
+
+            delta = delta.normalize();
+            this.setDeltaMovement(
+                    delta.x * momentum / motionMult(),
+                    delta.y * momentum / motionMult(),
+                    delta.z * momentum / motionMult());
+        }
     }
 }

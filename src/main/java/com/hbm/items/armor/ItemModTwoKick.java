@@ -46,7 +46,8 @@ public class ItemModTwoKick extends ItemArmorMod {
             XFactory12ga.g12_flechette,
             XFactory12ga.g12_magnum,
             XFactory12ga.g12_explosive,
-            XFactory12ga.g12_phosphorus
+            XFactory12ga.g12_phosphorus,
+            XFactory12ga.g12_anthrax
         };
         BulletConfig chosen = null;
         for (BulletConfig config : configs) {

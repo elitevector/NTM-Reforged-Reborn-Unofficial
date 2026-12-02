@@ -71,7 +71,7 @@ import com.hbm.blockentity.machine.storage.BlockEntityMachineOrbus;
 import com.hbm.blockentity.machine.storage.BlockEntityMassStorage;
 import com.hbm.blockentity.network.BlockEntityCableGauge;
 import com.hbm.blockentity.network.BlockEntityFluidCounterValve;
-import com.hbm.blockentity.network.BlockEntityFluidPump;
+import com.hbm.blockentity.network.BlockEntityFlowControlPump;
 import com.hbm.blockentity.network.BlockEntityPipeGauge;
 import com.hbm.blockentity.network.BlockEntityRadioAUTOCAL;
 import com.hbm.blockentity.network.BlockEntityRadioTelex;
@@ -320,9 +320,9 @@ final class Peripherals {
                             PipeGaugePeripheral::new,
                             ModBlocks.FLUID_DUCT_GAUGE),
                     block(
-                            BlockEntityFluidPump.class,
+                            BlockEntityFlowControlPump.class,
                             FluidPumpPeripheral::new,
-                            ModBlocks.FLUID_PUMP),
+                            ModBlocks.FLOW_CONTROL_PUMP),
                     block(
                             BlockEntityFluidCounterValve.class,
                             FluidCounterValvePeripheral::new,

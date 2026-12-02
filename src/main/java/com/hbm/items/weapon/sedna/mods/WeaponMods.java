@@ -3,6 +3,7 @@
 
 package com.hbm.items.weapon.sedna.mods;
 
+import com.hbm.config.ConfigEntry;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.items.ModItems;
@@ -811,11 +812,11 @@ abstract class WeaponModBayonet extends WeaponModBase {
         super(id, "BAYONET");
     }
 
-    private static void stab(Player player, LivingEntity entity) {
+    private static void stab(Player player, LivingEntity entity, float damage) {
         HitResult hit = EntityDamageUtil.getMouseOver(player, 3D);
         if (hit instanceof EntityHitResult entityHit) {
             Entity victim = entityHit.getEntity();
-            victim.hurt(player.damageSources().playerAttack(player), 15F);
+            victim.hurt(player.damageSources().playerAttack(player), damage);
             victim.setDeltaMovement(victim.getDeltaMovement().multiply(2D, 1D, 2D));
             EntitySounds.play(
                     victim,
@@ -845,6 +846,8 @@ abstract class WeaponModBayonet extends WeaponModBase {
 
     abstract BiConsumer<ItemStack, LambdaContext> normalOrchestra();
 
+    abstract ConfigEntry<Double> stabDamage();
+
     @Override
     public <T> T eval(T base, ItemStack gun, String key, Object parent) {
         if (key == GunConfig.FUN_ANIMNATIONS) return cast(animation(), base);
@@ -861,7 +864,8 @@ abstract class WeaponModBayonet extends WeaponModBase {
             if (entity.level().isClientSide()) return;
             if (ItemGunBaseNT.getLastAnim(stack, ctx.configIndex()) == GunAnimation.INSPECT) {
                 if (ItemGunBaseNT.getAnimTimer(stack, ctx.configIndex()) == 15
-                        && ctx.getPlayer() != null) stab(ctx.getPlayer(), entity);
+                        && ctx.getPlayer() != null)
+                    stab(ctx.getPlayer(), entity, GunValues.get(stabDamage()));
                 return;
             }
             normalOrchestra().accept(stack, ctx);
@@ -898,6 +902,11 @@ final class WeaponModCarbineBayonet extends WeaponModBayonet {
     }
 
     @Override
+    ConfigEntry<Double> stabDamage() {
+        return GunValues.GUN_CARBINE_BAYONET_DAMAGE;
+    }
+
+    @Override
     BiFunction<ItemStack, GunAnimation, BusAnimation> animation() {
         return LAMBDA_CARBINE_ANIMS;
     }
@@ -917,6 +926,11 @@ final class WeaponModMASBayonet extends WeaponModBayonet {
     @Override
     BiConsumer<ItemStack, LambdaContext> normalOrchestra() {
         return Orchestras.ORCHESTRA_MAS36;
+    }
+
+    @Override
+    ConfigEntry<Double> stabDamage() {
+        return GunValues.GUN_SOUTH_STAR_BAYONET_DAMAGE;
     }
 
     @Override

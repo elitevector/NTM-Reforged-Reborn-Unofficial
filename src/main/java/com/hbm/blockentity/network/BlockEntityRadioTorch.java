@@ -116,6 +116,7 @@ public abstract class BlockEntityRadioTorch extends BlockEntityCompat
             case LOGIC -> new BlockEntityRadioTorchLogic(pos, state);
             case READER -> new BlockEntityRadioTorchReader(pos, state);
             case CONTROLLER -> new BlockEntityRadioTorchController(pos, state);
+            case RELAY -> new BlockEntityRadioTorchRelay(pos, state);
         };
     }
 

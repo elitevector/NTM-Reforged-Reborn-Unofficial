@@ -623,7 +623,7 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_CARBINE_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(15)
                                                                         .spread(0.0F)
@@ -675,7 +675,7 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(6F)
+                                                                        .dmg(GunValues.GUN_MINIGUN_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -723,7 +723,7 @@ public class XFactory762mm {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(12F)
+                                                                        .dmg(GunValues.GUN_LACUNAE_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -772,7 +772,7 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(6F)
+                                                                        .dmg(GunValues.GUN_MINIGUN_DUAL_LEFT_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -816,7 +816,7 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(6F)
+                                                                        .dmg(GunValues.GUN_MINIGUN_DUAL_RIGHT_DAMAGE)
                                                                         .delay(1)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -869,7 +869,7 @@ public class XFactory762mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(30F)
+                                                                        .dmg(GunValues.GUN_SOUTH_STAR_DAMAGE)
                                                                         .delay(25)
                                                                         .dry(25)
                                                                         .spread(0.0F)

@@ -11,7 +11,6 @@ import com.hbm.interfaces.StoredItems;
 import com.hbm.items.weapon.ItemAmmoArty;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ChunkUtil;
-import com.hbm.util.DamageResistanceHandler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -34,12 +33,17 @@ import net.minecraft.world.phys.Vec3;
 public class EntityArtilleryShell extends EntityThrowableInterp
         implements IRadarDetectable, StoredItems, FarVisible {
 
+    public int health = 50;
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (amount >= 250F
-                && DamageResistanceHandler.CATEGORY_ENERGY.equals(
-                        DamageResistanceHandler.typeToCategory(source))) discard();
-        return false;
+        if (isInvulnerableTo(source)) return false;
+        if (this.health > 0) {
+            this.health -= (int) amount;
+
+            if (this.health <= 0) discard();
+        }
+        return true;
     }
 
     private static final EntityDataAccessor<Integer> TYPE =

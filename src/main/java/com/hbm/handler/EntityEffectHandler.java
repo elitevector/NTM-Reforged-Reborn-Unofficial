@@ -100,6 +100,7 @@ public final class EntityEffectHandler {
         if (props != null) {
             handleBombTimer(entity, props);
             handleContamination(entity, props);
+            handleAnthrax(entity);
         }
         handleBiomeRadiation(entity);
         Environment.tickLiving(entity);
@@ -189,6 +190,20 @@ public final class EntityEffectHandler {
                     con.getRad());
             con.time--;
             if (con.time <= 0) it.remove();
+        }
+    }
+
+    /** Ensures the entity cannot regenerate */
+    private static void handleAnthrax(LivingEntity entity) {
+        if (HbmLivingProps.hasAnthrax(entity) && entity.isAlive()) {
+            float lastHealth = HbmLivingProps.getAnthraxLastHealth(entity);
+            float health = entity.getHealth();
+
+            if (lastHealth > health || lastHealth == 0)
+                HbmLivingProps.setAnthraxLastHealth(entity, health);
+            if (lastHealth < health) entity.setHealth(lastHealth);
+
+            HbmLivingProps.decrementAnthrax(entity);
         }
     }
 

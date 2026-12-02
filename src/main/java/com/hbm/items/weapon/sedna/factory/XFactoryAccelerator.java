@@ -112,7 +112,9 @@ public class XFactoryAccelerator {
                     double sideOffset = offset.z;
 
                     float damage =
-                            Lego.getStandardWearDamage(stack, ctx.config(), index) * unitsUsed * 5;
+                            Lego.getStandardWearDamage(stack, ctx.config(), index)
+                                    * unitsUsed
+                                    * GunValues.get(GunValues.GUN_TAU_CANNON_CHARGE_DAMAGE);
                     float spread = Lego.calcSpread(ctx, stack, primary, config, true, index, false);
                     EntityBulletBeamBase mk4 =
                             new EntityBulletBeamBase(
@@ -409,7 +411,7 @@ public class XFactoryAccelerator {
                                                         .crosshair(Crosshair.CIRCLE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(25F)
+                                                                        .dmg(GunValues.GUN_TAU_CANNON_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(4)
                                                                         .auto(true)
@@ -451,7 +453,7 @@ public class XFactoryAccelerator {
                                                         .crosshair(Crosshair.L_CIRCUMFLEX)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(35F)
+                                                                        .dmg(GunValues.GUN_COILGUN_DAMAGE)
                                                                         .delay(5)
                                                                         .reload(20)
                                                                         .jam(33)
@@ -495,7 +497,7 @@ public class XFactoryAccelerator {
                                                 .crosshair(Crosshair.CIRCLE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(35F)
+                                                                .dmg(GunValues.GUN_NI4NI_DAMAGE)
                                                                 .delay(10)
                                                                 .sound(
                                                                         () ->

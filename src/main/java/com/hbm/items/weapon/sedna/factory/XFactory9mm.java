@@ -509,7 +509,7 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(3F)
+                                                                        .dmg(GunValues.GUN_GREASEGUN_DAMAGE)
                                                                         .delay(4)
                                                                         .dry(40)
                                                                         .auto(true)
@@ -561,7 +561,7 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(25F)
+                                                                        .dmg(GunValues.GUN_LONG_PISTOL_DAMAGE)
                                                                         .delay(4)
                                                                         .dry(10)
                                                                         .spread(0.005F)
@@ -611,7 +611,7 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(3F)
+                                                                        .dmg(GunValues.GUN_UZI_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(25)
                                                                         .auto(true)
@@ -662,7 +662,7 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(3F)
+                                                                        .dmg(GunValues.GUN_UZI_AKIMBO_LEFT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(2)
                                                                         .dry(25)
@@ -707,7 +707,7 @@ public class XFactory9mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(3F)
+                                                                        .dmg(GunValues.GUN_UZI_AKIMBO_RIGHT_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(2)
                                                                         .dry(25)

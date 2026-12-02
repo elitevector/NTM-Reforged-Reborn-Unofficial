@@ -3,6 +3,7 @@
 
 package com.hbm.config;
 
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -691,8 +692,9 @@ public final class ConfigSchema {
 
     private static List<ConfigEntry<?>> withAddons(ConfigEntry<?>... ntm) {
         List<ConfigEntry<?>> entries = new ArrayList<>(List.of(ntm));
+        entries.addAll(GunValues.ENTRIES); // own file: hbm-guns.toml (Domain.GUNS)
         Set<String> paths = new HashSet<>();
-        for (ConfigEntry<?> entry : ntm) paths.add(entry.section() + "." + entry.key());
+        for (ConfigEntry<?> entry : entries) paths.add(entry.section() + "." + entry.key());
         for (ConfigSchemaExtension extension : EXTENSIONS) {
             for (ConfigEntry<?> entry : extension.entries()) {
                 if (!paths.add(entry.section() + "." + entry.key())) {

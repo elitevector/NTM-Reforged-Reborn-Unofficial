@@ -27,6 +27,7 @@ import com.hbm.render.item.weapon.sedna.ItemRenderEOTT;
 import com.hbm.render.item.weapon.sedna.ItemRenderFatMan;
 import com.hbm.render.item.weapon.sedna.ItemRenderFlamer;
 import com.hbm.render.item.weapon.sedna.ItemRenderFlaregun;
+import com.hbm.render.item.weapon.sedna.ItemRenderFliegerfaust;
 import com.hbm.render.item.weapon.sedna.ItemRenderFolly;
 import com.hbm.render.item.weapon.sedna.ItemRenderG3;
 import com.hbm.render.item.weapon.sedna.ItemRenderGreasegun;
@@ -124,6 +125,8 @@ public class GunFactoryClient {
                 ModItems.GUN_PANZERSCHRECK::get, new ItemRenderPanzerschreck());
         ItemRenderWeaponBase.register(ModItems.GUN_STINGER::get, new ItemRenderStinger());
         ItemRenderWeaponBase.register(ModItems.GUN_QUADRO::get, new ItemRenderQuadro());
+        ItemRenderWeaponBase.register(
+                ModItems.GUN_FLIEGERFAUST::get, new ItemRenderFliegerfaust());
         ItemRenderWeaponBase.register(
                 ModItems.GUN_MISSILE_LAUNCHER::get, new ItemRenderMissileLauncher());
         ItemRenderWeaponBase.register(ModItems.GUN_TAU::get, new ItemRenderTau());
@@ -311,6 +314,10 @@ public class GunFactoryClient {
                 .getConfig(null, 0)
                 .hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
         ModItems.GUN_QUADRO
+                .get()
+                .getConfig(null, 0)
+                .hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
+        ModItems.GUN_FLIEGERFAUST
                 .get()
                 .getConfig(null, 0)
                 .hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
@@ -536,6 +543,7 @@ public class GunFactoryClient {
         RenderBulletMK4.setRenderer(XFactory12ga.g12_magnum, LegoClient.RENDER_STANDARD_BULLET);
         RenderBulletMK4.setRenderer(XFactory12ga.g12_explosive, LegoClient.RENDER_EXPRESS_BULLET);
         RenderBulletMK4.setRenderer(XFactory12ga.g12_phosphorus, LegoClient.RENDER_AP_BULLET);
+        RenderBulletMK4.setRenderer(XFactory12ga.g12_anthrax, LegoClient.RENDER_DU_BULLET);
         RenderBulletMK4.setRenderer(
                 XFactory12ga.g12_equestrian_bj, LegoClient.RENDER_LEGENDARY_BULLET);
         RenderBulletMK4.setRenderer(
@@ -558,6 +566,8 @@ public class GunFactoryClient {
             RenderBulletMK4.setRenderer(rocket, LegoClient.RENDER_RPZB);
         for (BulletConfig rocket : XFactoryRocket.rocket_ncrpa)
             RenderBulletMK4.setRenderer(rocket, LegoClient.RENDER_RPZB);
+
+        RenderBulletMK4.setRenderer(XFactoryRocket.rocket_ff, LegoClient.RENDER_FLIEGERFAUST);
         // backport-fix: BF-058 the universal grenade's renderers (1.7.10 GunFactoryClient) were missing:
         // the laser filling's beams were invisible, fragments and pellets had no tracers
         for (BulletConfig fragment :

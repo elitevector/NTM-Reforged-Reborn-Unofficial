@@ -299,7 +299,7 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(30F)
+                                                                        .dmg(GunValues.GUN_DOUBLE_BARREL_DAMAGE)
                                                                         .rounds(2)
                                                                         .delay(10)
                                                                         .reload(41)
@@ -350,7 +350,7 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(45F)
+                                                                        .dmg(GunValues.GUN_SACRED_DRAGON_DAMAGE)
                                                                         .spreadAmmo(1.35F)
                                                                         .rounds(2)
                                                                         .delay(10)
@@ -404,7 +404,7 @@ public class XFactory10ga {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(100F)
+                                                                        .dmg(GunValues.GUN_HERETIC_DAMAGE)
                                                                         .delay(3)
                                                                         .auto(true)
                                                                         .dryfireAfterAuto(true)

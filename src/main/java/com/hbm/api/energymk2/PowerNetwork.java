@@ -79,6 +79,14 @@ public final class PowerNetwork {
         return DOMAIN.census(graph, net);
     }
 
+    /** Every receiver on {@code net} (see {@link EndpointDomain#forEachReceiver}). */
+    public static void forEachReceiver(
+            LevelNodeGraph<CableData> graph,
+            NodeNetwork<CableData> net,
+            java.util.function.Consumer<IEnergyHandlerMK2> visitor) {
+        DOMAIN.forEachReceiver(graph, net, visitor);
+    }
+
     public static void distribute(
             ServerLevel level, LevelNodeGraph<CableData> graph, NodeNetwork<CableData> net) {
         ForeignEnergyBridge bridge =
@@ -157,27 +165,27 @@ public final class PowerNetwork {
             Total owed = scratch.owed.set(pulled);
             Distribution.serve(
                     receivers, totalSupply, totalDemand, scratch.settlement, used, null, 0, ROUTE);
+            // 1.7.10 X5838: the tracker (gauges, counter valves, net tool) is the change in supply,
+            // what left the providers and buffers for good. Surplus soaked up by buffers and
+            // buffer-to-buffer exchange stay in supply and are no longer metered.
             meter(net, used.limit());
             owed.add(used);
-            meter(
-                    net,
-                    Distribution.absorbAndDebit(
-                            scratch.passProviders,
-                            providers,
-                            scratch.bufferProviders,
-                            scratch.bufferReceivers,
-                            bufferDemand,
-                            owed,
-                            scratch.settlement,
-                            ROUTE,
-                            DEBIT,
-                            cursor,
-                            1 + PRIO,
-                            0,
-                            1));
+            Distribution.absorbAndDebit(
+                    scratch.passProviders,
+                    providers,
+                    scratch.bufferProviders,
+                    scratch.bufferReceivers,
+                    bufferDemand,
+                    owed,
+                    scratch.settlement,
+                    ROUTE,
+                    DEBIT,
+                    cursor,
+                    1 + PRIO,
+                    0,
+                    1);
             if (bridge != null) bridge.carryOwed(owed.limit());
             scratch.pool.exchange(POOL_PORT, PRIO, scratch.work.set(0));
-            meter(net, scratch.work.limit());
         } finally {
             scratch.inUse = false;
         }

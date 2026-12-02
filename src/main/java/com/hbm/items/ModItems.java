@@ -12,7 +12,6 @@ import com.hbm.entity.effect.EntityBlackHole;
 import com.hbm.entity.effect.EntityRagingVortex;
 import com.hbm.entity.effect.EntityVortex;
 import com.hbm.entity.mob.EntityUFO;
-import com.hbm.explosion.ExplosionLarge;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.handler.ability.AvailableAbilities;
 import com.hbm.handler.ability.ToolAreaAbility;
@@ -418,8 +417,7 @@ public final class ModItems {
             oreFragment("fragment_lanthanium")
                     .materialShape(Mats.MAT_LANTHANIUM, MaterialShapes.NUGGET);
     public static final RegistryHandle<Item> FRAGMENT_ACTINIUM = oreFragment("fragment_actinium");
-    public static final RegistryHandle<Item> FRAGMENT_BORON =
-            oreFragment("fragment_boron").materialShape(Mats.MAT_BORON, MaterialShapes.NUGGET);
+    public static final RegistryHandle<Item> FRAGMENT_BORON = oreFragment("fragment_boron");
     public static final RegistryHandle<Item> FRAGMENT_METEORITE =
             Reg.item("fragment_meteorite", Item::new, () -> new Item.Properties());
     public static final RegistryHandle<Item> FRAGMENT_COLTAN =
@@ -1352,6 +1350,12 @@ public final class ModItems {
             Reg.family(
                     "plant_item",
                     EnumPlantType.class,
+                    (props, type) -> new Item(props),
+                    Item.Properties::new);
+    public static final ItemFamily<EnumBacteriaType, Item> BACTERIA =
+            Reg.family(
+                    "bacteria",
+                    EnumBacteriaType.class,
                     (props, type) -> new Item(props),
                     Item.Properties::new);
     public static final RegistryHandle<Item> INGOT_CFT =
@@ -2856,6 +2860,11 @@ public final class ModItems {
             Reg.item("settings_tool", ItemSettingsTool::new, Item.Properties::new);
     public static final RegistryHandle<ItemRTTYPager> RTTY_PAGER =
             Reg.item("rtty_pager", ItemRTTYPager::new, () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<ItemRTTYDesignator> RTTY_DESIGNATOR =
+            Reg.item(
+                    "rtty_designator",
+                    ItemRTTYDesignator::new,
+                    () -> new Item.Properties().stacksTo(1));
     public static final RegistryHandle<ItemTurretChip> TURRET_CHIP =
             Reg.item("turret_chip", ItemTurretChip::new, () -> new Item.Properties().stacksTo(1))
                     .addTo(WEAPON_ALL);
@@ -3018,6 +3027,9 @@ public final class ModItems {
             soyuz(2, "postWar", Rarity.EPIC);
     public static final RegistryHandle<ItemCustomLore> MISSILE_SOYUZ_LANDER =
             missileLore("missile_soyuz_lander");
+    public static final RegistryHandle<Item> MISSILE_LAMBDA =
+            Reg.item("missile_lambda", Item::new, () -> new Item.Properties().stacksTo(1))
+                    .addTo(MISSILE_ALL);
 
     public static final RegistryHandle<ItemCustomMissile> MISSILE_CUSTOM =
             Reg.item(
@@ -4937,6 +4949,18 @@ public final class ModItems {
                             ItemSatellite::new,
                             () -> new Item.Properties().stacksTo(1))
                     .addTo(MISSILE_ALL);
+    public static final RegistryHandle<ItemSatellite> SATELLITE_ASAT =
+            Reg.item(
+                            "satellite_asat",
+                            ItemSatellite::new,
+                            () -> new Item.Properties().stacksTo(1))
+                    .addTo(MISSILE_ALL);
+    public static final RegistryHandle<ItemSatellite> SATELLITE_ASAT_AMMO =
+            Reg.item(
+                            "satellite_asat_ammo",
+                            ItemSatellite::new,
+                            () -> new Item.Properties().stacksTo(1))
+                    .addTo(MISSILE_ALL);
     public static final RegistryHandle<ItemOrbitalAssembly> ORBITAL_ASSEMBLY =
             Reg.item(
                     "orbital_assembly",
@@ -4975,7 +4999,8 @@ public final class ModItems {
                     .addTo(MISSILE_ALL);
     public static final RegistryHandle<ItemSatelliteChip> SAT_RELAY = satChip("sat_relay", null);
     public static final RegistryHandle<ItemCustomLore> AMMO_DGK =
-            Reg.item("ammo_dgk", ItemCustomLore::new, Item.Properties::new).addTo(WEAPON_ALL);
+            Reg.item("ammo_dgk", ItemCustomLore::new, () -> new Item.Properties().stacksTo(4))
+                    .addTo(WEAPON_ALL);
     public static final RegistryHandle<ItemAmmoContainer> AMMO_CONTAINER =
             Reg.item(
                     "ammo_container",
@@ -7587,16 +7612,7 @@ public final class ModItems {
                                             props,
                                             null,
                                             false,
-                                            player ->
-                                                    ExplosionLarge.explode(
-                                                            player.level(),
-                                                            player.getX(),
-                                                            player.getY(),
-                                                            player.getZ(),
-                                                            50F,
-                                                            true,
-                                                            false,
-                                                            false)),
+                                            ItemDrinkEnergy::chocolateMilkExplosion),
                             () ->
                                     new Item.Properties()
                                             .component(
@@ -9120,6 +9136,7 @@ public final class ModItems {
     public static RegistryHandle<ItemGunBaseNT> GUN_COILGUN;
     public static RegistryHandle<ItemGunBaseNT> GUN_STINGER;
     public static RegistryHandle<ItemGunBaseNT> GUN_QUADRO;
+    public static RegistryHandle<ItemGunBaseNT> GUN_FLIEGERFAUST;
     public static RegistryHandle<ItemGunBaseNT> GUN_MISSILE_LAUNCHER;
     public static RegistryHandle<ItemGunNI4NI> GUN_N_I_4_N_I;
     public static RegistryHandle<ItemGunBaseNT> GUN_DOUBLE_BARREL;

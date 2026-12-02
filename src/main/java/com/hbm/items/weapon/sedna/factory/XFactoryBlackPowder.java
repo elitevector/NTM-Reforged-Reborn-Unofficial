@@ -217,7 +217,7 @@ public class XFactoryBlackPowder {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(5F)
+                                                                        .dmg(GunValues.GUN_PEPPERBOX_DAMAGE)
                                                                         .delay(27)
                                                                         .reload(67)
                                                                         .jam(58)

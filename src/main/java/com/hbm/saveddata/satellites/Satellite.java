@@ -15,6 +15,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
@@ -28,12 +29,19 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class Satellite {
 
+    public static Random rand = new Random();
+
     public static final String CHAN_SATLINK = "SAT_LINK";
+    public static final String CMD_GETPOSITIONDATA = "getpositiondata";
     public static final int AUTOMATIC_Y = Integer.MIN_VALUE;
 
     public int targetX;
     public int targetZ;
     public String tx = "";
+    /* Positional data for intercepts */
+    public int posX;
+    public int posY;
+    public int posZ;
     public Optional<DriveType> driveInput = Optional.empty();
     public Optional<DriveType> driveOutput = Optional.empty();
     public List<ItemStack> requestableSlots = List.of();
@@ -106,7 +114,14 @@ public abstract class Satellite {
 
     public abstract SatelliteType type();
 
+    /** If this satellite can be detected by tracking radar and targetable by ASAT weapons */
+    public boolean isTrackable() {
+        return true;
+    }
+
     public void onOrbit(ServerLevel level, double x, double y, double z) {
+        this.generateNewPositionInfo();
+
         RTTYSystem.broadcast(
                 level,
                 CHAN_SATLINK,
@@ -123,6 +138,16 @@ public abstract class Satellite {
     public void setTarget(int x, int z) {
         targetX = x;
         targetZ = z;
+    }
+
+    protected void generateNewPositionInfo() {
+        this.posX = rand.nextInt(100_000);
+        this.posY = rand.nextInt(100_000);
+        this.posZ = rand.nextInt(100_000);
+    }
+
+    public String getPositionData() {
+        return this.posX + "-" + this.posY + "-" + this.posZ;
     }
 
     public List<Component> getInfo(ServerLevel level) {
@@ -152,6 +177,7 @@ public abstract class Satellite {
             case "gettarget" -> tx = targetX + ";" + targetZ;
             case "gettargetx" -> tx = Integer.toString(targetX);
             case "gettargetz" -> tx = Integer.toString(targetZ);
+            case CMD_GETPOSITIONDATA -> tx = getPositionData();
             default -> {}
         }
     }
@@ -198,7 +224,10 @@ public abstract class Satellite {
                 driveInput,
                 driveOutput,
                 List.copyOf(requestableSlots),
-                components);
+                components,
+                Optional.of(posX),
+                Optional.of(posY),
+                Optional.of(posZ));
     }
 
     public static Satellite restore(Satellite sat, State state) {
@@ -209,6 +238,13 @@ public abstract class Satellite {
         sat.driveOutput = state.driveOutput();
         sat.requestableSlots = state.requestableSlots();
         sat.components = state.components();
+        if (state.posX().isPresent() && state.posY().isPresent() && state.posZ().isPresent()) {
+            sat.posX = state.posX().get();
+            sat.posY = state.posY().get();
+            sat.posZ = state.posZ().get();
+        } else {
+            sat.generateNewPositionInfo();
+        }
         return sat;
     }
 
@@ -243,7 +279,10 @@ public abstract class Satellite {
             Optional<DriveType> driveInput,
             Optional<DriveType> driveOutput,
             List<ItemStack> requestableSlots,
-            DataComponentMap components) {
+            DataComponentMap components,
+            Optional<Integer> posX,
+            Optional<Integer> posY,
+            Optional<Integer> posZ) {
         public static final Codec<State> CODEC =
                 RecordCodecBuilder.create(
                         i ->
@@ -272,7 +311,16 @@ public abstract class Satellite {
                                                         .optionalFieldOf(
                                                                 "components",
                                                                 DataComponentMap.EMPTY)
-                                                        .forGetter(State::components))
+                                                        .forGetter(State::components),
+                                                Codec.INT
+                                                        .optionalFieldOf("posX")
+                                                        .forGetter(State::posX),
+                                                Codec.INT
+                                                        .optionalFieldOf("posY")
+                                                        .forGetter(State::posY),
+                                                Codec.INT
+                                                        .optionalFieldOf("posZ")
+                                                        .forGetter(State::posZ))
                                         .apply(i, State::new));
     }
 }

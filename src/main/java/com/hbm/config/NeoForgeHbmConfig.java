@@ -18,6 +18,7 @@ public final class NeoForgeHbmConfig {
     public static final Map<ConfigEntry<?>, ModConfigSpec.ConfigValue<?>> VALUES = new HashMap<>();
     public static final ModConfigSpec CONTENT_SPEC = build(Domain.CONTENT);
     public static final ModConfigSpec RUNTIME_SPEC = build(Domain.RUNTIME);
+    public static final ModConfigSpec GUNS_SPEC = build(Domain.GUNS);
     public static final ModConfigSpec CLIENT_SPEC = build(Domain.CLIENT);
 
     public static final ConfigStore STORE =
@@ -84,6 +85,7 @@ public final class NeoForgeHbmConfig {
         return switch (domain) {
             case CONTENT -> CONTENT_SPEC;
             case RUNTIME -> RUNTIME_SPEC;
+            case GUNS -> GUNS_SPEC;
             case CLIENT -> CLIENT_SPEC;
         };
     }
@@ -118,6 +120,8 @@ public final class NeoForgeHbmConfig {
                 ModConfig.Type.COMMON, CONTENT_SPEC, ConfigFiles.neoForgeFile(Domain.CONTENT));
         container.registerConfig(
                 ModConfig.Type.COMMON, RUNTIME_SPEC, ConfigFiles.neoForgeFile(Domain.RUNTIME));
+        container.registerConfig(
+                ModConfig.Type.COMMON, GUNS_SPEC, ConfigFiles.neoForgeFile(Domain.GUNS));
         container.registerConfig(
                 ModConfig.Type.CLIENT, CLIENT_SPEC, ConfigFiles.neoForgeFile(Domain.CLIENT));
     }

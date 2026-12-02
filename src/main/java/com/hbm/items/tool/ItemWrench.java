@@ -6,6 +6,12 @@ package com.hbm.items.tool;
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.PipeData;
 import com.hbm.blocks.network.FluidPipeAnchorBlock;
+import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.network.ExhaustPipeAnchorBlock;
+import com.hbm.blocks.network.pneumatic.PneumoPipeAnchorBlock;
+import com.hbm.api.ntl.PneumaticNetwork;
+import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.Nullable;
 import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.items.ModDataComponents;
@@ -59,11 +65,33 @@ public class ItemWrench extends ItemCompat {
                 0.75F);
     }
 
+    /** 1.7.10 master TileEntityPipelineBase.getNetworkType: FLUID, EXHAUST or PNEUMATIC. */
+    private static @Nullable Block anchorKind(Level level, BlockPos pos) {
+        Block block = level.getBlockState(pos).getBlock();
+        if (block instanceof ExhaustPipeAnchorBlock) return ModBlocks.PIPE_ANCHOR_EXHAUST.get();
+        if (block instanceof FluidPipeAnchorBlock) return ModBlocks.PIPE_ANCHOR.get();
+        if (block instanceof PneumoPipeAnchorBlock) return ModBlocks.PIPE_ANCHOR_PNEUMATIC.get();
+        return null;
+    }
+
     private static String connect(ServerLevel level, BlockPos first, BlockPos second) {
+        Block kind = anchorKind(level, first);
+        if (kind != anchorKind(level, second)) return "Pipe error - Pipes are not the same type";
         if (first.equals(second)) return "Pipe error - Cannot connect to the same pipe anchor";
 
         long firstKey = first.asLong();
         long secondKey = second.asLong();
+        if (kind != ModBlocks.PIPE_ANCHOR.get()) {
+            if (!inRange(level, first, second)) return "Pipe error - Pipe anchor is too far away";
+            if (kind == ModBlocks.PIPE_ANCHOR_EXHAUST.get()) {
+                for (Fluid smoke : FluidPipeGraph.smokes())
+                    FluidPipeGraph.get(level, smoke).addRemoteLink(firstKey, secondKey);
+            } else {
+                PneumaticNetwork.get(level).addRemoteLink(firstKey, secondKey);
+            }
+            return "Pipe end";
+        }
+
         PipeData firstData = FluidPipeGraph.dataAt(level, firstKey);
         PipeData secondData = FluidPipeGraph.dataAt(level, secondKey);
         if (firstData == null || secondData == null) return "Pipe error";
@@ -80,16 +108,19 @@ public class ItemWrench extends ItemCompat {
         }
         if (firstFluid != secondFluid) return "Pipe error - Pipe anchor fluid types do not match";
 
-        // backport: Sable compat - measured where both anchors are drawn (one may be on a build)
-        double span =
-                com.hbm.backport.SubLevelLinks.worldDistance(
-                        level, Vec3.atCenterOf(first), Vec3.atCenterOf(second));
-        if (span > FluidPipeAnchorBlock.MAX_PIPE_LENGTH)
-            return "Pipe error - Pipe anchor is too far away";
+        if (!inRange(level, first, second)) return "Pipe error - Pipe anchor is too far away";
 
         LevelNodeGraph<PipeData> graph = FluidPipeGraph.get(level, firstFluid);
         graph.addRemoteLink(firstKey, secondKey);
         return "Pipe end";
+    }
+
+    private static boolean inRange(ServerLevel level, BlockPos first, BlockPos second) {
+        // backport: Sable compat - measured where both anchors are drawn (one may be on a build)
+        double span =
+                com.hbm.backport.SubLevelLinks.worldDistance(
+                        level, Vec3.atCenterOf(first), Vec3.atCenterOf(second));
+        return span <= FluidPipeAnchorBlock.MAX_PIPE_LENGTH;
     }
 
     @Override
@@ -98,8 +129,7 @@ public class ItemWrench extends ItemCompat {
         if (player == null || player.isShiftKeyDown()) return InteractionResult.PASS;
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof FluidPipeAnchorBlock))
-            return InteractionResult.PASS;
+        if (anchorKind(level, pos) == null) return InteractionResult.PASS;
         ItemStack stack = context.getItemInHand();
 
         Long stored = stack.get(ModDataComponents.WRENCH_TARGET.get());
@@ -115,7 +145,7 @@ public class ItemWrench extends ItemCompat {
         BlockPos first = BlockPos.of(stored);
         stack.remove(ModDataComponents.WRENCH_TARGET.get());
 
-        if (!(sl.getBlockState(first).getBlock() instanceof FluidPipeAnchorBlock)) {
+        if (anchorKind(sl, first) == null) {
             player.sendSystemMessage(Component.translatable("desc.item.wrench.pipeError"));
             return InteractionResult.SUCCESS;
         }

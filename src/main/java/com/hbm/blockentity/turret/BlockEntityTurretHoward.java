@@ -8,6 +8,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.particle.SpentCasing.CasingType;
@@ -28,7 +29,7 @@ import com.hbm.backport.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class BlockEntityTurretHoward extends BlockEntityTurretBaseNT {
+public class BlockEntityTurretHoward extends BlockEntityTurretRadarCommandBase {
     public static final SpentCasing DGK_CASING =
             new SpentCasing(CasingType.STRAIGHT)
                     .setScale(1.5F)
@@ -133,7 +134,7 @@ public class BlockEntityTurretHoward extends BlockEntityTurretBaseNT {
                         SoundSource.BLOCKS,
                         4.0F,
                         1F);
-                loaded = 200;
+                loaded = 100;
             }
         }
 
@@ -151,6 +152,11 @@ public class BlockEntityTurretHoward extends BlockEntityTurretBaseNT {
         }
 
         super.tickClient();
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_HOWARD_DAMAGE);
     }
 
     @Override
@@ -186,7 +192,7 @@ public class BlockEntityTurretHoward extends BlockEntityTurretBaseNT {
                     EntityDamageUtil.attackEntityFromIgnoreIFrame(
                             target,
                             level.damageSources().source(ModDamageTypes.SHRAPNEL),
-                            2F + level.getRandom().nextInt(2));
+                            getBaseDamage() + level.getRandom().nextInt(2));
                 }
 
                 Vec3 tip = barrelTip();

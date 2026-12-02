@@ -463,7 +463,7 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(2F)
+                                                                        .dmg(GunValues.GUN_AM180_DAMAGE)
                                                                         .delay(1)
                                                                         .dry(10)
                                                                         .auto(true)
@@ -515,7 +515,7 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(12.5F)
+                                                                        .dmg(GunValues.GUN_STARF_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)
@@ -566,7 +566,7 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(12.5F)
+                                                                        .dmg(GunValues.GUN_STARF_AKIMBO_LEFT_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)
@@ -611,7 +611,7 @@ public class XFactory22lr {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(12.5F)
+                                                                        .dmg(GunValues.GUN_STARF_AKIMBO_RIGHT_DAMAGE)
                                                                         .delay(5)
                                                                         .dry(17)
                                                                         .spread(0.01F)

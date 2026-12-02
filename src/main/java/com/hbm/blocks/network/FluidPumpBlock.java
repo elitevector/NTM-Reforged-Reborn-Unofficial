@@ -3,56 +3,38 @@
 
 package com.hbm.blocks.network;
 
-import com.hbm.api.fluidmk2.FluidCaps;
+import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.blockentity.network.BlockEntityFluidPump;
-import com.hbm.blocks.ITickingBlock;
-import com.hbm.blocks.ModBlockEntities;
-import com.hbm.blocks.RefreshesNeighborState;
-import com.hbm.capability.ICapabilityBlock;
-import com.hbm.capability.MachineCaps;
-import com.hbm.interfaces.ILookOverlay;
-import com.hbm.inventory.fluid.NTMFluidProperties;
-import com.hbm.items.ModDataComponents;
-import com.hbm.items.machine.FluidIdentifierData;
-import com.hbm.items.machine.FluidIdentifierItem;
-import com.hbm.platform.NeoForgeCaps;
-import com.hbm.registration.RegistryHandle;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import com.hbm.backport.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
-import com.hbm.backport.compat.BlockCompat;
-import com.hbm.backport.InteractionResults;
 
-// backport: @RefreshesNeighborState(be = BlockEntityFluidPump.class, calling = "refreshRedstone") woven below
-public class FluidPumpBlock extends BlockCompat implements ITickingBlock, ILookOverlay, ICapabilityBlock {
+/**
+ * The old single-block flow control pump, deprecated in 1.7.10 master (replaced by the 1x3
+ * {@link FlowControlPumpBlock}). Kept registered so existing worlds keep their blocks, but out of
+ * the creative tab and without a recipe, and it now does what Bob's deprecated FluidPump does: one
+ * pipe node of the pump's fluid type with connections on its two ends only (PortDef at its own
+ * position, dir.getRotation(DOWN) and the opposite), so it joins the networks on both sides like a
+ * plain pipe. No GUI, no identifier, no redstone. The block entity only carries the fluid type a
+ * pre-update pump was set to, so that the node can be typed on the first load after the update.
+ */
+public class FluidPumpBlock extends FluidDuctBlockBase implements EntityBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-
-    public static Consumer<BlockEntityFluidPump> OPEN_GUI = be -> {};
 
     public FluidPumpBlock(BlockBehaviour.Properties props) {
         super(props);
@@ -85,113 +67,32 @@ public class FluidPumpBlock extends BlockCompat implements ITickingBlock, ILookO
     }
 
     @Override
-    protected InteractionResult backport$useItemOn(
-            ItemStack stack,
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Player player,
-            InteractionHand hand,
-            BlockHitResult hit) {
-        if (player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (stack.getItem() instanceof FluidIdentifierItem) {
-            if (level.isClientSide()) return InteractionResult.SUCCESS;
-            if (level.getBlockEntity(pos) instanceof BlockEntityFluidPump pump) {
-                FluidIdentifierData data =
-                        stack.getOrDefault(
-                                ModDataComponents.FLUID_IDENTIFIER.get(),
-                                FluidIdentifierData.EMPTY);
-                Fluid type = data.primary();
-                if (type != null && type != Fluids.EMPTY) {
-                    if (pump.setFluidType(type)) pump.markChanged();
-                    player.sendSystemMessage(
-                            Component.translatable(
-                                    "hbm.message.pumpSet",
-                                    NTMFluidProperties.getDisplayName(type)));
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResults.fromVanilla(useWithoutItem(state, level, pos, player, hit));
+    protected int nodeMask(BlockState state) {
+        Direction facing = state.getValue(FACING);
+        return 1 << facing.getClockWise().ordinal() | 1 << facing.getCounterClockWise().ordinal();
     }
 
     @Override
-    protected InteractionResult backport$useWithoutItem(
-            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (level.isClientSide()
-                && level.getBlockEntity(pos) instanceof BlockEntityFluidPump pump) {
-            OPEN_GUI.accept(pump);
-        }
-        return InteractionResult.SUCCESS;
+    public boolean hasFluidContact(
+            Level level, BlockPos pos, BlockState state, Direction side, Fluid fluid) {
+        return (nodeMask(state) & 1 << side.ordinal()) != 0
+                && super.hasFluidContact(level, pos, state, side, fluid);
     }
 
+    /** The pump keeps the type it was set to before the update; nothing can change it now. */
     @Override
-    public void buildLookOverlay(Level level, BlockPos pos, ILookOverlay.LookInfo info) {
-        if (!(level.getBlockEntity(pos) instanceof BlockEntityFluidPump pump)) return;
-        String typeName =
-                pump.type == null
-                        ? Component.translatable("hbmfluid.none").getString()
-                        : NTMFluidProperties.clientName(pump.type);
-        info.title(getName().getString(), 0xffff00, 0x404000)
-                .line(
-                        ChatFormatting.GREEN
-                                + "-> "
-                                + ChatFormatting.RESET
-                                + typeName
-                                + " ("
-                                + pump.pressure
-                                + " PU): "
-                                + String.format(Locale.US, "%,d", pump.rate)
-                                + "mB/t"
-                                + ChatFormatting.RED
-                                + " ->")
-                .line("Priority: " + ChatFormatting.YELLOW + pump.priority.name());
+    public boolean retypable() {
+        return false;
     }
 
-    @Override
-    public MachineCaps caps() {
-        return MachineCaps.blockKeyed().fluidIn().fluidOut().selfProvided();
-    }
-
-    @Override
-    public void declareExtraCaps(RegistryHandle<? extends Block> self) {
-        NeoForgeCaps.pending.add(
-                new NeoForgeCaps.Registration<>(
-                        FluidCaps.PROVIDER,
-                        (Supplier<? extends BlockEntityType<? extends BlockEntityFluidPump>>)
-                                ModBlockEntities.PIPE_PUMP,
-                        (be, face) ->
-                                face.side() == be.output() && be.carries(face.fluid())
-                                        ? be
-                                        : null));
-        NeoForgeCaps.pending.add(
-                new NeoForgeCaps.Registration<>(
-                        FluidCaps.RECEIVER,
-                        (Supplier<? extends BlockEntityType<? extends BlockEntityFluidPump>>)
-                                ModBlockEntities.PIPE_PUMP,
-                        (be, face) ->
-                                face.side() == be.intake() && be.carries(face.fluid())
-                                        ? be
-                                        : null));
-    }
-
-    // backport: woven by hbm-compiler NeighborEdge (@RefreshesNeighborState)
-    @Override
-    protected void neighborChanged(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block neighborBlock, com.hbm.backport.Orientation orientation, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
-        net.minecraft.world.level.block.entity.BlockEntity hbm$be = level.getBlockEntity(pos);
-        if (hbm$be instanceof BlockEntityFluidPump) {
-            ((BlockEntityFluidPump) hbm$be).refreshRedstone();
-        }
-    }
-
-    @Override
-    protected void onPlace(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        net.minecraft.world.level.block.entity.BlockEntity hbm$be = level.getBlockEntity(pos);
-        if (hbm$be instanceof BlockEntityFluidPump) {
-            ((BlockEntityFluidPump) hbm$be).refreshRedstone();
-        }
+    /**
+     * Called by the block entity when its chunk's graph loads: a pump from before the update has no
+     * pipe node yet, so it gets one, typed to the fluid the pump was set to.
+     */
+    public void restoreNode(ServerLevel level, BlockPos pos, BlockState state, @Nullable Fluid type) {
+        if (FluidPipeGraph.graphAt(level, pos.asLong()) != null) return;
+        createNodes(level, pos, state);
+        if (type != null) FluidPipeBlock.retypeNode(level, pos.asLong(), type);
+        for (Direction side : Direction.VALUES) ChunkDuctNodes.schedule(level, pos.relative(side));
     }
 }

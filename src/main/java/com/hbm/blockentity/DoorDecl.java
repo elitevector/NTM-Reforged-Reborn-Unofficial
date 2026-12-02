@@ -508,6 +508,8 @@ public abstract class DoorDecl {
     public static final DoorDecl QE_SLIDING =
             new DoorDecl() {
 
+                private ResourceLocation[] skins;
+
                 @Override
                 public RegistryHandle<SoundEvent> getOpenSoundEnd() {
                     return ModSounds.DOOR_QE_SLIDING_OPENED;
@@ -578,13 +580,32 @@ public abstract class DoorDecl {
                 }
 
                 @Override
+                public ResourceLocation[] getSEDNASkins() {
+                    if (skins == null)
+                        skins =
+                                new ResourceLocation[] {
+                                    ResourceManager.pheo_sliding_door_tex,
+                                    ResourceManager.pheo_sliding_door_black_tex,
+                                    ResourceManager.pheo_sliding_door_grid_tex,
+                                    ResourceManager.pheo_sliding_door_plate_tex,
+                                    ResourceManager.pheo_sliding_door_white_tex
+                                };
+                    return skins;
+                }
+
+                @Override
+                public int getSkinCount() {
+                    return 5;
+                }
+
+                @Override
                 public HFRWavefrontObject getModel() {
                     return ResourceManager.pheo_sliding_door;
                 }
 
                 @Override
                 public ResourceLocation getTextureForPart(int skinIndex, String partName) {
-                    return ResourceManager.pheo_sliding_door_tex;
+                    return getSkinFromIndex(skinIndex);
                 }
 
                 @Override
@@ -1008,6 +1029,8 @@ public abstract class DoorDecl {
     public static final DoorDecl SLIDING_SEAL_DOOR =
             new DoorDecl() {
 
+                private ResourceLocation[] skins;
+
                 @Override
                 public RegistryHandle<SoundEvent> getOpenSoundEnd() {
                     return ModSounds.DOOR_SLIDING_SEAL_STOP;
@@ -1069,13 +1092,30 @@ public abstract class DoorDecl {
                 }
 
                 @Override
+                public ResourceLocation[] getSEDNASkins() {
+                    if (skins == null)
+                        skins =
+                                new ResourceLocation[] {
+                                    ResourceManager.pheo_seal_door_tex,
+                                    ResourceManager.pheo_seal_door_clean_tex,
+                                    ResourceManager.pheo_seal_door_trefoil_tex
+                                };
+                    return skins;
+                }
+
+                @Override
+                public int getSkinCount() {
+                    return 3;
+                }
+
+                @Override
                 public HFRWavefrontObject getModel() {
                     return ResourceManager.pheo_seal_door;
                 }
 
                 @Override
                 public ResourceLocation getTextureForPart(int skinIndex, String partName) {
-                    return ResourceManager.pheo_seal_door_tex;
+                    return getSkinFromIndex(skinIndex);
                 }
 
                 @Override
@@ -1319,6 +1359,8 @@ public abstract class DoorDecl {
     public static final DoorDecl SLIDE_DOOR =
             new DoorDecl() {
 
+                private ResourceLocation[] skins;
+
                 @Override
                 public RegistryHandle<SoundEvent> getOpenSoundEnd() {
                     return ModSounds.DOOR_SLIDING_DOOR_OPENED;
@@ -1407,8 +1449,19 @@ public abstract class DoorDecl {
                 }
 
                 @Override
+                public ResourceLocation[] getSEDNASkins() {
+                    if (skins == null)
+                        skins =
+                                new ResourceLocation[] {
+                                    ResourceManager.pheo_blast_door_tex,
+                                    ResourceManager.pheo_blast_door_industrial_tex
+                                };
+                    return skins;
+                }
+
+                @Override
                 public int getSkinCount() {
-                    return 3;
+                    return 2;
                 }
 
                 @Override
@@ -1418,7 +1471,7 @@ public abstract class DoorDecl {
 
                 @Override
                 public ResourceLocation getTextureForPart(int skinIndex, String partName) {
-                    return ResourceManager.pheo_blast_door_tex;
+                    return getSkinFromIndex(skinIndex);
                 }
 
                 @Override
@@ -1434,6 +1487,8 @@ public abstract class DoorDecl {
 
     public static final DoorDecl LARGE_VEHICLE_DOOR =
             new DoorDecl() {
+
+                private ResourceLocation[] skins;
 
                 @Override
                 public RegistryHandle<SoundEvent> getOpenSoundEnd() {
@@ -1499,13 +1554,31 @@ public abstract class DoorDecl {
                 }
 
                 @Override
+                public ResourceLocation[] getSEDNASkins() {
+                    if (skins == null)
+                        skins =
+                                new ResourceLocation[] {
+                                    ResourceManager.pheo_vehicle_door_tex,
+                                    ResourceManager.pheo_vehicle_door_black_tex,
+                                    ResourceManager.pheo_vehicle_door_blue_tex,
+                                    ResourceManager.pheo_vehicle_door_red_tex
+                                };
+                    return skins;
+                }
+
+                @Override
+                public int getSkinCount() {
+                    return 4;
+                }
+
+                @Override
                 public HFRWavefrontObject getModel() {
                     return ResourceManager.pheo_vehicle_door;
                 }
 
                 @Override
                 public ResourceLocation getTextureForPart(int skinIndex, String partName) {
-                    return ResourceManager.pheo_vehicle_door_tex;
+                    return getSkinFromIndex(skinIndex);
                 }
 
                 @Override

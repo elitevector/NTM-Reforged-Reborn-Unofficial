@@ -3,10 +3,12 @@
 
 package com.hbm.inventory.recipes;
 
+import com.hbm.inventory.recipes.ingredient.CountIngredient;
 import com.hbm.inventory.recipes.loader.SimpleGenericRecipes;
 import com.hbm.items.machine.ItemStamp.StampType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -22,6 +24,23 @@ public class PressRecipes extends SimpleGenericRecipes<PressRecipe> {
     @Override
     protected RecipeSerializer<PressRecipe> serializer() {
         return PressRecipe.SERIALIZER;
+    }
+
+    // upstream 936c60c4c: the plate stamp takes every ingot whose plate exists (autogen over tags)
+    @Override
+    protected void synthesize(List<PressRecipe> found) {
+        String plate = StampTypes.name(StampType.PLATE);
+        int order = AutogenPlates.orderNear(found, r -> plate.equals(r.stampType));
+        for (AutogenPlates.Pair pair : AutogenPlates.pairs()) {
+            if (AutogenPlates.covered(found, r -> plate.equals(r.stampType), pair)) continue;
+            String name = "press.autogen_plate_" + pair.material().tagPath;
+            PressRecipe recipe = new PressRecipe(name).setStampType(StampType.PLATE);
+            recipe.inputItems(CountIngredient.of(pair.ingot(), 1))
+                    .outputItems(new ItemStack(pair.plate()));
+            recipe.order = order;
+            recipe.bind(AutogenPlates.id("press/" + name));
+            found.add(recipe);
+        }
     }
 
     public ItemStack getOutput(ItemStack input, @Nullable StampType stampType) {

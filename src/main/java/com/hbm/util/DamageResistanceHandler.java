@@ -7,6 +7,7 @@ package com.hbm.util;
 import com.hbm.api.entity.IResistanceProvider;
 import com.hbm.entity.mob.EntityCreeperNuclear;
 import com.hbm.handler.ArmorUtil;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.lib.ModDamageTypes;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -174,6 +175,14 @@ public final class DamageResistanceHandler {
 
         if (entity instanceof IResistanceProvider irp) {
             float[] res = irp.getCurrentDTDR(damage, amount, pierceDT, pierce);
+            dt += res[0];
+            dr += res[1];
+        }
+
+        ItemStack held = entity.getMainHandItem();
+
+        if (!held.isEmpty() && held.getItem() instanceof IProtectiveItem ipi) {
+            float[] res = ipi.getCurrentDTDR(held, entity, damage, amount, pierceDT, pierce);
             dt += res[0];
             dr += res[1];
         }

@@ -10,6 +10,7 @@ import com.hbm.data.ItemData;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.IEquipReceiver;
 import com.hbm.items.IKeybindReceiver;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.armor.ArmorSuitEffects;
 import com.hbm.items.armor.ModArmorItem;
@@ -42,6 +43,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,7 +56,8 @@ import org.jetbrains.annotations.Nullable;
 import com.hbm.backport.compat.ItemCompat;
 import com.hbm.backport.Nbt;
 
-public class ItemGunBaseNT extends ItemCompat implements IKeybindReceiver, IEquipReceiver {
+public class ItemGunBaseNT extends ItemCompat
+        implements IKeybindReceiver, IEquipReceiver, IProtectiveItem {
 
     private static final int[] EMPTY_INTS = new int[0];
 
@@ -393,6 +396,33 @@ public class ItemGunBaseNT extends ItemCompat implements IKeybindReceiver, IEqui
 
     public int getConfigCount() {
         return configs_DNA.length;
+    }
+
+    @Override
+    public float[] getCurrentDTDR(
+            ItemStack stack,
+            LivingEntity entity,
+            DamageSource damage,
+            float amount,
+            float pierceDT,
+            float pierce) {
+
+        float dt = 0F;
+        float dr = 0F;
+
+        for (int i = 0; i < getConfigCount(); i++) {
+            IProtectiveItem[] handlers = getConfig(stack, i).getResistanceHandlers(stack);
+            if (handlers == null) continue;
+
+            for (IProtectiveItem handler : handlers) {
+                float[] vals =
+                        handler.getCurrentDTDR(stack, entity, damage, amount, pierceDT, pierce);
+                dt += vals[0];
+                dr += vals[1];
+            }
+        }
+
+        return new float[] {dt, dr};
     }
 
     public ItemGunBaseNT setDefaultAmmo(Enum<?> ammo, int amount) {

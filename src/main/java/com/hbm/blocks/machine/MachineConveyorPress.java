@@ -50,10 +50,8 @@ public class MachineConveyorPress extends BlockMultiblockCore
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(ModBlockEntities.CONVEYOR_PRESS)
-                .powerIn()
-                .fe()
-                .faces(BlockEntityConveyorPress.class, (be, side) -> side != Direction.DOWN);
+        // 1.7.10 master: TilePortShapes.around, power from every face of the core including DOWN
+        return MachineCaps.of(ModBlockEntities.CONVEYOR_PRESS).powerIn().fe();
     }
 
     private @Nullable BlockEntityConveyorPress pressUnder(Level level, BlockPos beltPos) {

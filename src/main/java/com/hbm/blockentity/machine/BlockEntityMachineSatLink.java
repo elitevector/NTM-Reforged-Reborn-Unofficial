@@ -6,6 +6,7 @@ package com.hbm.blockentity.machine;
 import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.blockentity.Synced;
+import com.hbm.blockentity.network.RTTYSystem;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.packet.SyncField;
@@ -69,7 +70,8 @@ public final class BlockEntityMachineSatLink extends BlockEntityCompat
         PREFIX_VALUE + "rx",
         PREFIX_VALUE + "type",
         PREFIX_FUNCTION + "setfreq" + NAME_SEPARATOR + "freq",
-        PREFIX_FUNCTION + "tx" + NAME_SEPARATOR + "payload"
+        PREFIX_FUNCTION + "tx" + NAME_SEPARATOR + "payload",
+        PREFIX_FUNCTION + "txrx" + NAME_SEPARATOR + "return freq" + PARAM_SEPARATOR + "payload"
     };
 
     @SyncField(units = 1L)
@@ -160,13 +162,30 @@ public final class BlockEntityMachineSatLink extends BlockEntityCompat
         if (name.equals(PREFIX_FUNCTION + "setfreq") && params.length == 1) {
             setFrequency(IRORInteractive.parseInt(params[0], 0, 100_000));
         }
-        if (name.equals(PREFIX_FUNCTION + "tx")) {
+        if (name.equals(PREFIX_FUNCTION + "tx") && params.length > 0) {
             ServerLevel server = (ServerLevel) level;
             SatelliteSavedData data = SatelliteSavedData.get(server);
             Satellite sat = data.getSatFromFreq(freq);
             String[] command = String.join(PARAM_SEPARATOR, params).split(" ");
             if (sat != null) {
                 sat.onCommand(server, command);
+                data.setDirty();
+            }
+            SatelliteRayEvents.report(server, worldPosition, SatelliteRayEvents.RADIO_WAVES, 300);
+            setChanged();
+        }
+        if (name.equals(PREFIX_FUNCTION + "txrx") && params.length > 1) {
+            ServerLevel server = (ServerLevel) level;
+            SatelliteSavedData data = SatelliteSavedData.get(server);
+            Satellite sat = data.getSatFromFreq(freq);
+
+            String[] args = new String[params.length - 1];
+            System.arraycopy(params, 1, args, 0, args.length);
+            String[] command = String.join(PARAM_SEPARATOR, args).split(" ");
+
+            if (sat != null) {
+                sat.onCommand(server, command);
+                RTTYSystem.broadcast(server, params[0], sat.tx);
                 data.setDirty();
             }
             SatelliteRayEvents.report(server, worldPosition, SatelliteRayEvents.RADIO_WAVES, 300);

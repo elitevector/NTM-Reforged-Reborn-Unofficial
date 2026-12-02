@@ -12,7 +12,13 @@
       "chance": 10
     },
     {
-      "type": "minecraft:in_square"
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 8,
+        "max_inclusive": 9
+      },
+      "y_spread": 0
     },
     {
       "type": "minecraft:biome"

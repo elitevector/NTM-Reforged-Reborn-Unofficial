@@ -264,7 +264,7 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(100F)
+                                                                .dmg(GunValues.GUN_ABERRATOR_DAMAGE)
                                                                 .delay(13)
                                                                 .dry(21)
                                                                 .reload(51)
@@ -309,7 +309,7 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(100F)
+                                                                .dmg(GunValues.GUN_EOTT_LEFT_DAMAGE)
                                                                 .spreadHipfire(0F)
                                                                 .delay(13)
                                                                 .dry(21)
@@ -345,7 +345,7 @@ public class XFactory35800 {
                                                 .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(100F)
+                                                                .dmg(GunValues.GUN_EOTT_RIGHT_DAMAGE)
                                                                 .spreadHipfire(0F)
                                                                 .delay(13)
                                                                 .dry(21)

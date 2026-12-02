@@ -266,6 +266,8 @@ public final class ResourceManager {
             load("models/fluidtank_exploded.obj");
     public static final HFRWavefrontObject floodlight = load("models/blocks/floodlight.obj");
     public static final HFRWavefrontObject pipe_anchor = load("models/network/pipe_anchor.obj");
+    public static final HFRWavefrontObject flow_control_pump =
+            load("models/network/flow_control_pump.obj");
     public static final HFRWavefrontObject fan = load("models/machines/fan.obj");
     public static final HFRWavefrontObject piston_inserter =
             load("models/machines/piston_inserter.obj");
@@ -348,6 +350,12 @@ public final class ResourceManager {
 
     public static final ResourceLocation pipe_anchor_tex =
             Library.id("textures/block/models/network/pipe_anchor.png");
+    public static final ResourceLocation pipe_anchor_exhaust_tex =
+            Library.id("textures/block/models/network/pipe_anchor_exhaust.png");
+    public static final ResourceLocation pipe_anchor_pneumatic_tex =
+            Library.id("textures/block/models/network/pipe_anchor_pneumatic.png");
+    public static final ResourceLocation flow_control_pump_tex =
+            Library.id("textures/block/models/network/flow_control_pump.png");
     public static final ResourceLocation wire_tex = Library.id("textures/models/network/wire.png");
     public static final ResourceLocation wire_greyscale_tex =
             Library.id("textures/models/network/wire_greyscale.png");
@@ -788,6 +796,14 @@ public final class ResourceManager {
             Library.id("textures/block/models/pheodoors/secure_door_yellow.png");
     public static final ResourceLocation pheo_sliding_door_tex =
             Library.id("textures/block/models/pheodoors/sliding_door.png");
+    public static final ResourceLocation pheo_sliding_door_black_tex =
+            Library.id("textures/block/models/pheodoors/sliding_door_black.png");
+    public static final ResourceLocation pheo_sliding_door_grid_tex =
+            Library.id("textures/block/models/pheodoors/sliding_door_grid.png");
+    public static final ResourceLocation pheo_sliding_door_plate_tex =
+            Library.id("textures/block/models/pheodoors/sliding_door_plate.png");
+    public static final ResourceLocation pheo_sliding_door_white_tex =
+            Library.id("textures/block/models/pheodoors/sliding_door_white.png");
     public static final ResourceLocation pheo_cargo_door_tex =
             Library.id("textures/block/models/pheodoors/cargo_door.png");
     public static final ResourceLocation pheo_water_door_tex =
@@ -816,6 +832,10 @@ public final class ResourceManager {
             Library.id("textures/models/pheodoors/vault/label_111.png");
     public static final ResourceLocation pheo_seal_door_tex =
             Library.id("textures/block/models/pheodoors/seal_door.png");
+    public static final ResourceLocation pheo_seal_door_clean_tex =
+            Library.id("textures/block/models/pheodoors/seal_door_clean.png");
+    public static final ResourceLocation pheo_seal_door_trefoil_tex =
+            Library.id("textures/block/models/pheodoors/seal_door_trefoil.png");
     public static final ResourceLocation pheo_containment_door_tex =
             Library.id("textures/block/models/pheodoors/containment_door.png");
     public static final ResourceLocation pheo_containment_door_trefoil_tex =
@@ -830,8 +850,16 @@ public final class ResourceManager {
             Library.id("textures/block/models/pheodoors/airlock_door_green.png");
     public static final ResourceLocation pheo_blast_door_tex =
             Library.id("textures/block/models/pheodoors/blast_door.png");
+    public static final ResourceLocation pheo_blast_door_industrial_tex =
+            Library.id("textures/block/models/pheodoors/blast_door_industrial.png");
     public static final ResourceLocation pheo_vehicle_door_tex =
             Library.id("textures/block/models/pheodoors/vehicle_door.png");
+    public static final ResourceLocation pheo_vehicle_door_black_tex =
+            Library.id("textures/block/models/pheodoors/vehicle_door_black.png");
+    public static final ResourceLocation pheo_vehicle_door_blue_tex =
+            Library.id("textures/block/models/pheodoors/vehicle_door_blue.png");
+    public static final ResourceLocation pheo_vehicle_door_red_tex =
+            Library.id("textures/block/models/pheodoors/vehicle_door_red.png");
     public static final ResourceLocation pheo_fire_door_tex =
             Library.id("textures/block/models/pheodoors/fire_door.png");
     public static final ResourceLocation pheo_fire_door_black_tex =
@@ -1026,6 +1054,9 @@ public final class ResourceManager {
     public static final ResourceLocation quadro_tex = Library.id("textures/models/weapons/quadro.png");
     public static final ResourceLocation quadro_rocket_tex =
             Library.id("textures/models/weapons/quadro_rocket.png");
+    public static final HFRWavefrontObject fliegerfaust = load("models/weapons/fliegerfaust.obj");
+    public static final ResourceLocation fliegerfaust_tex =
+            Library.id("textures/models/weapons/fliegerfaust.png");
     public static final HFRWavefrontObject missile_launcher =
             load("models/weapons/missile_launcher.obj");
     public static final ResourceLocation missile_launcher_tex =
@@ -1461,6 +1492,13 @@ public final class ResourceManager {
             load("models/machines/launchpad_soyuz.obj");
     public static final ResourceLocation launchpad_soyuz_tex =
             Library.id("textures/models/machines/launchpad_soyuz.png");
+    public static final HFRWavefrontObject launchpad_lambda =
+            load("models/machines/launchpad_lambda.obj");
+    public static final ResourceLocation launchpad_lambda_tex =
+            Library.id("textures/models/machines/launchpad_lambda.png");
+    public static final HFRWavefrontObject lambda_rocket = load("models/lambda_rocket.obj");
+    public static final ResourceLocation lambda_rocket_tex =
+            Library.id("textures/models/lambda_rocket.png");
     public static final ResourceLocation soyuz_launcher_legs_tex =
             Library.id("textures/models/soyuz_launcher/launcher_leg.png");
     public static final ResourceLocation soyuz_launcher_table_tex =

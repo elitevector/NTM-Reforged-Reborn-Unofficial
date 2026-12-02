@@ -11,6 +11,7 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.upgrade.ItemMachineUpgrade;
 import com.hbm.items.machine.upgrade.UpgradeType;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.packet.SyncField;
 import com.hbm.particle.ParticleGiblet;
@@ -190,6 +191,11 @@ public class BlockEntityTurretMaxwell extends BlockEntityTurretBaseNT
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_MAXWELL_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         long demand = getConsumption() * 10;
 
@@ -201,7 +207,7 @@ public class BlockEntityTurretMaxwell extends BlockEntityTurretBaseNT
             EntityDamageUtil.attackEntityFromIgnoreIFrame(
                     target,
                     level.damageSources().source(ModDamageTypes.MICROWAVE),
-                    (blackLevel * 10 + redLevel + 1F) * 0.25F);
+                    (blackLevel * 10 + redLevel + 1F) * getBaseDamage());
         }
 
         if (pinkLevel > 0) target.igniteForSeconds(pinkLevel * 3);

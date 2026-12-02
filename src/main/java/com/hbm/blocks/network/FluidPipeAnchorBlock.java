@@ -8,7 +8,6 @@ import com.hbm.blocks.ITickingBlock;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
@@ -88,7 +87,12 @@ public class FluidPipeAnchorBlock extends FluidDuctBlockBase
     @Override
     protected VoxelShape getShape(
             BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPES[state.getValue(FACING).ordinal()];
+        return anchorShape(state.getValue(FACING));
+    }
+
+    /** 1.7.10 master BasePipeAnchor.setBlockBounds, shared by all three anchors. */
+    public static VoxelShape anchorShape(Direction facing) {
+        return SHAPES[facing.ordinal()];
     }
 
     @Override
@@ -128,7 +132,7 @@ public class FluidPipeAnchorBlock extends FluidDuctBlockBase
 
     public static class AnchorBlockItem extends BlockItemCompat {
 
-        public AnchorBlockItem(FluidPipeAnchorBlock block, Properties props) {
+        public AnchorBlockItem(Block block, Properties props) {
             super(block, props);
         }
 
@@ -139,7 +143,8 @@ public class FluidPipeAnchorBlock extends FluidDuctBlockBase
                 TooltipDisplay display,
                 Consumer<Component> adder,
                 TooltipFlag flag) {
-            String key = "desc.hbm." + BuiltInRegistries.BLOCK.getKey(getBlock()).getPath();
+            // 1.7.10 master BasePipeAnchor.addInformation: the same two lines on every anchor
+            String key = "desc.hbm.pipe_anchor";
             adder.accept(Component.translatable(key + ".line1"));
             adder.accept(Component.translatable(key + ".line2"));
         }

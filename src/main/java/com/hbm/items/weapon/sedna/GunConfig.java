@@ -4,6 +4,7 @@
 
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.SmokeNode;
 import com.hbm.items.weapon.sedna.factory.GunStateDecider;
@@ -45,6 +46,7 @@ public class GunConfig {
     public static final String CON_DECIDER = "CON_DECIDER";
     public static final String FUN_ANIMNATIONS = "FUN_ANIMNATIONS";
     public static final String O_HUDCOMPONENTS = "O_HUDCOMPONENTS";
+    public static final String O_RESISTANCEHANDLER = "O_RESISTANCEHANDLER";
     public List<SmokeNode> smokeNodes = new ArrayList<>();
     public int index;
     protected Receiver[] receivers_DNA;
@@ -71,6 +73,7 @@ public class GunConfig {
     protected BiConsumer<ItemStack, LambdaContext> decider_DNA;
     protected BiFunction<ItemStack, GunAnimation, BusAnimation> animations_DNA;
     protected IHUDComponent[] hudComponents_DNA;
+    protected IProtectiveItem[] resistanceHandler_DNA;
 
     public Receiver[] getReceivers(ItemStack stack) {
         return XWeaponModManager.eval(receivers_DNA, stack, O_RECEIVERS, this, this.index);
@@ -183,6 +186,11 @@ public class GunConfig {
     public IHUDComponent[] getHUDComponents(ItemStack stack) {
         return XWeaponModManager.eval(
                 this.hudComponents_DNA, stack, O_HUDCOMPONENTS, this, this.index);
+    }
+
+    public IProtectiveItem[] getResistanceHandlers(ItemStack stack) {
+        return XWeaponModManager.eval(
+                this.resistanceHandler_DNA, stack, O_RESISTANCEHANDLER, this, this.index);
     }
 
     public GunConfig rec(Receiver... receivers) {
@@ -303,6 +311,11 @@ public class GunConfig {
 
     public GunConfig hud(IHUDComponent... components) {
         this.hudComponents_DNA = components;
+        return this;
+    }
+
+    public GunConfig resistance(IProtectiveItem... handlers) {
+        this.resistanceHandler_DNA = handlers;
         return this;
     }
 

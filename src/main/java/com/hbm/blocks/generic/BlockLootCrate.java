@@ -115,6 +115,7 @@ public class BlockLootCrate extends FallingBlockCompat {
             addWeighted(list, ModItems.GUN_LIBERATOR.get(), 2);
             addWeighted(list, ModItems.GUN_FLAREGUN.get(), 8);
             addWeighted(list, ModItems.GUN_PANZERSCHRECK.get(), 1);
+            addWeighted(list, ModItems.GUN_FLIEGERFAUST.get(), 2);
             weaponListCache = list;
         }
         return weaponListCache;

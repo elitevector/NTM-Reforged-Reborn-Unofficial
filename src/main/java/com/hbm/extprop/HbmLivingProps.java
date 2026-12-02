@@ -72,6 +72,12 @@ public final class HbmLivingProps {
                                             Codec.INT
                                                     .optionalFieldOf("blackFire", 0)
                                                     .forGetter(p -> p.blackFire),
+                                            Codec.INT
+                                                    .optionalFieldOf("anthrax", 0)
+                                                    .forGetter(p -> p.anthraxTimer),
+                                            Codec.FLOAT
+                                                    .optionalFieldOf("anthraxLast", 0F)
+                                                    .forGetter(p -> p.anthraxLastHealth),
                                             Codec.BOOL
                                                     .optionalFieldOf("hfr_defused", false)
                                                     .forGetter(p -> p.defused),
@@ -93,6 +99,8 @@ public final class HbmLivingProps {
     public int phosphorus;
     public int balefire;
     public int blackFire;
+    private int anthraxTimer;
+    private float anthraxLastHealth;
     public boolean defused;
     public double radEnv;
     public double radBuf;
@@ -112,6 +120,8 @@ public final class HbmLivingProps {
             int phosphorus,
             int balefire,
             int blackFire,
+            int anthraxTimer,
+            float anthraxLastHealth,
             boolean defused,
             List<ContaminationEffect> contamination) {
         HbmLivingProps p = new HbmLivingProps();
@@ -126,6 +136,8 @@ public final class HbmLivingProps {
         p.phosphorus = phosphorus;
         p.balefire = balefire;
         p.blackFire = blackFire;
+        p.anthraxTimer = anthraxTimer;
+        p.anthraxLastHealth = anthraxLastHealth;
         p.defused = defused;
         if (!contamination.isEmpty()) p.contamination = new ArrayList<>(contamination);
         return p;
@@ -151,6 +163,8 @@ public final class HbmLivingProps {
                 && phosphorus == 0
                 && balefire == 0
                 && blackFire == 0
+                && anthraxTimer == 0
+                && anthraxLastHealth == 0F
                 && !defused
                 && radEnv == 0D
                 && radBuf == 0D
@@ -328,6 +342,30 @@ public final class HbmLivingProps {
         if (RadiationConfig.coalDustDisabled() /* backport-fix: BF-126 */) return;
         setBlackLung(entity, getBlackLung(entity) + bl);
         informGasHazard(entity, "info.coaldust");
+    }
+
+    public static void applyAnthrax(LivingEntity entity) {
+        HbmLivingProps data = getData(entity);
+        if (data.anthraxTimer < 300) data.anthraxTimer = 300;
+        data.anthraxLastHealth = entity.getHealth();
+    }
+
+    public static void decrementAnthrax(LivingEntity entity) {
+        HbmLivingProps data = getData(entity);
+        if (data.anthraxTimer > 0) data.anthraxTimer--;
+    }
+
+    public static boolean hasAnthrax(LivingEntity entity) {
+        HbmLivingProps data = peek(entity);
+        return data != null && data.anthraxTimer > 0;
+    }
+
+    public static float getAnthraxLastHealth(LivingEntity entity) {
+        return getData(entity).anthraxLastHealth;
+    }
+
+    public static void setAnthraxLastHealth(LivingEntity entity, float health) {
+        getData(entity).anthraxLastHealth = health;
     }
 
     public static List<ContaminationEffect> getCont(LivingEntity entity) {

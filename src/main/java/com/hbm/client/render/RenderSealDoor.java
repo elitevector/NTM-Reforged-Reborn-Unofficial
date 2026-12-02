@@ -26,7 +26,7 @@ public final class RenderSealDoor implements DoorRenderer {
         DoorFrame.Part door =
                 frame.push()
                         .obj(ResourceManager.pheo_seal_door, DOOR)
-                        .texture(ResourceManager.pheo_seal_door_tex)
+                        .texture(DoorDecl.SLIDING_SEAL_DOOR.getSkinFromIndex(state.skinIndex))
                         .slide(0F, 0F, travel)
                         .halfspace(0F, 0F, 1F, 0.5001F);
         door.pose.translate(0.5F, 0F, 0F);

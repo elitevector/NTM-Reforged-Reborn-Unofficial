@@ -4,7 +4,7 @@
 package com.hbm.client.gui;
 
 import com.hbm.api.energymk2.IEnergyHandlerMK2.ConnectionPriority;
-import com.hbm.blockentity.network.BlockEntityFluidPump;
+import com.hbm.blockentity.network.BlockEntityFlowControlPump;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.toserver.NbtControlPayload;
 import com.hbm.backport.client.gui.GuiGraphicsExtractor;
@@ -17,15 +17,15 @@ import com.hbm.backport.client.gui.ScreenCompat;
 
 public class ScreenFluidPump extends ScreenCompat {
 
-    private final BlockEntityFluidPump pump;
+    private final BlockEntityFlowControlPump pump;
     private EditBox throughput;
     private int pressure;
     private int priority;
 
-    public ScreenFluidPump(BlockEntityFluidPump pump) {
-        super(Component.translatable("block.hbm.fluid_pump"));
+    public ScreenFluidPump(BlockEntityFlowControlPump pump) {
+        super(Component.translatable("block.hbm.flow_control_pump"));
         this.pump = pump;
-        this.pressure = pump.pressure;
+        this.pressure = pump.tank.getPressure();
         this.priority = pump.priority.ordinal();
     }
 
@@ -42,7 +42,7 @@ public class ScreenFluidPump extends ScreenCompat {
                         20,
                         Component.translatable("gui.pump.throughput"));
         throughput.setMaxLength(5);
-        throughput.setValue(Integer.toString(pump.rate));
+        throughput.setValue(Integer.toString(pump.bufferSize));
         addRenderableWidget(throughput);
 
         addRenderableWidget(
@@ -96,7 +96,7 @@ public class ScreenFluidPump extends ScreenCompat {
         data.putByte("pressure", (byte) pressure);
         data.putByte("priority", (byte) priority);
         try {
-            data.putInt("rate", Integer.parseInt(throughput.getValue().trim()));
+            data.putInt("capacity", Integer.parseInt(throughput.getValue().trim()));
         } catch (NumberFormatException ignored) {
         }
         PacketWire.sendToServer(new NbtControlPayload(pump.getBlockPos(), data));

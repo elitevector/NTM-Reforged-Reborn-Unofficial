@@ -52,7 +52,8 @@ public class RenderSoyuzCapsule extends EntityRenderer<EntitySoyuzCapsule, Rende
     @Override
     public void extractRenderState(EntitySoyuzCapsule entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        state.time = (entity.level().getGameTime() % (Math.PI * 20D)) + partialTicks;
+        double interlet = partialTicks * 0.05D;
+        state.time = (entity.level().getGameTime() * 0.05D) % (Math.PI * 2D) + interlet;
     }
 
     @Override
@@ -64,10 +65,10 @@ public class RenderSoyuzCapsule extends EntityRenderer<EntitySoyuzCapsule, Rende
         int light = state.lightCoords;
         poseStack.pushPose();
         poseStack.translate(0D, PIVOT, 0D);
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.sin(state.time * 0.05D) * 5D)));
+        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.sin(state.time) * 5D)));
         poseStack.mulPose(
                 Axis.XP.rotationDegrees(
-                        (float) (Math.sin(state.time * 0.05D + Math.PI * 0.5D) * 5D)));
+                        (float) (Math.sin(state.time + Math.PI * 0.5D) * 5D)));
         poseStack.translate(0D, -PIVOT, 0D);
         collector.submitCustomGeometry(
                 poseStack,

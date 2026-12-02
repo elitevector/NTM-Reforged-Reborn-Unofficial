@@ -151,7 +151,7 @@ public class XFactory75Bolt {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_BOLTER_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .spread(0.005F)

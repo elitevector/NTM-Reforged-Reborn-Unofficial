@@ -6,6 +6,7 @@ package com.hbm.blockentity.turret;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.handler.CasingEjector;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactory556mm;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -45,6 +46,11 @@ public class BlockEntityTurretFriendly extends BlockEntityTurretChekhov {
     @Override
     public int getDelay() {
         return 5;
+    }
+
+    @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_FRIENDLY_DAMAGE);
     }
 
     @Override

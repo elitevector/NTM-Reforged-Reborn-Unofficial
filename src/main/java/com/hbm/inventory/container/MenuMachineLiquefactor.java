@@ -5,12 +5,12 @@ package com.hbm.inventory.container;
 
 import com.hbm.api.energymk2.IBatteryItem;
 import com.hbm.blockentity.machine.oil.BlockEntityMachineLiquefactor;
+import com.hbm.inventory.recipes.LiquefactionRecipes;
 import com.hbm.inventory.slot.SlotFiltered;
 import com.hbm.inventory.slot.SlotUpgrade;
 import com.hbm.items.machine.upgrade.ItemMachineUpgrade;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class MenuMachineLiquefactor extends BlockEntityMenu<BlockEntityMachineLiquefactor> {
@@ -20,7 +20,14 @@ public class MenuMachineLiquefactor extends BlockEntityMenu<BlockEntityMachineLi
         super(ModMenus.MACHINE_LIQUEFACTOR.get(), containerId, be);
         checkContainerSize(be, BlockEntityMachineLiquefactor.SLOT_COUNT);
 
-        addSlot(new Slot(be, BlockEntityMachineLiquefactor.SLOT_INPUT, 35, 54));
+        // 1.7.10 (orig-update [097]): input slot validates like isItemValidForSlot (SlotNonRetarded)
+        addSlot(
+                new SlotFiltered(
+                        be,
+                        BlockEntityMachineLiquefactor.SLOT_INPUT,
+                        35,
+                        54,
+                        stack -> LiquefactionRecipes.INSTANCE.getOutput(stack) != null));
         addSlot(
                 new SlotFiltered(
                         be,
@@ -57,7 +64,7 @@ public class MenuMachineLiquefactor extends BlockEntityMenu<BlockEntityMachineLi
                                 BlockEntityMachineLiquefactor.SLOT_UPGRADE_START,
                                 BlockEntityMachineLiquefactor.SLOT_UPGRADE_END + 1,
                                 false);
-                    return moveItemStackTo(
+                    return moveItemStackToFiltered(
                             stack,
                             BlockEntityMachineLiquefactor.SLOT_INPUT,
                             BlockEntityMachineLiquefactor.SLOT_INPUT + 1,

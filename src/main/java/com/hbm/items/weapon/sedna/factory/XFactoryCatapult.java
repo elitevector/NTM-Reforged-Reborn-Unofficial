@@ -450,7 +450,7 @@ public class XFactoryCatapult {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(100F)
+                                                                        .dmg(GunValues.GUN_FATMAN_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(10)
                                                                         .reload(57)

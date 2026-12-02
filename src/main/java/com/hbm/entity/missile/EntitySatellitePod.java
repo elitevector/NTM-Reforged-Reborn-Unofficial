@@ -3,10 +3,17 @@
 
 package com.hbm.entity.missile;
 
+import com.hbm.api.entity.IRadarDetectableNT;
 import com.hbm.blockentity.machine.BlockEntityMachineSatDock;
+import com.hbm.blockentity.turret.BlockEntityTurretBaseNT;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.client.ClientEffects;
 import com.hbm.entity.projectile.EntityThrowableInterp;
+import com.hbm.explosion.ExplosionLarge;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.EntityProcessorCrossSmooth;
+import com.hbm.explosion.vanillant.standard.ExplosionEffectWeapon;
+import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.handler.UnstableFuses;
 import com.hbm.interfaces.StoredItems;
 import com.hbm.packet.toclient.GasFlamePayload;
@@ -19,6 +26,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,7 +35,8 @@ import com.hbm.backport.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public final class EntitySatellitePod extends EntityThrowableInterp implements StoredItems {
+public final class EntitySatellitePod extends EntityThrowableInterp
+        implements StoredItems, IRadarDetectableNT {
 
     private static final EntityDataAccessor<Integer> LEGS =
             SynchedEntityData.defineId(EntitySatellitePod.class, EntityDataSerializers.INT);
@@ -83,6 +92,32 @@ public final class EntitySatellitePod extends EntityThrowableInterp implements S
     }
 
     @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isInvulnerableTo(source)) return false;
+        if (amount >= 5F && !isRemoved()) {
+            Vec3 motion = getDeltaMovement();
+            discard();
+
+            ExplosionVNT xnt = new ExplosionVNT(level, getX(), getY() + 1.5D, getZ(), 15F);
+            xnt.setEntityProcessor(new EntityProcessorCrossSmooth(1D, 50F));
+            xnt.setPlayerProcessor(new PlayerProcessorStandard());
+            xnt.setSFX(new ExplosionEffectWeapon(10, 2.5F, 1F));
+            xnt.explode();
+
+            if (motion.y != 0)
+                ExplosionLarge.spawnShrapnelShower(
+                        level, getX(), getY() + 1.5D, getZ(), motion.x, motion.y, motion.z, 15,
+                        0.25D);
+        }
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!level().isClientSide()) {
@@ -102,6 +137,7 @@ public final class EntitySatellitePod extends EntityThrowableInterp implements S
                 }
                 setDeltaMovement(0D, -speed, 0D);
             } else {
+                setOnGround(false);
                 speed += 0.01D;
                 if (speed >= 0.2D) setDeployLegs(false);
                 speed = Mth.clamp(speed, 0D, 2D);
@@ -175,6 +211,10 @@ public final class EntitySatellitePod extends EntityThrowableInterp implements S
             Vec3 point = result.getLocation();
             setPos(point.x, point.y, point.z);
             setOnGround(true);
+
+            if (speed < -0.02D && level() instanceof ServerLevel server) {
+                hurtServer(server, damageSources().generic(), 10F);
+            }
         }
     }
 
@@ -196,5 +236,30 @@ public final class EntitySatellitePod extends EntityThrowableInterp implements S
     @Override
     public double getGravityVelocity() {
         return 0D;
+    }
+
+    @Override
+    public String getRadarName() {
+        return "radar.target.dropship";
+    }
+
+    @Override
+    public int getBlipLevel() {
+        return SPECIAL;
+    }
+
+    @Override
+    public boolean canBeSeenBy(Object radar) {
+        return !(radar instanceof BlockEntityTurretBaseNT);
+    }
+
+    @Override
+    public boolean paramsApplicable(RadarScanParams params) {
+        return params.scanMissiles;
+    }
+
+    @Override
+    public boolean suppliesRedstone(RadarScanParams params) {
+        return false;
     }
 }

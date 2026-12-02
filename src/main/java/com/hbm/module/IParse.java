@@ -4,6 +4,7 @@
 
 package com.hbm.module;
 
+import com.hbm.data.MachineData;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -20,20 +21,34 @@ public interface IParse {
     void generateJumpPoints(ParseContext ctx, String line, int index);
 
     enum EnumStatementReturn {
-        OK,
-        UNRECOGNIZED_COMMAND,
-        PARAMETER_ERROR,
-        END_TICK,
-        SHUTDOWN,
-        SKIP,
-        UNDEFINED,
-        STACK_EXCEEDED
+        OK(false),
+        UNRECOGNIZED_COMMAND(true),
+        END_TICK(false),
+        SHUTDOWN(false),
+        SKIP(false),
+        UNDEFINED(true),
+        STACK_EXCEEDED(true),
+        /** Parameters expected but not supplied */
+        PARAMETER_MISSING(true),
+        /** Parameters not within expected numeric range */
+        PARAMETER_OOB(true),
+        /** Parameters not in expected format */
+        PARAMETER_PARSE_ERROR(true),
+        /** Jump to undefined destination */
+        NO_DESTINATION(true),
+        /** Calculation has failed, likely to values not being numbers or malformed statements */
+        ARITHMETIC_EXCEPTION(true),
+        /** Buffer contents are required, but not present */
+        BUFFER_EMPTY(true);
+
+        public final boolean error;
+
+        EnumStatementReturn(boolean error) {
+            this.error = error;
+        }
     }
 
     final class ParseContext {
-        public static final int MAX_BUFFER_LENGTH = 256;
-        public static final int MAX_STACK_SIZE = 256;
-
         public Level world;
         public CompoundTag variables = new CompoundTag();
         public final HashMap<String, Integer> jmp = new HashMap<>();
@@ -41,7 +56,7 @@ public interface IParse {
         public int clockSpeed = 1;
         public int current = 0;
         private String buffer = "";
-        private final String[] stack = new String[MAX_STACK_SIZE];
+        private final String[] stack = new String[MachineData.AUTOCAL_MAX_STACK_SIZE.get()];
         private int stackSize = 0;
 
         public ParseContext() {
@@ -53,8 +68,8 @@ public interface IParse {
         }
 
         public boolean writeBuffer(String buffer) {
-            if (buffer.length() > MAX_BUFFER_LENGTH) {
-                this.buffer = buffer.substring(0, MAX_BUFFER_LENGTH);
+            if (buffer.length() > MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get()) {
+                this.buffer = buffer.substring(0, MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get());
                 return false;
             }
 
@@ -63,8 +78,9 @@ public interface IParse {
         }
 
         public boolean push(String line) {
-            if (stackSize >= MAX_STACK_SIZE) return false;
-            if (line.length() > MAX_BUFFER_LENGTH) line = line.substring(0, MAX_BUFFER_LENGTH);
+            if (stackSize >= stack.length) return false;
+            if (line.length() > MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get())
+                line = line.substring(0, MachineData.AUTOCAL_MAX_BUFFER_LENGTH.get());
             stack[stackSize] = line;
             stackSize++;
             return true;
@@ -98,7 +114,7 @@ public interface IParse {
             variables = input.read("variables", CompoundTag.CODEC).orElseGet(CompoundTag::new);
 
             List<String> saved = input.read("stack", Codec.STRING.listOf()).orElse(List.of());
-            stackSize = Math.min(saved.size(), MAX_STACK_SIZE);
+            stackSize = Math.min(saved.size(), stack.length);
             Arrays.fill(stack, "");
             for (int i = 0; i < stackSize; i++) stack[i] = saved.get(i);
             for (int i = 0; i < script.length; i++) parser.generateJumpPoints(this, script[i], i);

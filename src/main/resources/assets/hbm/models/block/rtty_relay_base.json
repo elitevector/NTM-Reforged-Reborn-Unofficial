@@ -1,0 +1,9 @@
+{
+  "ambientocclusion": false,
+  "gui_light": "side",
+  "textures": {
+    "all": "hbm:block/rtty_relay",
+    "particle": "hbm:block/rtty_relay"
+  },
+  "render_type": "minecraft:cutout"
+}

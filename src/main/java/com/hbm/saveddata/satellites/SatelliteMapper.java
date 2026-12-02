@@ -19,6 +19,7 @@ public class SatelliteMapper extends Satellite {
 
     public static final MapCodec<SatelliteMapper> CODEC = MapCodec.unit(SatelliteMapper::new);
     public static final int SPOT_PLAYER_MAX_RANGE = 250;
+    public static final String CMD_FIND_PLAYER = "findplayer";
 
     public SatelliteMapper() {}
 
@@ -61,6 +62,29 @@ public class SatelliteMapper extends Satellite {
                     }
                 }
                 tx = names.isEmpty() ? "NONE" : String.join(";", names);
+            }
+            case CMD_FIND_PLAYER -> {
+                if (command.length != 2) return;
+                String lookingFor = command[1].toLowerCase(Locale.US);
+                for (ServerPlayer player : level.players()) {
+                    int x = (int) Math.floor(player.getX());
+                    int z = (int) Math.floor(player.getZ());
+                    double dx = x - targetX;
+                    double dz = z - targetZ;
+                    if (dx * dx + dz * dz <= SPOT_PLAYER_MAX_RANGE * SPOT_PLAYER_MAX_RANGE
+                            && player.getGameProfile()
+                                    .getName()
+                                    .toLowerCase(Locale.US)
+                                    .equals(lookingFor)) {
+                        int height =
+                                WorldgenHeight.lightBlocking(level.getChunk(x >> 4, z >> 4), x, z);
+                        if (height < player.getY() + 2D) {
+                            tx = x + ";" + z;
+                            return;
+                        }
+                    }
+                }
+                tx = "NOT FOUND";
             }
             default -> {}
         }

@@ -520,7 +520,8 @@ public class XFactory556mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(5F)
+                                                                        // backport-fix: BF-149 config key wired up
+                                                                        .dmg(GunValues.GUN_ASSAULT_RIFLE_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -571,7 +572,7 @@ public class XFactory556mm {
                                                         .scopeTexture(scope)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(7.5F)
+                                                                        .dmg(GunValues.GUN_ZEBRA_DAMAGE)
                                                                         .delay(2)
                                                                         .auto(true)
                                                                         .dry(15)
@@ -625,7 +626,7 @@ public class XFactory556mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(10F)
+                                                                        .dmg(GunValues.GUN_STG77_DAMAGE)
                                                                         .delay(2)
                                                                         .dry(15)
                                                                         .auto(true)

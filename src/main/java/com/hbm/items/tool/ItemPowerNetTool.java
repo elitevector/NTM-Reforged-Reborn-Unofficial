@@ -12,6 +12,7 @@ import com.hbm.uninos.graph.GraphNode;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NetCensus;
 import com.hbm.uninos.graph.NodeNetwork;
+import com.hbm.util.BobMathUtil;
 import com.hbm.util.TooltipStyle;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -70,6 +71,10 @@ public class ItemPowerNetTool extends ItemCompat {
             report(player, "desc.powerNetTool.links", census.links());
             report(player, "desc.powerNetTool.providers", census.providers());
             report(player, "desc.powerNetTool.receivers", census.receivers());
+            player.sendSystemMessage(
+                    Component.translatable(
+                                    "desc.powerNetTool.flow", BobMathUtil.format(census.transfer()))
+                            .withStyle(ChatFormatting.YELLOW));
             player.sendSystemMessage(
                     Component.translatable("desc.powerNetTool.end", id)
                             .withStyle(ChatFormatting.GOLD));

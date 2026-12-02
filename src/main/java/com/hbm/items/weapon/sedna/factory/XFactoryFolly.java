@@ -117,8 +117,8 @@ public class XFactoryFolly {
                                                     true,
                                                     false,
                                                     0D,
-                                                    100F,
-                                                    0.99F);
+                                                    1_000F,
+                                                    1F);
                                         else
                                             EntityDamageUtil.attackEntityFromIgnoreIFrame(
                                                     e,
@@ -274,7 +274,7 @@ public class XFactoryFolly {
                                                 .crosshair(Crosshair.NONE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(1_000F)
+                                                                .dmg(GunValues.GUN_FOLLY_DAMAGE)
                                                                 .delay(26)
                                                                 .dryfire(false)
                                                                 .reload(160)

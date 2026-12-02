@@ -106,6 +106,12 @@ final class ClientParticlePayloadHandlers {
         }
     }
 
+    static void handle(ASATEffectPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        com.hbm.render.world.RenderSkyEffects.makeASAT(mc.level);
+    }
+
     static void handle(SparkBurstPayload payload) {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.level instanceof ClientLevel level)) return;

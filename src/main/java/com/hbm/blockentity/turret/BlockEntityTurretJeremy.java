@@ -6,6 +6,7 @@ package com.hbm.blockentity.turret;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
 import com.hbm.particle.helper.CasingCreator;
 import com.hbm.sound.ModSounds;
@@ -91,6 +92,11 @@ public class BlockEntityTurretJeremy extends BlockEntityTurretBaseNT {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_JEREMY_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         timer++;
 
@@ -99,7 +105,7 @@ public class BlockEntityTurretJeremy extends BlockEntityTurretBaseNT {
 
             if (conf != null) {
                 cachedCasingConfig = conf.casing;
-                spawnBullet(conf, 50F);
+                spawnBullet(conf);
                 consumeAmmo(conf);
                 level.playSound(
                         null,

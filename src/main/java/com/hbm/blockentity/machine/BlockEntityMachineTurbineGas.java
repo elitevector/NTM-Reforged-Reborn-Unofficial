@@ -10,16 +10,15 @@ import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.api.energymk2.ItemEnergyTransfer;
 import com.hbm.api.fluidmk2.FluidFlushOutputs;
 import com.hbm.api.fluidmk2.FluidFlushSender;
+import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.blockentity.AudioLoop;
-import com.hbm.blockentity.BlockEntityMachineBase;
+import com.hbm.blockentity.BlockEntityMachinePolluting;
 import com.hbm.blockentity.IFluidCopiable;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
-import com.hbm.handler.pollution.PollutionHandler;
-import com.hbm.handler.pollution.PollutionType;
 import com.hbm.inventory.container.MenuMachineTurbineGas;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
@@ -27,6 +26,7 @@ import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.fluid.trait.FT_Combustible.FuelGrade;
 import com.hbm.inventory.fluid.trait.FT_Combustible;
+import com.hbm.inventory.fluid.trait.FluidTrait.FluidReleaseType;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.FluidIdentifierItem;
@@ -38,7 +38,6 @@ import com.hbm.sound.ModSounds;
 import com.hbm.util.TickPhase;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -61,7 +60,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.hbm.backport.Nbt;
 
-public class BlockEntityMachineTurbineGas extends BlockEntityMachineBase
+public class BlockEntityMachineTurbineGas extends BlockEntityMachinePolluting
         implements FluidTankAccess,
                 AudioLoop,
                 IEnergyHandlerMK2,
@@ -140,12 +139,12 @@ public class BlockEntityMachineTurbineGas extends BlockEntityMachineBase
     private final FluidTankNTM[] sending;
 
     public BlockEntityMachineTurbineGas(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.MACHINE_GASTURBINE.get(), pos, state, SLOT_COUNT);
+        super(ModBlockEntities.MACHINE_GASTURBINE.get(), pos, state, SLOT_COUNT, 150);
         tanks[0] = new FluidTankNTM(NTMFluids.GAS, 100_000);
         tanks[1] = new FluidTankNTM(NTMFluids.LUBRICANT, 16_000);
         tanks[2] = new FluidTankNTM(NTMFluids.WATER, 16_000);
         tanks[3] = new FluidTankNTM(NTMFluids.HOTSTEAM, 160_000);
-        sending = new FluidTankNTM[] {tanks[3]};
+        sending = new FluidTankNTM[] {tanks[3], smoke, smokeLeaded, smokePoison};
     }
 
     public static double fuelMaxConsumption(@Nullable Fluid type) {
@@ -326,17 +325,16 @@ public class BlockEntityMachineTurbineGas extends BlockEntityMachineBase
         if (rpm != prevRpm || temp != prevTemp) markChanged();
 
         double consumption = fuelMaxConsumption(tanks[0].getTankType());
-        if (TickPhase.every(this, SharedConstants.TICKS_PER_SECOND)
-                && tanks[0].getTankType() != NTMFluids.OXYHYDROGEN) {
-            PollutionHandler.incrementPollution(
-                    level, worldPosition, PollutionType.SOOT, PollutionHandler.SOOT_PER_SECOND * 3);
-        }
         makePower(consumption, throttle);
     }
 
     private void makePower(double consMax, int throttle) {
         double idleConsumption = consMax * 0.05D;
         double consumption = idleConsumption + consMax * throttle / 100;
+
+        if (TickPhase.every(this, 5)) {
+            pollute(tanks[0].getTankType(), FluidReleaseType.BURN, (float) consumption * 0.5F);
+        }
 
         fuelToConsume += consumption;
 
@@ -514,12 +512,15 @@ public class BlockEntityMachineTurbineGas extends BlockEntityMachineBase
 
     @Override
     public boolean canProvideFluid(Fluid type) {
-        return tanks[3].joins(type);
+        if (tanks[3].joins(type)) return true;
+        for (FluidTankNTM tank : getSmokeTanks()) if (tank.provides(type)) return true;
+        return false;
     }
 
     @Override
     public void forEachTank(Consumer<FluidTankNTM> visitor) {
         for (FluidTankNTM tank : tanks) visitor.accept(tank);
+        for (FluidTankNTM tank : getSmokeTanks()) visitor.accept(tank);
     }
 
     @Override
@@ -552,17 +553,34 @@ public class BlockEntityMachineTurbineGas extends BlockEntityMachineBase
                             getBlockState().getValue(BlockMultiblockCore.FACING).getClockWise();
                     contacts.contact(pos.offset(rot.getStepX() * -6, 1, rot.getStepZ() * -6), rot);
                 });
+        for (FluidTankNTM tank : getSmokeTanks()) out.add(tank, this::smokeContacts);
+    }
+
+    /** Smoke leaves through every fluid port, like the sending tanks of the 1.7.10 turbine's combined port def. */
+    private void smokeContacts(ServerLevel server, BlockPos pos, FlushFaces.Visitor contacts) {
+        Direction dir = getBlockState().getValue(BlockMultiblockCore.FACING);
+        Direction rot = dir.getClockWise();
+        for (int r : new int[] {1, -4}) {
+            BlockPos side = pos.offset(rot.getStepX() * r, 0, rot.getStepZ() * r);
+            contacts.contact(side.relative(dir, 2), dir.getOpposite());
+            contacts.contact(side.relative(dir, -2), dir);
+        }
+        contacts.contact(pos.offset(rot.getStepX() * -6, 1, rot.getStepZ() * -6), rot);
     }
 
     @Override
     public long getFluidAvailable(Fluid type, int pressure) {
-        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure) return 0L;
+        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure)
+            return pressure == 0 ? smokeFluidAvailable(type) : 0L;
         return tanks[3].getFill();
     }
 
     @Override
     public void useUpFluid(Fluid type, int pressure, long amount) {
-        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure) return;
+        if (tanks[3].getTankType() != type || tanks[3].getPressure() != pressure) {
+            if (pressure == 0) useUpSmokeFluid(type, amount);
+            return;
+        }
         if (tanks[3].drain((int) Math.min(amount, Integer.MAX_VALUE), true) > 0) setChanged();
     }
 

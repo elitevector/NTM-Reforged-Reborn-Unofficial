@@ -255,13 +255,16 @@ public class BlockEntityMachineTurbofan extends BlockEntityMachinePolluting
         networkPackNT(150);
     }
 
-    /** The strongest redstone signal (0-15) at the four ports, the ones the 1.7.10 check read. */
+    /**
+     * The strongest redstone signal (0-15) at the four port cells of the turbofan itself, as in
+     * 1.7.10 X5860. Before that it read the blocks right outside the ports, one block too far out.
+     */
     private int redstoneSignal() {
         Direction facing = BlockMultiblockCore.coreFacing(getBlockState());
         Direction back = facing.getOpposite();
         Direction rot = facing.getClockWise().getOpposite();
-        BlockPos front = worldPosition.relative(facing, 2);
-        BlockPos rear = worldPosition.relative(back, 2);
+        BlockPos front = worldPosition.relative(facing, 1);
+        BlockPos rear = worldPosition.relative(back, 1);
         int best = 0;
         for (BlockPos port : new BlockPos[] {front, front.relative(rot), rear, rear.relative(rot)}) {
             best = Math.max(best, portSignal(port));

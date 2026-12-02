@@ -157,13 +157,35 @@ public final class SinglePieceStructure extends JigsawStructure implements Colum
                         });
     }
 
+    // backport-fix: BF-151 two noise columns per sample made big footprints (military base) very slow to test,
+    // which stalled /locate for minutes and slowed world generation: at most 8 x 8 samples spread evenly
+    // over the footprint (small footprints keep the 2-block grid), and the test stops once the result is
+    // certain. The 1/8 threshold is unchanged.
+    private static final int MAX_SAMPLES_PER_AXIS = 8;
+
+    private static int[] sampleAxis(int min, int max) {
+        int full = (max - min) / 2 + 1;
+        if (full <= MAX_SAMPLES_PER_AXIS) {
+            int[] at = new int[full];
+            for (int i = 0; i < full; i++) at[i] = min + 2 * i;
+            return at;
+        }
+        int[] at = new int[MAX_SAMPLES_PER_AXIS];
+        for (int i = 0; i < at.length; i++)
+            at[i] = min + (int) Math.round(i * (double) (max - min) / (at.length - 1));
+        return at;
+    }
+
     // backport-fix: BF-011 a footprint counts as flooded when more than 1/8 of its columns (sampled on a 2-block grid)
     // have water at least 2 deep on top of the ground; shallow swamp puddles are tolerated
     private static boolean flooded(GenerationContext context, BoundingBox footprint) {
+        int[] xs = sampleAxis(footprint.minX(), footprint.maxX());
+        int[] zs = sampleAxis(footprint.minZ(), footprint.maxZ());
+        int total = xs.length * zs.length;
         int samples = 0;
         int wet = 0;
-        for (int z = footprint.minZ(); z <= footprint.maxZ(); z += 2) {
-            for (int x = footprint.minX(); x <= footprint.maxX(); x += 2) {
+        for (int z : zs) {
+            for (int x : xs) {
                 int floor =
                         context.chunkGenerator()
                                 .getBaseHeight(
@@ -182,9 +204,11 @@ public final class SinglePieceStructure extends JigsawStructure implements Colum
                                         context.randomState());
                 samples++;
                 if (surface - floor >= 2) wet++;
+                if (wet * 8 > total) return true;
+                if ((wet + total - samples) * 8 <= total) return false;
             }
         }
-        return wet * 8 > samples;
+        return wet * 8 > total;
     }
 
     @Override

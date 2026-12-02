@@ -84,9 +84,10 @@ public final class RocketFlameVisual
     }
 
     private void writeFrame(float partialTick) {
-        float px = (float) (effect.interpX(partialTick) - originX);
+        float sideOffset = 0.25F * effect.baseScale;
+        float px = (float) (effect.interpX(partialTick) - originX) + sideOffset;
         float py = (float) (effect.interpY(partialTick) - originY);
-        float pz = (float) (effect.interpZ(partialTick) - originZ);
+        float pz = (float) (effect.interpZ(partialTick) - originZ) + sideOffset;
 
         float ageF = effect.age + partialTick;
         float t = Mth.clamp(ageF / effect.maxAge, 0F, 1F);

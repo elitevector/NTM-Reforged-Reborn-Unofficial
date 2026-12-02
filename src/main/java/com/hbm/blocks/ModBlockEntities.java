@@ -194,6 +194,9 @@ public final class ModBlockEntities {
     public static final RegistryHandle<BlockEntityType<BlockEntityLaunchpadSoyuz>> LAUNCHPAD_SOYUZ =
             clientMachine(
                     "launchpad_soyuz", BlockEntityLaunchpadSoyuz::new, ModBlocks.LAUNCHPAD_SOYUZ);
+    public static final RegistryHandle<BlockEntityType<BlockEntityLaunchpadLambda>> LAUNCHPAD_LAMBDA =
+            clientMachine(
+                    "launchpad_lambda", BlockEntityLaunchpadLambda::new, ModBlocks.LAUNCHPAD_LAMBDA);
     public static final RegistryHandle<BlockEntityType<BlockEntitySoyuzRenderAnchor>>
             LAUNCHPAD_SOYUZ_ANCHOR =
                     be(
@@ -582,6 +585,7 @@ public final class ModBlockEntities {
                     "fluid_barrel",
                     BlockEntityBarrel::new,
                     ModBlocks.BARREL_PLASTIC,
+                    ModBlocks.BARREL_CORRODED,
                     ModBlocks.BARREL_STEEL,
                     ModBlocks.BARREL_TCALLOY,
                     ModBlocks.BARREL_ANTIMATTER);
@@ -635,6 +639,12 @@ public final class ModBlockEntities {
                             .ticksServer(BlockEntityFluidCounterValve::tickServer);
     public static final RegistryHandle<BlockEntityType<BlockEntityCableDiode>> CABLE_DIODE =
             be("cable_diode", BlockEntityCableDiode::new, ModBlocks.CABLE_DIODE);
+    public static final RegistryHandle<BlockEntityType<BlockEntityNetworkSeparator>>
+            NETWORK_SEPARATOR =
+                    machine(
+                            "network_separator",
+                            BlockEntityNetworkSeparator::new,
+                            ModBlocks.NETWORK_SEPARATOR);
     public static final RegistryHandle<BlockEntityType<BlockEntityPylonMedium>> PYLON_MEDIUM =
             be(
                     "pylon_medium",
@@ -665,8 +675,13 @@ public final class ModBlockEntities {
             be("cable_gauge", BlockEntityCableGauge::new, ModBlocks.RED_CABLE_GAUGE)
                     .ticksServer(BlockEntityCableGauge::tickServer);
     public static final RegistryHandle<BlockEntityType<BlockEntityFluidPump>> PIPE_PUMP =
-            be("pipe_pump", BlockEntityFluidPump::new, ModBlocks.FLUID_PUMP)
-                    .ticksServer(BlockEntityFluidPump::tickServer);
+            be("pipe_pump", BlockEntityFluidPump::new, ModBlocks.FLUID_PUMP);
+    public static final RegistryHandle<BlockEntityType<BlockEntityFlowControlPump>>
+            FLOW_CONTROL_PUMP =
+                    clientMachine(
+                            "flow_control_pump",
+                            BlockEntityFlowControlPump::new,
+                            ModBlocks.FLOW_CONTROL_PUMP);
     public static final RegistryHandle<BlockEntityType<BlockEntityRadiobox>> RADIOBOX =
             machine("radio_broadcaster", BlockEntityRadiobox::new, ModBlocks.RADIOBOX);
     public static final RegistryHandle<BlockEntityType<BlockEntityRadioRec>> RADIO_RECEIVER =
@@ -694,6 +709,9 @@ public final class ModBlockEntities {
                                     BlockEntityRadioTorchController::new,
                                     ModBlocks.RADIO_TORCH_CONTROLLER)
                             .ticksServer(BlockEntityRadioTorch::tickServer);
+    public static final RegistryHandle<BlockEntityType<BlockEntityRadioTorchRelay>> RTTY_RELAY =
+            be("rtty_relay", BlockEntityRadioTorchRelay::new, ModBlocks.RADIO_TORCH_RELAY)
+                    .ticksServer(BlockEntityRadioTorch::tickServer);
     public static final RegistryHandle<BlockEntityType<BlockEntityDroneCrate>> DRONE_CRATE =
             machine("drone_crate", BlockEntityDroneCrate::new, ModBlocks.DRONE_CRATE);
     public static final RegistryHandle<BlockEntityType<BlockEntityDroneDock>> DRONE_DOCK =
@@ -739,6 +757,20 @@ public final class ModBlockEntities {
     public static final RegistryHandle<BlockEntityType<BlockEntityPipeAnchor>> PIOE_ANCHOR =
             be("pioe_anchor", BlockEntityPipeAnchor::new, ModBlocks.PIPE_ANCHOR)
                     .ticksServer(BlockEntityPipeAnchor::tickServer);
+    public static final RegistryHandle<BlockEntityType<BlockEntityPipeAnchor.Exhaust>>
+            PIPE_ANCHOR_EXHAUST =
+                    be(
+                                    "pipe_anchor_exhaust",
+                                    BlockEntityPipeAnchor.Exhaust::new,
+                                    ModBlocks.PIPE_ANCHOR_EXHAUST)
+                            .ticksServer(BlockEntityPipeAnchor::tickServer);
+    public static final RegistryHandle<BlockEntityType<BlockEntityPipeAnchor.Pneumatic>>
+            PIPE_ANCHOR_PNEUMATIC =
+                    be(
+                                    "pipe_anchor_pneumatic",
+                                    BlockEntityPipeAnchor.Pneumatic::new,
+                                    ModBlocks.PIPE_ANCHOR_PNEUMATIC)
+                            .ticksServer(BlockEntityPipeAnchor::tickServer);
     public static final RegistryHandle<BlockEntityType<BlockEntityMachineWoodBurner>> WOOD_BURNER =
             clientMachine(
                     "wood_burner",

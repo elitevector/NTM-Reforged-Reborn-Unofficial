@@ -8,6 +8,7 @@ import com.hbm.client.ClientPlayerAccess;
 import com.hbm.entity.effect.EntityFireLingering;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.extprop.HbmLivingProps;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.WeaponQuality;
@@ -32,6 +33,8 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -221,6 +224,36 @@ public class XFactoryFlamer {
                 BuiltInRegistries.ITEM.getOptional(Library.id("plate_steel")).orElseThrow(), count);
     }
 
+    public static IProtectiveItem FLAMER_PROTECTION_MODULE =
+            new IProtectiveItem() {
+                @Override
+                public float[] getCurrentDTDR(
+                        ItemStack stack,
+                        LivingEntity entity,
+                        DamageSource damage,
+                        float amount,
+                        float pierceDT,
+                        float pierce) {
+                    if (damage.is(DamageTypeTags.IS_FIRE)) return new float[] {0.5F, 0.5F};
+                    return new float[] {0F, 0F};
+                }
+            };
+
+    public static IProtectiveItem EXPLOSIVE_PROTECTION_MODULE =
+            new IProtectiveItem() {
+                @Override
+                public float[] getCurrentDTDR(
+                        ItemStack stack,
+                        LivingEntity entity,
+                        DamageSource damage,
+                        float amount,
+                        float pierceDT,
+                        float pierce) {
+                    if (damage.is(DamageTypeTags.IS_EXPLOSION)) return new float[] {5F, 0.25F};
+                    return new float[] {0F, 0F};
+                }
+            };
+
     public static void init() {
         flame_diesel =
                 new BulletConfig()
@@ -371,7 +404,7 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(1F)
+                                                                        .dmg(GunValues.GUN_FLAMER_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(1)
                                                                         .auto(true)
@@ -391,6 +424,7 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(FLAMER_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(Orchestras.ORCHESTRA_FLAMER))
                                         .setDefaultAmmo(EnumAmmo.FLAME_DIESEL, 1),
@@ -409,7 +443,7 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(1.5F)
+                                                                        .dmg(GunValues.GUN_TOPAZ_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(1)
                                                                         .auto(true)
@@ -429,6 +463,9 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(
+                                                                FLAMER_PROTECTION_MODULE,
+                                                                EXPLOSIVE_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(Orchestras.ORCHESTRA_FLAMER))
                                         .setDefaultAmmo(EnumAmmo.FLAME_DIESEL, 1),
@@ -447,7 +484,7 @@ public class XFactoryFlamer {
                                                         .crosshair(Crosshair.L_CIRCLE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(25F)
+                                                                        .dmg(GunValues.GUN_DAYBREAKER_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(10)
                                                                         .auto(true)
@@ -474,6 +511,9 @@ public class XFactoryFlamer {
                                                                                 -0.25D)
                                                                         .setupStandardFire())
                                                         .setupStandardConfiguration()
+                                                        .resistance(
+                                                                FLAMER_PROTECTION_MODULE,
+                                                                EXPLOSIVE_PROTECTION_MODULE)
                                                         .anim(LAMBDA_FLAMER_ANIMS)
                                                         .orchestra(
                                                                 Orchestras

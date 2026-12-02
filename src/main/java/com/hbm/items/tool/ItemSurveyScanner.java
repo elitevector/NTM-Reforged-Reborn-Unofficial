@@ -6,6 +6,8 @@ package com.hbm.items.tool;
 import com.hbm.blockentity.BlockEntityBedrockOre;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModItems;
+import com.hbm.packet.PacketWire;
+import com.hbm.packet.toclient.MarkerPayload;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.EnumSet;
@@ -58,7 +60,12 @@ public class ItemSurveyScanner extends ItemCompat {
         }
     }
 
-    public record Survey(Set<Deposit> deposits, ItemStack bedrockOre, List<Component> lines) {}
+    public record Survey(
+            Set<Deposit> deposits,
+            ItemStack bedrockOre,
+            List<Component> lines,
+            Map<BlockPos, Component> bedrockOil,
+            Map<BlockPos, Component> bedrockOreMarkers) {}
 
     private record Line(Component message, List<Supplier<? extends Block>> blocks) {}
 
@@ -94,6 +101,8 @@ public class ItemSurveyScanner extends ItemCompat {
         EnumSet<Deposit> deposits = EnumSet.noneOf(Deposit.class);
         BitSet lines = new BitSet();
         ItemStack bedrockOre = ItemStack.EMPTY;
+        Map<BlockPos, Component> bedrockOil = new LinkedHashMap<>();
+        Map<BlockPos, Component> bedrockOreMarkers = new LinkedHashMap<>();
         int floor = level.getMinBuildHeight();
 
         for (int a = -5; a <= 5; a++) {
@@ -110,10 +119,28 @@ public class ItemSurveyScanner extends ItemCompat {
                     if (hit != null) deposits.add(hit);
                     Integer line = Resolved.LINES.get(block);
                     if (line != null) lines.set(line);
+                    if (block == ModBlocks.ORE_BEDROCK_OIL.get()) {
+                        bedrockOil.put(
+                                new BlockPos(origin.getX() + a * 5, y, origin.getZ() + b * 5),
+                                Component.translatable("marker.hbm.neutrino_lens.bedrock_oil"));
+                        break;
+                    }
                 }
+            }
+        }
 
-                BlockPos node = new BlockPos(origin.getX() + a * 2, floor, origin.getZ() + b * 2);
+        // orig-update [045]: bedrock ore only spawns around the chunk's center, so it gets its own
+        // scan there instead of the standard sweep, and every hit is marked
+        // backport-fix: BF-150 upstream checks only the center +-2; deposits generated before [044] lie
+        // anywhere in their chunk, so the whole chunk floor is checked (new deposits are found the same way)
+        int cX = (origin.getX() >> 4) << 4;
+        int cZ = (origin.getZ() >> 4) << 4;
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                BlockPos node = new BlockPos(cX + i, floor, cZ + j);
                 if (level.getBlockState(node).is(ModBlocks.ORE_BEDROCK.get())) {
+                    bedrockOreMarkers.put(
+                            node, Component.translatable("marker.hbm.neutrino_lens.bedrock_ore"));
                     bedrockOre =
                             level.getBlockEntity(node) instanceof BlockEntityBedrockOre ore
                                     ? ore.resource
@@ -125,7 +152,7 @@ public class ItemSurveyScanner extends ItemCompat {
         for (int line = lines.nextSetBit(0); line >= 0; line = lines.nextSetBit(line + 1)) {
             found.add(LINES.get(line).message());
         }
-        return new Survey(deposits, bedrockOre, found);
+        return new Survey(deposits, bedrockOre, found, bedrockOil, bedrockOreMarkers);
     }
 
     @Override
@@ -142,6 +169,16 @@ public class ItemSurveyScanner extends ItemCompat {
                                         "chat.surveyScanner.foundBedrockOreFor",
                                         survey.bedrockOre().getHoverName())
                                 .withStyle(ChatFormatting.RED));
+            }
+            if (!survey.bedrockOil().isEmpty()) {
+                PacketWire.sendTo(
+                        new MarkerPayload(0x000000, 15_000, 300D, survey.bedrockOil()),
+                        serverPlayer);
+            }
+            if (!survey.bedrockOreMarkers().isEmpty()) {
+                PacketWire.sendTo(
+                        new MarkerPayload(0xff0000, 15_000, 300D, survey.bedrockOreMarkers()),
+                        serverPlayer);
             }
         }
         return InteractionResult.SUCCESS;

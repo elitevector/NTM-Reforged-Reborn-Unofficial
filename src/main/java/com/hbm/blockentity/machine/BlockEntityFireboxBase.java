@@ -37,6 +37,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import com.hbm.backport.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -238,9 +239,16 @@ public abstract class BlockEntityFireboxBase extends BlockEntityMachinePolluting
     public static EnumAshType getAshFromFuel(ItemStack stack) {
         EnumBriquetteType briquette = ModItems.BRIQUETTE.typeOf(stack);
         if (briquette != null)
-            return briquette == EnumBriquetteType.WOOD ? EnumAshType.WOOD : EnumAshType.COAL;
+            return switch (briquette) {
+                case WOOD -> EnumAshType.WOOD;
+                // peat has no ore dictionary name upstream, so it leaves misc ash
+                case PEAT -> EnumAshType.MISC;
+                default -> EnumAshType.COAL;
+            };
         for (TagKey<Item> tag : COAL_ASH) if (stack.is(tag)) return EnumAshType.COAL;
         for (TagKey<Item> tag : WOOD_ASH) if (stack.is(tag)) return EnumAshType.WOOD;
+        // extra check for charcoal since it doesnt have an ore dict
+        if (stack.is(Items.CHARCOAL)) return EnumAshType.WOOD;
         return EnumAshType.MISC;
     }
 

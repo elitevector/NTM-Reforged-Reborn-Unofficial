@@ -89,8 +89,10 @@ public class RocketFlameParticleGroup extends ParticleGroup<ParticleRocketFlame>
                                     channel(in.color.blue(in.dark, add)));
                     int light = in.color.light();
 
+                    double sideOffset = 0.25D * in.baseScale;
+
                     pose.pushPose();
-                    pose.translate(in.relX + oX, in.relY + oY, in.relZ + oZ);
+                    pose.translate(in.relX + sideOffset + oX, in.relY + oY, in.relZ + sideOffset + oZ);
                     pose.mulPose(camera.orientation);
 
                     collector.submitCustomGeometry(

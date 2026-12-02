@@ -26,32 +26,32 @@ public class ParseMSES1 implements IParse {
         }
 
         if (lower.startsWith("clockspeed ")) {
-            if (line.length() <= 11) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 11) return EnumStatementReturn.PARAMETER_MISSING;
             try {
                 int speed = Integer.parseInt(line.substring(11));
                 if (speed < 1 || speed > MachineData.AUTOCAL_MAX_CLOCK.get()) {
-                    return EnumStatementReturn.PARAMETER_ERROR;
+                    return EnumStatementReturn.PARAMETER_OOB;
                 }
                 ctx.clockSpeed = speed;
             } catch (Throwable ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.PARAMETER_PARSE_ERROR;
             }
             return EnumStatementReturn.SKIP;
         }
 
         if (lower.startsWith("jmp ")) {
-            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_MISSING;
             return jump(ctx, substitute(ctx, line.substring(4), false));
         }
 
         if (lower.startsWith("jmpif ")) {
-            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_MISSING;
             if (!ctx.readBuffer().equals("true")) return EnumStatementReturn.OK;
             return jump(ctx, substitute(ctx, line.substring(6), false));
         }
 
         if (lower.startsWith("jmpnot ")) {
-            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_MISSING;
             if (ctx.readBuffer().equals("true")) return EnumStatementReturn.OK;
             return jump(ctx, substitute(ctx, line.substring(7), false));
         }
@@ -65,87 +65,87 @@ public class ParseMSES1 implements IParse {
         }
 
         if (lower.startsWith("load ")) {
-            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
             ctx.writeBuffer(Nbt.getStringOr(ctx.variables, line.substring(5), ""));
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("save ")) {
-            if (line.length() <= 5 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             ctx.variables.putString(line.substring(5), ctx.readBuffer());
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("buffer ")) {
-            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_MISSING;
             ctx.writeBuffer(line.substring(7));
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("eval ")) {
-            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
             return evaluate(ctx, substitute(ctx, line.substring(5), true), false);
         }
 
         if (lower.equals("eval")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             return evaluate(ctx, substitute(ctx, ctx.readBuffer(), true), false);
         }
 
         if (lower.startsWith("evalr ")) {
-            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_MISSING;
             return evaluate(ctx, substitute(ctx, line.substring(6), true), true);
         }
 
         if (lower.equals("evalr")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             return evaluate(ctx, substitute(ctx, ctx.readBuffer(), true), true);
         }
 
         if (lower.equals("rounddown") || lower.equals("floor")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.floor(d));
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.equals("roundup") || lower.equals("ceil")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.ceil(d));
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.equals("round") || lower.equals("nearest")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double d = Double.parseDouble(ctx.readBuffer());
                 ctx.writeBuffer("" + (int) Math.round(d));
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("concat ")) {
-            if (line.length() <= 7 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             ctx.writeBuffer(substitute(ctx, line.substring(7), false));
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("eq ")) {
-            if (line.length() <= 3 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 3) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             ctx.writeBuffer(
                     ctx.readBuffer().equals(substitute(ctx, line.substring(3), false))
                             ? "true"
@@ -154,67 +154,67 @@ public class ParseMSES1 implements IParse {
         }
 
         if (lower.startsWith("gtb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val > buffer ? "true" : "false");
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("ltb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val < buffer ? "true" : "false");
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("geb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val >= buffer ? "true" : "false");
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("leb ")) {
-            if (line.length() <= 4 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 4) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             try {
                 double buffer = Double.parseDouble(ctx.readBuffer());
                 double val = Double.parseDouble(substitute(ctx, line.substring(4), false));
                 ctx.writeBuffer(val <= buffer ? "true" : "false");
             } catch (Exception ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.ARITHMETIC_EXCEPTION;
             }
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("send ")) {
-            if (line.length() <= 5 || ctx.readBuffer().isEmpty())
-                return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             RTTYSystem.broadcast(
                     ctx.world, substitute(ctx, line.substring(5), false), ctx.readBuffer());
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("listen ")) {
-            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 7) return EnumStatementReturn.PARAMETER_MISSING;
             RTTYChannel chan =
                     RTTYSystem.listen(ctx.world, substitute(ctx, line.substring(7), false));
             if (chan != null) ctx.writeBuffer(chan.signal + "");
@@ -226,7 +226,7 @@ public class ParseMSES1 implements IParse {
 
     private static EnumStatementReturn jump(ParseContext ctx, String jmpKey) {
         Integer target = ctx.jmp.get(jmpKey);
-        if (target == null) return EnumStatementReturn.PARAMETER_ERROR;
+        if (target == null) return EnumStatementReturn.NO_DESTINATION;
         ctx.current = target;
         return EnumStatementReturn.OK;
     }
@@ -237,7 +237,7 @@ public class ParseMSES1 implements IParse {
             double result = Calculator.evaluateExpression(statement);
             ctx.writeBuffer(rounded ? "" + (int) Math.round(result) : "" + result);
         } catch (Throwable ex) {
-            return EnumStatementReturn.PARAMETER_ERROR;
+            return EnumStatementReturn.ARITHMETIC_EXCEPTION;
         }
         return EnumStatementReturn.OK;
     }

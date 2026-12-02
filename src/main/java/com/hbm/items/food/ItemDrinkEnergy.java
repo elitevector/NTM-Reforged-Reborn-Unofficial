@@ -4,8 +4,14 @@
 package com.hbm.items.food;
 
 import com.hbm.config.VersatileConfig;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
+import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
+import com.hbm.explosion.vanillant.standard.EntityProcessorCross;
+import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.items.special.ItemCustomLore;
 import com.hbm.lib.Library;
+import com.hbm.particle.helper.ExplosionCreator;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -95,6 +101,18 @@ public class ItemDrinkEnergy extends ItemCustomLore {
             }
         }
         return result;
+    }
+
+    public static void chocolateMilkExplosion(ServerPlayer player) {
+        Level level = player.level();
+        double y = player.getY() + player.getBbHeight() / 2;
+        ExplosionCreator.composeEffectStandard(level, player.getX(), y, player.getZ());
+        ExplosionVNT xnt = new ExplosionVNT(level, player.getX(), y, player.getZ(), 50);
+        xnt.setBlockAllocator(new BlockAllocatorStandard(32));
+        xnt.setBlockProcessor(new BlockProcessorStandard().setNoDrop());
+        xnt.setEntityProcessor(new EntityProcessorCross(5D));
+        xnt.setPlayerProcessor(new PlayerProcessorStandard());
+        xnt.explode();
     }
 
     public interface Effect {

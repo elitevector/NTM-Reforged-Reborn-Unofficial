@@ -5,7 +5,9 @@ package com.hbm.inventory.container;
 
 import com.hbm.blockentity.machine.BlockEntityHeaterOilburner;
 import com.hbm.inventory.slot.SlotFiltered;
+import com.hbm.inventory.slot.SlotUpgrade;
 import com.hbm.items.machine.FluidIdentifierItem;
+import com.hbm.items.machine.upgrade.ItemMachineUpgrade;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +27,7 @@ public class MenuMachineOilburner extends BlockEntityMenu<BlockEntityHeaterOilbu
             Container container,
             BlockEntityHeaterOilburner be) {
         super(ModMenus.HEATER_OILBURNER.get(), containerId, be, container);
-        checkContainerSize(container, 3);
+        checkContainerSize(container, 4);
         container.startOpen(playerInv.player);
 
         addSlot(new Slot(container, BlockEntityHeaterOilburner.SLOT_FLUID_IN, 26, 17));
@@ -43,6 +45,7 @@ public class MenuMachineOilburner extends BlockEntityMenu<BlockEntityHeaterOilbu
                         44,
                         71,
                         stack -> stack.getItem() instanceof FluidIdentifierItem));
+        addSlot(new SlotUpgrade(container, BlockEntityHeaterOilburner.SLOT_UPGRADE, 80, 73));
 
         addStandardInventorySlots(playerInv, 8, 121);
     }
@@ -60,10 +63,16 @@ public class MenuMachineOilburner extends BlockEntityMenu<BlockEntityHeaterOilbu
                 index,
                 false,
                 stack -> {
-                    int machineEnd = 3;
+                    int machineEnd = 4;
 
                     if (index < machineEnd)
                         return moveItemStackTo(stack, machineEnd, slots.size(), true);
+                    if (ItemMachineUpgrade.isUpgrade(stack))
+                        return moveItemStackTo(
+                                stack,
+                                BlockEntityHeaterOilburner.SLOT_UPGRADE,
+                                BlockEntityHeaterOilburner.SLOT_UPGRADE + 1,
+                                false);
                     if (stack.getItem() instanceof FluidIdentifierItem)
                         return moveItemStackTo(
                                 stack,

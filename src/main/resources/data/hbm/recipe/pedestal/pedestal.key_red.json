@@ -1,0 +1,41 @@
+{
+  "type": "hbm:pedestal",
+  "key": {
+    "A": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "B": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "C": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "D": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "E": {
+      "ingredient": "hbm:gem_alexandrite"
+    },
+    "F": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "G": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "H": {
+      "ingredient": "hbm:key_red_cracked"
+    },
+    "I": {
+      "ingredient": "hbm:key_red_cracked"
+    }
+  },
+  "order": 4352,
+  "output_items": [
+    "hbm:key_red"
+  ],
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ]
+}

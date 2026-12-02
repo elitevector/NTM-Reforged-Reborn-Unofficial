@@ -35,6 +35,7 @@ public final class BlockEntityRadioTorchReader extends BlockEntityRadioTorch {
         Arrays.fill(channels, "");
         Arrays.fill(names, "");
         Arrays.fill(previous, "");
+        Arrays.fill(forceUpdate, true);
     }
 
     @Override

@@ -8,15 +8,12 @@ import com.hbm.advancement.HbmCriteria;
 import com.hbm.client.ClientEffects;
 import com.hbm.entity.ModEntities;
 import com.hbm.explosion.ExplosionLarge;
-import com.hbm.handler.UnstableFuses;
-import com.hbm.interfaces.StoredItems;
 import com.hbm.items.ISatChip;
 import com.hbm.items.ModItems;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.saveddata.satellites.Satellite;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ChunkUtil;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +21,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -34,30 +30,18 @@ import net.minecraft.world.level.Level;
 import com.hbm.backport.storage.ValueInput;
 import com.hbm.backport.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import com.hbm.backport.compat.EntityCompat;
 
-public class EntitySoyuz extends EntityCompat implements StoredItems {
+public class EntitySoyuz extends EntityRocketBase {
     private static final EntityDataAccessor<Integer> SKIN =
             SynchedEntityData.defineId(EntitySoyuz.class, EntityDataSerializers.INT);
 
-    double acceleration = 0.00D;
     public int mode;
     public int targetX;
     public int targetZ;
     boolean memed = false;
-    private final ItemStack[] payload = new ItemStack[18];
-
-    @Override
-    public void visitStoredItems(Visitor visitor) {
-        for (int i = 0; i < payload.length; i++) {
-            if (visitor.visit(payload[i]) && payload[i].isEmpty()) payload[i] = ItemStack.EMPTY;
-        }
-    }
 
     public EntitySoyuz(EntityType<? extends EntitySoyuz> type, Level level) {
-        super(type, level);
-        Arrays.fill(this.payload, ItemStack.EMPTY);
+        super(type, level, 18);
     }
 
     @Override
@@ -67,17 +51,7 @@ public class EntitySoyuz extends EntityCompat implements StoredItems {
 
     @Override
     public void tick() {
-        Vec3 motion = getDeltaMovement();
-        if (motion.y < 2.0D) {
-            acceleration += 0.00025D;
-            motion = new Vec3(motion.x, motion.y + acceleration, motion.z);
-            setDeltaMovement(motion);
-        }
-
-        this.xo = this.xOld = getX();
-        this.yo = this.yOld = getY();
-        this.zo = this.zOld = getZ();
-        setPos(getX() + motion.x, getY() + motion.y, getZ() + motion.z);
+        super.tick();
 
         if (level() instanceof ServerLevel server) {
 
@@ -125,10 +99,6 @@ public class EntitySoyuz extends EntityCompat implements StoredItems {
             spawnExhaust(getX(), getY(), getZ() + 2.75);
             spawnExhaust(getX(), getY(), getZ() - 2.75);
         }
-
-        if (getY() > 600 && !level().isClientSide()) {
-            deployPayload();
-        }
     }
 
     private void spawnExhaust(double x, double y, double z) {
@@ -145,7 +115,8 @@ public class EntitySoyuz extends EntityCompat implements StoredItems {
                 300 + random.nextInt(50));
     }
 
-    private void deployPayload() {
+    @Override
+    protected void deployPayload() {
 
         if (mode == 0) {
 
@@ -183,21 +154,6 @@ public class EntitySoyuz extends EntityCompat implements StoredItems {
 
             level().addFreshEntity(capsule);
         }
-
-        this.discard();
-    }
-
-    public void setSat(ItemStack stack) {
-        this.payload[0] = stack == null ? ItemStack.EMPTY : stack;
-        UnstableFuses.changed(this);
-    }
-
-    public void setPayload(List<ItemStack> payload) {
-        for (int i = 0; i < payload.size() && i < this.payload.length; i++) {
-            ItemStack stack = payload.get(i);
-            this.payload[i] = stack == null ? ItemStack.EMPTY : stack;
-        }
-        UnstableFuses.changed(this);
     }
 
     public void setSkin(int i) {
@@ -209,36 +165,20 @@ public class EntitySoyuz extends EntityCompat implements StoredItems {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 500000;
-    }
-
-    @Override
     protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         setSkin(input.getIntOr("skin", 0));
         targetX = input.getIntOr("targetX", targetX);
         targetZ = input.getIntOr("targetZ", targetZ);
         mode = input.getIntOr("mode", mode);
-
-        List<ItemStack> list =
-                input.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
-        for (int i = 0; i < list.size() && i < payload.length; i++) {
-            payload[i] = list.get(i);
-        }
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         output.putInt("skin", getSkin());
         output.putInt("targetX", targetX);
         output.putInt("targetZ", targetZ);
         output.putInt("mode", mode);
-
-        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.of(payload));
     }
 }

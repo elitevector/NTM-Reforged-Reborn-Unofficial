@@ -12,6 +12,7 @@ import com.hbm.api.entity.IRadarDetectableNT.RadarScanParams;
 import com.hbm.api.entity.IRadarDetectableNT;
 import com.hbm.api.entity.RadarEntry;
 import com.hbm.blockentity.BlockEntityMachineBase;
+import com.hbm.blockentity.turret.BlockEntityTurretRadarCommandBase;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.data.MachineData;
 import com.hbm.extprop.HbmLivingProps;
@@ -50,6 +51,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -215,6 +217,7 @@ public class BlockEntityMachineRadar extends BlockEntityMachineBase
         if (this.showMap) sampleMap();
 
         pushToLinkedScreen();
+        pushToLinkedTurrets();
 
         if (this.clearFlag) {
             mapState.clear();
@@ -540,6 +543,48 @@ public class BlockEntityMachineRadar extends BlockEntityMachineBase
         markChanged();
     }
 
+    private void pushToLinkedTurrets() {
+        RadarEntry nearestEntry = getNearestEntry();
+        if (nearestEntry == null) return;
+        for (int i = 0; i < SLOT_LINK_COUNT; i++) {
+            ItemStack slot = getItem(i);
+            if (!(slot.getItem() instanceof ItemRadarLinker)) continue;
+            BlockPos pos = ItemRadarLinker.getPosition(slot);
+            if (pos == null) continue;
+            if (ChunkUtil.blockEntityIfLoaded(level, pos)
+                    instanceof BlockEntityTurretRadarCommandBase turret) {
+                Entity entity = level.getEntity(nearestEntry.entityID);
+                if (entity != null && entity.isAlive()) turret.sendCommandEntity(entity);
+            }
+        }
+    }
+
+    /**
+     * Get the nearest {@link RadarEntry}
+     *
+     * @return {@link RadarEntry} or {@code null} if no entry exists
+     */
+    public @Nullable RadarEntry getNearestEntry() {
+        RadarEntry nearestEntry = null;
+        double nearestDist = this.getRange() * this.getRange();
+        if (this.entries.isEmpty()) return null;
+        // backport-fix: BF-059 distances are taken from the block the radar scans around
+        BlockPos center = scanCenter();
+        for (RadarEntry entry : this.entries) {
+            double dist =
+                    Math.sqrt(
+                            center.distToLowCornerSqr(entry.posX, entry.posY, entry.posZ));
+            if (dist <= nearestDist) {
+                Entity entity = level.getEntity(entry.entityID);
+                if (entity == null || !entity.isAlive()) continue;
+                nearestDist = dist;
+                nearestEntry = entry;
+            }
+        }
+
+        return nearestEntry;
+    }
+
     @Override
     public void receiveControl(Player player, CompoundTag data) {
         receiveControl(data);
@@ -565,8 +610,9 @@ public class BlockEntityMachineRadar extends BlockEntityMachineBase
         if (!(link.getItem() instanceof ItemRadarLinker)) return;
         BlockPos target = ItemRadarLinker.getPosition(link);
         if (target == null) return;
-        if (!(ChunkUtil.blockEntityIfLoaded(level, target)
-                instanceof IRadarCommandReceiver receiver)) return;
+        BlockEntity linked = ChunkUtil.blockEntityIfLoaded(level, target);
+        if (!(linked instanceof IRadarCommandReceiver receiver)
+                || linked instanceof BlockEntityTurretRadarCommandBase) return;
 
         if (data.contains("launchEntity")) {
             Entity entity = level.getEntity(Nbt.getIntOr(data, "launchEntity", -1));

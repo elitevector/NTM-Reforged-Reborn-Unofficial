@@ -4,7 +4,9 @@
 
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.config.ConfigEntry;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.Lego;
 import com.hbm.items.weapon.sedna.mags.IMagazine;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
@@ -49,7 +51,8 @@ public class Receiver {
     public static final String CON_ONRECOIL = "CON_ONRECOIL";
     protected int index;
     protected GunConfig parent;
-    protected float baseDamage_DNA;
+    @Deprecated protected float baseDamage_DNA;
+    protected ConfigEntry<Double> baseDamageConfig_DNA;
     protected int delayAfterFire_DNA;
     protected int delayAfterDryFire_DNA;
     protected int roundsPerCycle_DNA = 1;
@@ -85,7 +88,15 @@ public class Receiver {
     }
 
     public float getBaseDamage(ItemStack stack) {
-        return XWeaponModManager.eval(this.baseDamage_DNA, stack, F_BASEDAMAGE, this, parent.index);
+        return XWeaponModManager.eval(
+                this.baseDamage_DNA
+                        + (this.baseDamageConfig_DNA != null
+                                ? GunValues.get(this.baseDamageConfig_DNA)
+                                : 0),
+                stack,
+                F_BASEDAMAGE,
+                this,
+                parent.index);
     }
 
     public int getDelayAfterFire(ItemStack stack) {
@@ -230,8 +241,14 @@ public class Receiver {
         return XWeaponModManager.eval(this.onRecoil_DNA, stack, CON_ONRECOIL, this, parent.index);
     }
 
+    @Deprecated
     public Receiver dmg(float dmg) {
         this.baseDamage_DNA = dmg;
+        return this;
+    }
+
+    public Receiver dmg(ConfigEntry<Double> dmg) {
+        this.baseDamageConfig_DNA = dmg;
         return this;
     }
 

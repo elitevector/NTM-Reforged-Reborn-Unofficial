@@ -250,16 +250,9 @@ public class BlockEntityCoreEmitter extends BlockEntityMachineBase
             return null;
         }
         if ((PREFIX_FUNCTION + "switch").equals(name) && params.length > 0) {
-            if ("on".equals(params[0])) {
-                isOn = true;
-                setChanged();
-                return null;
-            }
-            if ("off".equals(params[0])) {
-                isOn = false;
-                setChanged();
-                return null;
-            }
+            isOn = IRORInteractive.parseBool(params[0]);
+            setChanged();
+            return null;
         }
         return null;
     }

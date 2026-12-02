@@ -52,7 +52,7 @@ Put the block next to a computer, or connect it with a wired modem. A few blocks
 | `zirnox_reactor` | ZIRNOX reactor (temperature, pressure, water/steam, CO₂, fuel) |
 | `ntm_power_gauge` | Power gauge on a cable |
 | `ntm_fluid_gauge` | Flow gauge on a pipe |
-| `ntm_fluid_pump` | Fluid pump (pressure, flow, priority) |
+| `ntm_fluid_pump` | Flow control pump, 1×3 (fluid, pressure, buffer size as `getFlow`/`setFlow`, priority) |
 | `ntm_fluid_counter_valve` | Fluid counter valve |
 | `radio_torch` | Radio torch, sender/receiver (channel, custom map) |
 | `radio_controller` | Radio controller |

@@ -3,6 +3,8 @@
 
 package com.hbm.handler.ability;
 
+import com.hbm.blocks.network.FluidDuctBlockBase;
+import com.hbm.blocks.network.FluidPipeBlock;
 import com.hbm.config.NeoForgeHbmConfig;
 import com.hbm.data.ItemData;
 import com.hbm.explosion.vanillant.ExplosionVNT;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -75,6 +78,9 @@ public enum ToolAreaAbility implements BaseAbility, StringRepresentable {
             // backport-fix: BF-014 stone and deepslate variants of one ore (sharing a c:ores/<material>
             // item tag) are one vein; the original only matched the exact block (1.7.10 had no deepslate)
             List<TagKey<Item>> veinTags = oreTags(reference);
+            // 1.7.10 (orig-update [023]): fluid ducts only chain into ducts of the same fluid type
+            boolean duct = reference.getBlock() instanceof FluidDuctBlockBase;
+            Fluid ductFluid = duct ? FluidPipeBlock.pipeFluidAt(level, dig.reference()) : null;
             int radius = RADIUS[abilityLevel];
             int maxDepth = NeoForgeHbmConfig.runtime().toolRecursionDepth();
             Set<BlockPos> visited = new HashSet<>();
@@ -90,6 +96,7 @@ public enum ToolAreaAbility implements BaseAbility, StringRepresentable {
                 if (step.pos().distSqr(dig.reference()) > (long) radius * radius) continue;
                 BlockState candidate = level.getBlockState(step.pos());
                 if (!candidate.is(reference.getBlock()) && !sharesOreTag(candidate, veinTags)) continue;
+                if (duct && FluidPipeBlock.pipeFluidAt(level, step.pos()) != ductFluid) continue;
                 if (dig.player().getMainHandItem().isEmpty()) return false;
 
                 ItemToolAbility.breakExtraBlock(dig, step.pos());

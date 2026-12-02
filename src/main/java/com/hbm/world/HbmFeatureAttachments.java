@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.neoforged.neoforge.common.Tags;
 
 import static net.minecraft.world.level.levelgen.GenerationStep.Decoration.*;
 
@@ -21,6 +22,8 @@ public final class HbmFeatureAttachments {
             new Group(BiomeTarget.tags(BiomeTags.IS_NETHER), List.of(WorldData.NETHER_ORES));
     private static final Group END_ORES =
             new Group(BiomeTarget.tags(BiomeTags.IS_END), List.of(WorldData.END_ORES));
+    private static final Group SWAMP_ORES =
+            new Group(BiomeTarget.tags(Tags.Biomes.IS_SWAMP), List.of(WorldData.OVERWORLD_ORES));
     private static final Group OVERWORLD_FEATURES =
             new Group(BiomeTarget.tags(BiomeTags.IS_OVERWORLD), List.of());
     private static final Group NETHER_FEATURES =
@@ -56,6 +59,7 @@ public final class HbmFeatureAttachments {
                     att(HbmPlacedFeatures.ORE_GNEISS_RARE, UNDERGROUND_ORES, OVERWORLD_ORES),
                     att(HbmPlacedFeatures.ORE_GNEISS_GAS, UNDERGROUND_ORES, OVERWORLD_ORES),
                     att(HbmPlacedFeatures.ORE_LIMESTONE, UNDERGROUND_ORES, OVERWORLD_ORES),
+                    att(HbmPlacedFeatures.DIRT_SWAMP, UNDERGROUND_ORES, SWAMP_ORES),
                     att(HbmPlacedFeatures.CLUSTER_IRON, UNDERGROUND_ORES, OVERWORLD_ORES),
                     att(HbmPlacedFeatures.CLUSTER_TITANIUM, UNDERGROUND_ORES, OVERWORLD_ORES),
                     att(HbmPlacedFeatures.CLUSTER_ALUMINIUM, UNDERGROUND_ORES, OVERWORLD_ORES),

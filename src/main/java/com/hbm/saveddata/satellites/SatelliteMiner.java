@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +64,20 @@ public class SatelliteMiner extends Satellite {
     }
 
     @Override
+    public List<Component> getInfo(ServerLevel level) {
+        int progress = (int) Math.round(this.progress * 100);
+        return List.of(
+                Component.translatable(type().stationNameKey()),
+                Component.translatable("satellite.minerprogress", progress + "%"));
+    }
+
+    @Override
     public SatelliteType type() {
         return SatelliteType.MINER;
+    }
+
+    @Override
+    public boolean isTrackable() {
+        return false;
     }
 }

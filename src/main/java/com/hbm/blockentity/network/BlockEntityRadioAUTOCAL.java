@@ -19,6 +19,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
@@ -72,8 +73,17 @@ public class BlockEntityRadioAUTOCAL extends BlockEntityCompat
             Component.translatable(LANG + "programRequestedShutdown");
     private static final Component UNRECOGNIZED_COMMAND =
             Component.translatable(LANG + "unrecognizedCommand");
-    private static final Component PARAMETER_ERROR =
-            Component.translatable(LANG + "parameterError");
+    private static final Component PARAMETER_MISSING =
+            Component.translatable(LANG + "parameterMissing");
+    private static final Component PARAMETER_OOB =
+            Component.translatable(LANG + "parameterOutOfBounds");
+    private static final Component PARAMETER_PARSE_ERROR =
+            Component.translatable(LANG + "parameterParseError");
+    private static final Component NO_DESTINATION =
+            Component.translatable(LANG + "missingJmpDestination");
+    private static final Component ARITHMETIC_EXCEPTION =
+            Component.translatable(LANG + "arithmeticError");
+    private static final Component BUFFER_EMPTY = Component.translatable(LANG + "bufferEmpty");
     private static final Component UNDEFINED_BEHAVIOR =
             Component.translatable(LANG + "undefinedBehavior");
     private static final Component STACK_EXCEEDED =
@@ -148,9 +158,21 @@ public class BlockEntityRadioAUTOCAL extends BlockEntityCompat
                     if (!ignoreError) {
                         if (ret == EnumStatementReturn.UNRECOGNIZED_COMMAND)
                             stop(UNRECOGNIZED_COMMAND);
-                        if (ret == EnumStatementReturn.PARAMETER_ERROR) stop(PARAMETER_ERROR);
+                        if (ret == EnumStatementReturn.PARAMETER_MISSING) stop(PARAMETER_MISSING);
+                        if (ret == EnumStatementReturn.PARAMETER_OOB) stop(PARAMETER_OOB);
+                        if (ret == EnumStatementReturn.PARAMETER_PARSE_ERROR)
+                            stop(PARAMETER_PARSE_ERROR);
+                        if (ret == EnumStatementReturn.NO_DESTINATION) stop(NO_DESTINATION);
+                        if (ret == EnumStatementReturn.ARITHMETIC_EXCEPTION)
+                            stop(ARITHMETIC_EXCEPTION);
+                        if (ret == EnumStatementReturn.BUFFER_EMPTY) stop(BUFFER_EMPTY);
                         if (ret == EnumStatementReturn.UNDEFINED) stop(UNDEFINED_BEHAVIOR);
                         if (ret == EnumStatementReturn.STACK_EXCEEDED) stop(STACK_EXCEEDED);
+                    } else {
+                        if (ret.error) {
+                            ctx.variables.putString(
+                                    "last_error", ret.name().toLowerCase(Locale.US));
+                        }
                     }
                     if (ret == EnumStatementReturn.SKIP) i--;
                 } catch (Exception ex) {

@@ -555,6 +555,13 @@ public final class UpgradeInfo {
             }
             return true;
         }
+        // 1.7.10 TileEntityHeaterOilburner (orig-update [071])
+        if (be instanceof com.hbm.blockentity.machine.BlockEntityHeaterOilburner) {
+            if (!(type == UpgradeType.OVERDRIVE)) return false;
+            label(info, "heater_oilburner");
+            info.accept(Component.literal((BobMathUtil.getBlink() ? ChatFormatting.RED : ChatFormatting.DARK_GRAY) + "YES"));
+            return true;
+        }
         return false;
     }
 }

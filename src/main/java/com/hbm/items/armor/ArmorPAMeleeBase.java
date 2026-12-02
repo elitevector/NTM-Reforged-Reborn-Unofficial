@@ -5,7 +5,9 @@ package com.hbm.items.armor;
 
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
+import com.hbm.config.ConfigEntry;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryPA;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.loader.HFRWavefrontObject;
@@ -30,8 +32,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class ArmorPAMeleeBase implements IPAMelee {
-    protected static final float LIGHT_DAMAGE = 15F;
-    protected static final float HEAVY_DAMAGE = 35F;
     protected static final double REACH = 3.0D;
     protected static final double THRESHOLD = 0.5D;
 
@@ -40,6 +40,12 @@ public abstract class ArmorPAMeleeBase implements IPAMelee {
     protected abstract boolean isHeavyHit(int timer);
 
     protected abstract SoundEvent hitSound();
+
+    protected abstract ConfigEntry<Double> lightDamage();
+
+    protected abstract ConfigEntry<Double> heavyDamage();
+
+    protected abstract ConfigEntry<Double> largeMult();
 
     protected boolean refiresOnHold() {
         return false;
@@ -106,13 +112,13 @@ public abstract class ArmorPAMeleeBase implements IPAMelee {
     }
 
     private void hitEntity(Player player, LivingEntity source, Entity hit, boolean light) {
-        float damage = light ? LIGHT_DAMAGE : HEAVY_DAMAGE;
+        float damage = GunValues.get(light ? lightDamage() : heavyDamage());
         double knockback = light ? 0D : 1.5D;
         float dt = light ? 5F : 15F;
         float pierce = light ? 0.1F : 0.25F;
 
         if (hit instanceof LivingEntity living) {
-            if (living.getMaxHealth() >= 100F) damage *= 2.5F;
+            if (living.getMaxHealth() >= 100F) damage *= GunValues.get(largeMult());
             EntityDamageUtil.attackEntityFromNT(
                     living,
                     player.damageSources().playerAttack(player),

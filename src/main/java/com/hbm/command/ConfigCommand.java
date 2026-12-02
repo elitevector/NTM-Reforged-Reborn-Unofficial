@@ -42,7 +42,7 @@ public final class ConfigCommand {
         dispatcher.register(
                 tree(
                         "ntmserver",
-                        Domain.RUNTIME,
+                        List.of(Domain.RUNTIME, Domain.GUNS),
                         "commands.hbm.config.serverVariables",
                         () -> NeoForgeHbmConfig.runtime().store(),
                         (source -> source.hasPermission(Commands.LEVEL_ADMINS)),
@@ -53,7 +53,7 @@ public final class ConfigCommand {
         dispatcher.register(
                 tree(
                         "ntmclient",
-                        Domain.CLIENT,
+                        List.of(Domain.CLIENT),
                         "commands.hbm.config.clientVariables",
                         () -> NeoForgeHbmConfig.STORE,
                         source -> true,
@@ -62,7 +62,7 @@ public final class ConfigCommand {
 
     private static <S> LiteralArgumentBuilder<S> tree(
             String name,
-            Domain domain,
+            List<Domain> domains,
             String title,
             Supplier<ConfigStore> store,
             Predicate<S> requirement,
@@ -71,7 +71,7 @@ public final class ConfigCommand {
         LiteralArgumentBuilder<S> set = LiteralArgumentBuilder.literal("set");
         Map<String, LiteralArgumentBuilder<S>> gets = new LinkedHashMap<>();
         Map<String, LiteralArgumentBuilder<S>> sets = new LinkedHashMap<>();
-        for (ConfigEntry<?> entry : ConfigSchema.of(domain)) {
+        for (ConfigEntry<?> entry : entries(domains)) {
             gets.computeIfAbsent(entry.section(), LiteralArgumentBuilder::literal)
                     .then(
                             LiteralArgumentBuilder.<S>literal(entry.key())
@@ -97,7 +97,7 @@ public final class ConfigCommand {
                                         ctx ->
                                                 list(
                                                         ctx.getSource(),
-                                                        domain,
+                                                        domains,
                                                         title,
                                                         store.get(),
                                                         feedback)))
@@ -172,14 +172,22 @@ public final class ConfigCommand {
     }
 
     private static <S> int list(
-            S source, Domain domain, String title, ConfigStore store, Feedback<S> feedback) {
-        List<ConfigEntry<?>> entries = ConfigSchema.of(domain);
+            S source,
+            List<Domain> domains,
+            String title,
+            ConfigStore store,
+            Feedback<S> feedback) {
+        List<ConfigEntry<?>> entries = entries(domains);
         feedback.send(
                 source, () -> Component.translatable(title).withStyle(ChatFormatting.RED), false);
         for (ConfigEntry<?> entry : entries) {
             feedback.send(source, () -> line(entry, store), false);
         }
         return entries.size();
+    }
+
+    private static List<ConfigEntry<?>> entries(List<Domain> domains) {
+        return domains.stream().flatMap(domain -> ConfigSchema.of(domain).stream()).toList();
     }
 
     private static <S> int reload(S source, Feedback<S> feedback) {

@@ -19,11 +19,11 @@ public class MenuLaunchpadSoyuz extends BlockEntityMenu<BlockEntityLaunchpadSoyu
         addSlot(new ValidatedSlot(pad, 1, 80, 80));
         addSlot(new ValidatedSlot(pad, 2, 98, 26));
         addSlot(new ValidatedSlot(pad, 3, 80, 26));
-        addSlot(new Slot(container(), 4, 152, 98));
-        addSlot(new Slot(container(), 5, 152, 116));
-        addSlot(new Slot(container(), 6, 170, 98));
-        addSlot(new Slot(container(), 7, 170, 116));
-        addSlot(new Slot(container(), 8, 134, 98));
+        addSlot(new ValidatedSlot(pad, 4, 152, 98));
+        addSlot(new ValidatedSlot(pad, 5, 152, 116));
+        addSlot(new ValidatedSlot(pad, 6, 170, 98));
+        addSlot(new ValidatedSlot(pad, 7, 170, 116));
+        addSlot(new ValidatedSlot(pad, 8, 134, 98));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 6; col++) {

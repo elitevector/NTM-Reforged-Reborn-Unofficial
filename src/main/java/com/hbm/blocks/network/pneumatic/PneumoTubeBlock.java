@@ -130,12 +130,14 @@ public class PneumoTubeBlock extends BlockCompat
     }
 
     public static boolean canConnectTo(BlockGetter level, BlockPos pos, Direction dir) {
-        return canConnectTo(level.getBlockState(pos.relative(dir)));
+        return canConnectTo(level.getBlockState(pos.relative(dir)), dir);
     }
 
-    private static boolean canConnectTo(BlockState state) {
+    private static boolean canConnectTo(BlockState state, Direction dir) {
+        // 1.7.10 master PneumoTube: connector.canConnectPneumatic(dir.getOpposite())
         return state.getBlock() instanceof PneumoTubeBlock
-                || state.getBlock() instanceof IPneumaticConnector;
+                || state.getBlock() instanceof IPneumaticConnector connector
+                        && connector.canConnectPneumatic(state, dir.getOpposite());
     }
 
     public static boolean canConnectToAir(LevelReader level, BlockPos pos, Direction dir) {
@@ -193,7 +195,7 @@ public class PneumoTubeBlock extends BlockCompat
             if (joinsAir) air |= bit;
             boolean pneumatic =
                     neighbourState != null
-                            ? canConnectTo(neighbourState)
+                            ? canConnectTo(neighbourState, dir)
                             : state.getValue(faceProperty(dir));
             updated = updated.setValue(faceProperty(dir), pneumatic || joinsAir);
         }

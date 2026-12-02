@@ -4,6 +4,7 @@
 package com.hbm.client.render;
 
 import com.hbm.blockentity.BlockEntityDoorGeneric;
+import com.hbm.blockentity.DoorDecl;
 import com.hbm.main.ResourceManager;
 import net.minecraft.util.Mth;
 
@@ -12,11 +13,11 @@ public final class RenderSlidingDoor implements DoorRenderer {
     private static final int LEFT = ResourceManager.pheo_sliding_door.partId("Left");
     private static final int RIGHT = ResourceManager.pheo_sliding_door.partId("Right");
 
-    private static void leaf(DoorFrame frame, int part, float slide) {
+    private static void leaf(DoorState state, DoorFrame frame, int part, float slide) {
         DoorFrame.Part leaf =
                 frame.push()
                         .obj(ResourceManager.pheo_sliding_door, part)
-                        .texture(ResourceManager.pheo_sliding_door_tex);
+                        .texture(DoorDecl.QE_SLIDING.getSkinFromIndex(state.skinIndex));
         leaf.pose.translate(0.53125F, 0.001F, 0.5F).translate(0F, 0F, slide);
     }
 
@@ -36,7 +37,7 @@ public final class RenderSlidingDoor implements DoorRenderer {
         }
         float slide = (float) Mth.clamp(open, 0D, maxOpen);
 
-        leaf(frame, LEFT, slide);
-        leaf(frame, RIGHT, -slide);
+        leaf(state, frame, LEFT, slide);
+        leaf(state, frame, RIGHT, -slide);
     }
 }

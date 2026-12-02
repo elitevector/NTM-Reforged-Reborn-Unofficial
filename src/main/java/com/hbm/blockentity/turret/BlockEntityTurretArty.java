@@ -5,6 +5,7 @@
 package com.hbm.blockentity.turret;
 
 import com.hbm.api.energymk2.ItemEnergyTransfer;
+import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.EntityArtilleryShell;
@@ -411,5 +412,39 @@ public class BlockEntityTurretArty extends BlockEntityTurretBaseArtillery {
             case 12 -> this.didJustShoot = input.readBoolean();
             default -> super.readSyncUnit(unit, input);
         }
+    }
+
+    @Override
+    public String[] getFunctionInfo() {
+        return new String[] {
+            PREFIX_FUNCTION + "setactive" + NAME_SEPARATOR + "active (0 or 1)",
+            PREFIX_FUNCTION + "targetplayers" + NAME_SEPARATOR + "enabled (0 or 1)",
+            PREFIX_FUNCTION + "targetanimals" + NAME_SEPARATOR + "enabled (0 or 1)",
+            PREFIX_FUNCTION + "targetmobs" + NAME_SEPARATOR + "enabled (0 or 1)",
+            PREFIX_FUNCTION + "targetmachines" + NAME_SEPARATOR + "enabled (0 or 1)",
+            PREFIX_FUNCTION + "addwhitelist" + NAME_SEPARATOR + "name",
+            PREFIX_FUNCTION + "removewhitelist" + NAME_SEPARATOR + "name",
+            PREFIX_FUNCTION + "setmode" + NAME_SEPARATOR + "mode",
+            PREFIX_FUNCTION
+                    + "enqueue"
+                    + NAME_SEPARATOR
+                    + "x"
+                    + PARAM_SEPARATOR
+                    + "y"
+                    + PARAM_SEPARATOR
+                    + "z"
+        };
+    }
+
+    @Override
+    public @Nullable String runRORFunction(String name, String[] params) {
+        super.runRORFunction(name, params);
+
+        if ((PREFIX_FUNCTION + "setmode").equals(name) && params.length == 1) {
+            this.mode = (short) IRORInteractive.parseInt(params[0], 0, 2);
+            this.markChanged();
+        }
+
+        return null;
     }
 }

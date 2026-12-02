@@ -4,7 +4,7 @@
 package com.hbm.client.gui;
 
 import com.hbm.api.energymk2.IEnergyHandlerMK2.ConnectionPriority;
-import com.hbm.blockentity.network.BlockEntityCableDiode;
+import com.hbm.blockentity.network.BlockEntityNetworkSeparator;
 import com.hbm.packet.PacketWire;
 import com.hbm.packet.toserver.NbtControlPayload;
 import com.hbm.backport.client.gui.GuiGraphicsExtractor;
@@ -19,11 +19,11 @@ import com.hbm.backport.client.gui.WidgetBridge;
 
 public final class ScreenCableDiode extends ScreenCompat {
 
-    private final BlockEntityCableDiode diode;
+    private final BlockEntityNetworkSeparator diode;
     private EditBox throughput;
     private int priority;
 
-    public ScreenCableDiode(BlockEntityCableDiode diode) {
+    public ScreenCableDiode(BlockEntityNetworkSeparator diode) {
         super(Component.empty());
         this.diode = diode;
         this.priority = diode.priority.ordinal();
@@ -41,7 +41,7 @@ public final class ScreenCableDiode extends ScreenCompat {
                         20,
                         Component.translatable("gui.diode.throughput"));
         throughput.setMaxLength(11);
-        throughput.setValue(Long.toString(diode.limit));
+        throughput.setValue(Long.toString(diode.configuredLimit));
         addRenderableWidget(throughput);
         addRenderableWidget(
                 Button.builder(

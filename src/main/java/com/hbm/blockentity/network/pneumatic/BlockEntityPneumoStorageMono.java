@@ -110,6 +110,13 @@ public class BlockEntityPneumoStorageMono extends BlockEntityPneumaticStorageBas
         output.discard("amounts");
     }
 
+    /** The type of a slot that still holds items can't be swapped out (1.7.10 X5860 dupe fix). */
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        if (level != null && !level.isClientSide() && amounts[slot] > 0) return;
+        super.setItem(slot, stack);
+    }
+
     @Override
     public long getAmountAt(int index) {
         return amounts[index];

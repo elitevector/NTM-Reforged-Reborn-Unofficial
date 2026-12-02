@@ -8,6 +8,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactory9mm;
 import com.hbm.packet.SyncField;
 import com.hbm.sound.EntitySounds;
@@ -160,6 +161,11 @@ public class BlockEntityTurretSentry extends BlockEntityTurretBaseNT {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_BROWN_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         timer++;
 
@@ -168,7 +174,7 @@ public class BlockEntityTurretSentry extends BlockEntityTurretBaseNT {
 
             if (conf != null) {
                 cachedCasingConfig = conf.casing;
-                spawnBullet(conf, 5F);
+                spawnBullet(conf);
                 consumeAmmo(conf);
                 level.playSound(
                         null,

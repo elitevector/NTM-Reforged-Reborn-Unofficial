@@ -5,6 +5,8 @@ package com.hbm.blockentity.network;
 
 import com.hbm.api.fluidmk2.FluidPipeGraph;
 import com.hbm.api.fluidmk2.PipeData;
+import com.hbm.api.ntl.PneumaticData;
+import com.hbm.api.ntl.PneumaticNetwork;
 import com.hbm.blockentity.GraphResident;
 import com.hbm.blockentity.Synced;
 import com.hbm.blocks.ModBlockEntities;
@@ -65,23 +67,68 @@ public class BlockEntityPipeAnchor extends BlockEntityCompat
         super(ModBlockEntities.PIOE_ANCHOR.get(), pos, state);
     }
 
+    protected BlockEntityPipeAnchor(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
     public void tickServer() {
         ServerLevel sl = (ServerLevel) level;
         LevelNodeGraph<PipeData> graph = FluidPipeGraph.graphAt(sl, worldPosition.asLong());
         GraphNode<PipeData> node = graph == null ? null : graph.getNode(worldPosition.asLong());
         if (node != null) {
             this.fluid = node.data.fluid();
-            this.connections = node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : new long[0];
-            // backport: Sable compat - pipes to or from a physics build snap when it pulls too far
-            for (long peer : connections)
-                com.hbm.backport.SubLevelLinkWatch.track(
-                        sl, worldPosition.asLong(), peer, com.hbm.backport.SubLevelLinkWatch.Kind.FLUID);
+            trackLinks(sl, node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : new long[0]);
         } else {
             PipeData data = graph == null ? null : graph.dataAt(worldPosition.asLong());
             this.fluid = data == null ? Fluids.EMPTY : data.fluid();
             this.connections = new long[0];
         }
         networkPackNTTracking();
+    }
+
+    protected void trackLinks(ServerLevel sl, long[] links) {
+        this.connections = links;
+        // backport: Sable compat - pipes to or from a physics build snap when it pulls too far
+        for (long peer : connections)
+            com.hbm.backport.SubLevelLinkWatch.track(
+                    sl, worldPosition.asLong(), peer, com.hbm.backport.SubLevelLinkWatch.Kind.FLUID);
+    }
+
+    /**
+     * 1.7.10 master TileEntityPipeExhaustAnchor: one node in each of the three smoke networks;
+     * the links are the same in all three, the smoke graph is read for them.
+     */
+    public static class Exhaust extends BlockEntityPipeAnchor {
+        public Exhaust(BlockPos pos, BlockState state) {
+            super(ModBlockEntities.PIPE_ANCHOR_EXHAUST.get(), pos, state);
+        }
+    }
+
+    /** 1.7.10 master TileEntityPneumaticPipeAnchor: a node in the pneumatic tube network. */
+    public static class Pneumatic extends BlockEntityPipeAnchor {
+        public Pneumatic(BlockPos pos, BlockState state) {
+            super(ModBlockEntities.PIPE_ANCHOR_PNEUMATIC.get(), pos, state);
+        }
+
+        @Override
+        public void tickServer() {
+            ServerLevel sl = (ServerLevel) level;
+            GraphNode<PneumaticData> node =
+                    PneumaticNetwork.get(sl).getNode(worldPosition.asLong());
+            this.fluid = Fluids.EMPTY;
+            if (node != null) {
+                trackLinks(sl, node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : new long[0]);
+            } else {
+                this.connections = new long[0];
+            }
+            networkPackNTTracking();
+        }
+
+        @Override
+        protected void trackLinks(ServerLevel sl, long[] links) {
+            // SubLevelLinkWatch only knows power and fluid links; a tube link is not watched
+            this.connections = links;
+        }
     }
 
     private void writeConnections(ByteBuf output) {

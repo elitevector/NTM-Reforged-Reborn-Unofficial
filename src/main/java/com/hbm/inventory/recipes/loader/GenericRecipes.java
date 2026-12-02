@@ -137,6 +137,7 @@ public abstract class GenericRecipes<T extends GenericRecipe, I> extends Seriali
                 found.add(recipe);
             }
         }
+        synthesize(found);
         found.sort(
                 Comparator.comparingInt((T recipe) -> recipe.order)
                         .thenComparing(GenericRecipe::getInternalName));
@@ -184,6 +185,12 @@ public abstract class GenericRecipes<T extends GenericRecipe, I> extends Seriali
                         byFluid,
                         indexRows(rows));
     }
+
+    /**
+     * Rows a table builds from the loaded tags instead of recipe files; runs on every refill, so
+     * they follow tag reloads. {@code found} holds the loaded rows and takes the made ones.
+     */
+    protected void synthesize(List<T> found) {}
 
     protected abstract @Nullable I indexRows(List<T> rows);
 

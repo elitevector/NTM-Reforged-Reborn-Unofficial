@@ -496,7 +496,7 @@ public class XFactoryTool {
                                                 .crosshair(Crosshair.L_CIRCLE)
                                                 .rec(
                                                         new Receiver(0)
-                                                                .dmg(0F)
+                                                                .dmg(GunValues.GUN_EXTINGUISHER_DAMAGE)
                                                                 .delay(1)
                                                                 .dry(0)
                                                                 .auto(true)
@@ -541,7 +541,7 @@ public class XFactoryTool {
                                                                 .crosshair(Crosshair.L_CIRCUMFLEX)
                                                                 .rec(
                                                                         new Receiver(0)
-                                                                                .dmg(10F)
+                                                                                .dmg(GunValues.GUN_CHARGE_THROWER_DAMAGE)
                                                                                 .delay(4)
                                                                                 .dry(10)
                                                                                 .auto(true)

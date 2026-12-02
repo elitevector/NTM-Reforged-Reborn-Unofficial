@@ -249,6 +249,7 @@ public final class NuclearTechNeoForgeClient {
         NeoForgeRadVis.register();
         NeoForgeMachineSilhouette.register();
         NeoForgeRebarPlacerPreview.register();
+        NeoForgeSkyEffects.register();
         NeoForge.EVENT_BUS.addListener(
                 (AddSectionGeometryEvent event) -> {
                     var geometry =

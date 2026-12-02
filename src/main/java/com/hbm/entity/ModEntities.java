@@ -71,6 +71,7 @@ import com.hbm.entity.missile.EntityMissileTier4.EntityMissileMirv;
 import com.hbm.entity.missile.EntityMissileTier4.EntityMissileNuclear;
 import com.hbm.entity.missile.EntityMissileTier4.EntityMissileVolcano;
 import com.hbm.entity.missile.EntitySatellitePod;
+import com.hbm.entity.missile.EntityRocketLambda;
 import com.hbm.entity.missile.EntitySoyuz;
 import com.hbm.entity.missile.EntitySoyuzCapsule;
 import com.hbm.entity.mob.EntityBlockSpider;
@@ -302,6 +303,7 @@ public final class ModEntities {
 
     public static RegistryHandle<EntityType<EntitySoyuz>> SOYUZ;
     public static RegistryHandle<EntityType<EntitySoyuzCapsule>> SOYUZ_CAPSULE;
+    public static RegistryHandle<EntityType<EntityRocketLambda>> LAMBDA_ROCKET;
     public static RegistryHandle<EntityType<EntitySatellitePod>> SATELLITE_POD;
     public static RegistryHandle<EntityType<EntityChopperMine>> CHOPPER_MINE;
 
@@ -1678,7 +1680,7 @@ public final class ModEntities {
                                 EntityType.Builder.<EntitySatellitePod>of(
                                                 EntitySatellitePod::new, MobCategory.MISC)
                                         .fireImmune()
-                                        .sized(0.95F, 3.75F)
+                                        .sized(0.95F, 5.25F)
                                         .clientTrackingRange(63)
                                         .updateInterval(1)
                                         .build((ResourceKey.create(
@@ -1969,6 +1971,18 @@ public final class ModEntities {
                                         .build((ResourceKey.create(
                                                         Registries.ENTITY_TYPE,
                                                         Library.id("entity_soyuz_capsule"))).location().toString()));
+        LAMBDA_ROCKET =
+                Reg.entity(
+                        "entity_lambda_rocket",
+                        () ->
+                                EntityType.Builder.<EntityRocketLambda>of(EntityRocketLambda::new, MobCategory.MISC)
+                                        .fireImmune()
+                                        .sized(0.6F, 1.8F)
+                                        .clientTrackingRange(63)
+                                        .updateInterval(1)
+                                        .build((ResourceKey.create(
+                                                        Registries.ENTITY_TYPE,
+                                                        Library.id("entity_lambda_rocket"))).location().toString()));
         CHOPPER_MINE =
                 Reg.entity(
                         "entity_chopper_mine",

@@ -43,7 +43,7 @@ public final class PonderPowerScenes {
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         helper.forComponents(Library.id("machine_silex"), Library.id("machine_fel"))
                 .addStoryBoard("silex_fel", PonderPowerScenes::silexFel);
-        helper.forComponents(Library.id("cable"), Library.id("cable_switch"), Library.id("cable_diode"),
+        helper.forComponents(Library.id("cable"), Library.id("cable_switch"), Library.id("network_separator"),
                         Library.id("red_cable_gauge"), Library.id("machine_battery_socket"))
                 .addStoryBoard("power_grid", PonderPowerScenes::powerGrid);
     }
@@ -235,50 +235,54 @@ public final class PonderPowerScenes {
 
     public static void powerGrid(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("power_grid", "Power Grid Basics");
-        scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.9f);
+        scene.configureBasePlate(0, 0, 12);
+        scene.scaleSceneView(0.75f);
         scene.showBasePlate();
         scene.idle(10);
 
-        BlockPos left = util.grid().at(0, 1, 4);
-        BlockPos right = util.grid().at(7, 1, 4);
-        BlockPos lever = util.grid().at(0, 1, 3);
-        BlockPos gauge = util.grid().at(3, 1, 4);
-        BlockPos power = util.grid().at(4, 1, 4);
-        BlockPos diode = util.grid().at(5, 1, 4);
+        BlockPos left = util.grid().at(0, 1, 5);
+        BlockPos right = util.grid().at(10, 1, 5);
+        BlockPos lever = util.grid().at(0, 1, 4);
+        BlockPos gauge = util.grid().at(3, 1, 5);
+        BlockPos power = util.grid().at(4, 1, 5);
+        // network separator: core (7,1,5), intake end (6,1,5), output end (8,1,5)
+        BlockPos separator = util.grid().at(7, 1, 5);
+        BlockPos intake = util.grid().at(6, 1, 5);
+        BlockPos output = util.grid().at(8, 1, 5);
 
-        // arms into the socket ports (see rewire)
-        cable(scene, util.grid().at(2, 1, 4), Direction.WEST, Direction.EAST);
-        cable(scene, util.grid().at(6, 1, 4), Direction.WEST, Direction.EAST);
+        // arms into the socket ports and the separator's end cells (see rewire)
+        cable(scene, util.grid().at(2, 1, 5), Direction.WEST, Direction.EAST);
+        cable(scene, util.grid().at(5, 1, 5), Direction.WEST, Direction.EAST);
+        cable(scene, util.grid().at(9, 1, 5), Direction.WEST, Direction.EAST);
         scene.world().showSection(util.select().position(left), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showControls(util.vector().topOf(util.grid().at(0, 2, 4)), Pointing.DOWN, 30)
+        scene.overlay().showControls(util.vector().topOf(util.grid().at(0, 2, 5)), Pointing.DOWN, 30)
                 .rightClick()
                 .withItem(stack("battery_pack_battery_redstone"));
         scene.idle(10);
         battery(scene, left);
         scene.overlay().showText(80)
                 .text("The battery socket stores HE in the battery you put into it.")
-                .pointAt(util.vector().topOf(util.grid().at(1, 2, 5)))
+                .pointAt(util.vector().topOf(util.grid().at(1, 2, 6)))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(90);
 
-        scene.world().showSection(util.select().fromTo(2, 1, 4, 6, 1, 4), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(2, 1, 5, 9, 2, 5), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(right), Direction.DOWN);
         battery(scene, right);
         scene.idle(15);
         scene.overlay().showText(90)
                 .text("Red copper cables connect generators, machines and storage. Everything joined by cables is one power network.")
-                .pointAt(util.vector().centerOf(util.grid().at(2, 1, 4)))
+                .pointAt(util.vector().centerOf(util.grid().at(2, 1, 5)))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(100);
 
         scene.overlay().showText(110)
                 .text("Each socket has two modes, set in its GUI: one for no redstone signal and one for an active signal. A mode is charge, charge and discharge, discharge, or off.")
-                .pointAt(util.vector().topOf(util.grid().at(0, 2, 4)))
+                .pointAt(util.vector().topOf(util.grid().at(0, 2, 5)))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
@@ -296,14 +300,14 @@ public final class PonderPowerScenes {
 
         scene.overlay().showText(110)
                 .text("The priority button sets the charge priority: Low, Normal or High. Receivers with a higher priority get power first; machines count as Normal.")
-                .pointAt(util.vector().topOf(util.grid().at(7, 2, 4)))
+                .pointAt(util.vector().topOf(util.grid().at(10, 2, 5)))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
         scene.overlay().showText(100)
                 .colored(PonderPalette.BLUE)
                 .text("Low, the default, suits most grids: batteries only store the surplus and never take power away from machines.")
-                .pointAt(util.vector().topOf(util.grid().at(7, 2, 4)))
+                .pointAt(util.vector().topOf(util.grid().at(10, 2, 5)))
                 .placeNearTarget();
         scene.idle(110);
 
@@ -329,18 +333,26 @@ public final class PonderPowerScenes {
         scene.world().modifyBlock(power, s -> s.setValue(BlockStateProperties.OPEN, true), false);
         scene.idle(20);
 
-        scene.overlay().showLine(PonderPalette.GREEN, util.vector().centerOf(diode), util.vector().centerOf(util.grid().at(7, 1, 4)), 110);
+        // NetworkSeparatorBlock / BlockEntityNetworkSeparator: POWER_IN only at the intake end, POWER_OUT only at the
+        // output end, so the two sides stay separate networks; limit (default 1000 HE/t) and priority in the GUI
+        scene.overlay().showLine(PonderPalette.GREEN, util.vector().centerOf(util.grid().at(5, 1, 5)), util.vector().centerOf(util.grid().at(9, 1, 5)), 110);
         scene.overlay().showText(110)
-                .text("The diode lets power through one way only: in from any side, out of the face you were looking at when you placed it.")
-                .pointAt(util.vector().topOf(diode))
+                .text("The network separator joins two networks without merging them into one: power goes in at one end and comes out of the other.")
+                .pointAt(util.vector().blockSurface(intake, Direction.WEST))
                 .placeNearTarget()
                 .attachKeyFrame();
         scene.idle(120);
         scene.overlay().showText(110)
-                .text("It also limits the flow, 1000 HE/t by default. Set the limit and its priority in its GUI, or step the limit with a screwdriver (x10) and a hand drill (/10).")
-                .pointAt(util.vector().topOf(diode))
+                .text("It passes no more than its limit, 1000 HE/t by default. Set the limit and its priority in its GUI, and look at it to see how much it passes.")
+                .pointAt(util.vector().topOf(separator.above()))
                 .placeNearTarget();
         scene.idle(120);
+        scene.overlay().showText(100)
+                .colored(PonderPalette.RED)
+                .text("A redstone signal to any of its lower blocks switches it off.")
+                .pointAt(util.vector().blockSurface(output, Direction.NORTH))
+                .placeNearTarget();
+        scene.idle(110);
         scene.markAsFinished();
     }
 }

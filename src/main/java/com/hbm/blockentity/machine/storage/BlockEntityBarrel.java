@@ -319,6 +319,14 @@ public class BlockEntityBarrel extends BlockEntityMachineBase
             return;
         }
 
+        if (state.is(ModBlocks.BARREL_STEEL.get())) {
+            FT_Corrosive corrosive = NTMFluidProperties.getTrait(type, FT_Corrosive.class);
+            if (corrosive != null && corrosive.isHighlyCorrosive()) {
+                corrode(state, pos);
+                return;
+            }
+        }
+
         if (state.is(ModBlocks.BARREL_CORRODED.get())) {
             if (level.getRandom().nextInt(3) == 0) {
                 tank.setFill(tank.getFill() - 1);
@@ -339,6 +347,19 @@ public class BlockEntityBarrel extends BlockEntityMachineBase
                     5F,
                     true,
                     Level.ExplosionInteraction.BLOCK);
+        }
+    }
+
+    /** Steel barrel holding a highly corrosive fluid turns into a corroded one, keeping the fluid. */
+    private void corrode(BlockState state, BlockPos pos) {
+        Fluid pinned = tank.isStrict() ? tank.getDeclaredFluid() : null;
+        Fluid content = tank.getFluid();
+        int fill = tank.getFill();
+        level.setBlockAndUpdate(pos, ModBlocks.BARREL_CORRODED.get().withPropertiesOf(state));
+        if (level.getBlockEntity(pos) instanceof BlockEntityBarrel barrel) {
+            if (pinned != null) barrel.tank.setTankTypeByIdentifier(pinned);
+            if (fill > 0) barrel.tank.fill(content, fill, true);
+            barrel.setChanged();
         }
     }
 

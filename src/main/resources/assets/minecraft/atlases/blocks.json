@@ -746,6 +746,10 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/machines/launchpad_lambda"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/machines/launchpad_soyuz"
     },
     {
@@ -1038,6 +1042,10 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/blast_door_industrial"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/cargo_door"
     },
     {
@@ -1094,6 +1102,22 @@
     },
     {
       "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_black"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_grid"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_plate"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/sliding_door_white"
+    },
+    {
+      "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/vault/vault_door_3"
     },
     {
@@ -1107,6 +1131,18 @@
     {
       "type": "hbm:padded",
       "resource": "hbm:block/models/pheodoors/vehicle_door"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_black"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_blue"
+    },
+    {
+      "type": "hbm:padded",
+      "resource": "hbm:block/models/pheodoors/vehicle_door_red"
     },
     {
       "type": "hbm:padded",

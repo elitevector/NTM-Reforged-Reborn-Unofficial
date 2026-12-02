@@ -9,6 +9,7 @@ import com.hbm.blockentity.machine.BlockEntityMachineRadar;
 import com.hbm.lib.Library;
 import com.hbm.packet.IPayloadHandlerContext;
 import com.hbm.packet.threading.ThreadedPayload;
+import com.hbm.platform.NeoForgePlatform;
 import com.hbm.util.ChunkUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -60,6 +61,10 @@ public final class NbtControlPayload extends ThreadedPayload {
                 && !launchpad
                 && sp.distanceToSqr(centre) > MAX_DIST_SQ)
             return;
+
+        // Same as 1.7.10's NBTControlPacket: GUI controls are refused when the interaction event that
+        // guards the block (protection mods, spawn protection) would be cancelled.
+        if (!NeoForgePlatform.allowPlayerInteract(sp, payload.pos)) return;
 
         r.receiveControl(sp, payload.data);
         be.setChanged();

@@ -139,6 +139,7 @@ public final class OreDictManager {
     public static final DictFrame VOLCANIC = new DictFrame("volcanic");
     public static final DictFrame HEMATITE = new DictFrame("hematite");
     public static final DictFrame MALACHITE = new DictFrame("malachite");
+    public static final DictFrame ILMENITE = new DictFrame("ilmenite");
     public static final DictFrame LIMESTONE = new DictFrame("limestone");
     public static final DictFrame SLAG = new DictFrame("slag");
     public static final DictFrame BAUXITE = new DictFrame("bauxite");

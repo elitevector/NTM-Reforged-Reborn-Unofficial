@@ -127,27 +127,24 @@ public final class FluidNetwork {
                         p * PRIO,
                         delivery);
                 Total owed = scratch.owed.set(used);
-                used.add(
-                        Distribution.absorbAndDebit(
-                                pass,
-                                providers,
-                                scratch.bufferProviders[p],
-                                scratch.bufferReceivers[p],
-                                bufferDemand,
-                                owed,
-                                scratch.settlement,
-                                delivery,
-                                port,
-                                provCursor,
-                                PRESSURES * (1 + PRIO) + p,
-                                p,
-                                PRESSURES + p * PRIO));
+                // 1.7.10 X5838: the tracker is the change in supply, see PowerNetwork#distribute
                 meter(net, used.limit());
+                Distribution.absorbAndDebit(
+                        pass,
+                        providers,
+                        scratch.bufferProviders[p],
+                        scratch.bufferReceivers[p],
+                        bufferDemand,
+                        owed,
+                        scratch.settlement,
+                        delivery,
+                        port,
+                        provCursor,
+                        PRESSURES * (1 + PRIO) + p,
+                        p,
+                        PRESSURES + p * PRIO);
                 BufferPool<IFluidHandlerMK2> pool = scratch.pools[p];
-                if (pool != null) {
-                    pool.exchange(port, PRIO, scratch.work.set(0));
-                    meter(net, scratch.work.limit());
-                }
+                if (pool != null) pool.exchange(port, PRIO, scratch.work.set(0));
             }
         } finally {
             scratch.inUse = false;

@@ -389,6 +389,33 @@ public class LegoClient {
                                         p, buf, state.light, -1, PANZERSCHRECK_ROCKET));
                 pose.popPose();
             };
+    public static RenderBulletMK4.Tracer RENDER_FLIEGERFAUST =
+            (state, pose, collector) -> {
+                pose.pushPose();
+                pose.scale(0.25F * 4, 0.125F, 0.125F);
+                pose.mulPose(Axis.ZP.rotationDegrees(90));
+                pose.translate(0, 0.25, 0);
+                collector.submitCustomGeometry(
+                        pose,
+                        RenderTypes.entityCutout(ResourceManager.grenade_tex),
+                        (p, buf) ->
+                                ResourceManager.projectiles.renderPart(
+                                        p, buf, state.light, -1, GRENADE));
+                pose.popPose();
+
+                pose.pushPose();
+                pose.mulPose(Axis.ZN.rotationDegrees(state.pitch + 180));
+                pose.mulPose(Axis.YN.rotationDegrees(state.yaw - 90.0F));
+                if (state.cameraOrientation != null) pose.mulPose(state.cameraOrientation);
+                collector.submitCustomGeometry(
+                        pose,
+                        WeaponRenderTypes.flash(FLARE_TEX),
+                        (p, buf) -> {
+                            flareQuad(p, buf, 0.375F, 1F, 0.875F, 0.25F, 0.125F);
+                            flareQuad(p, buf, 0.1875F, 1F, 1F, 1F, 0.25F);
+                        });
+                pose.popPose();
+            };
     public static RenderBulletMK4.Tracer RENDER_RPZB =
             (state, pose, collector) -> {
                 pose.pushPose();
@@ -550,6 +577,35 @@ public class LegoClient {
                     });
             pose.popPose();
         };
+    }
+
+    /**
+     * Flare sprite of a rocket engine (LegoClient.renderFlare(Entity, ...) upstream): grows over
+     * the first 12 ticks of the entity, then flickers at full size.
+     */
+    public static void renderFlare(
+            PoseStack pose,
+            SubmitNodeCollector collector,
+            org.joml.Quaternionf cameraOrientation,
+            float ticksExisted,
+            float r,
+            float g,
+            float b) {
+        if (ticksExisted < 2) return;
+        float scale = (float) (Math.min(5, (ticksExisted - 2) * 0.5) * (0.8 + Math.random() * 0.4));
+
+        pose.pushPose();
+        if (cameraOrientation != null) pose.mulPose(cameraOrientation);
+        float outer = scale;
+        float inner = scale * 0.5F;
+        collector.submitCustomGeometry(
+                pose,
+                ParticleRenderTypes.flashNoFog(FLARE_TEX),
+                (p, buf) -> {
+                    flareQuad(p, buf, outer, r, g, b, 0.5F);
+                    flareQuad(p, buf, inner, 1F, 1F, 1F, 0.75F);
+                });
+        pose.popPose();
     }
 
     private static void flareQuad(

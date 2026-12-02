@@ -26,6 +26,12 @@ public abstract class BlockEntityTurretBaseArtillery extends BlockEntityTurretBa
         super(type, pos, state);
     }
 
+    // not applicable
+    @Override
+    public float getBaseDamage() {
+        return 0;
+    }
+
     @Override
     protected boolean hasConnectorPlugs() {
         return false;

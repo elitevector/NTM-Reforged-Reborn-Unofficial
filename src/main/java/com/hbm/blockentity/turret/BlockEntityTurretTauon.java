@@ -7,13 +7,17 @@ package com.hbm.blockentity.turret;
 import com.hbm.blocks.ModBlockEntities;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.DamageSourceSedna;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryAccelerator;
 import com.hbm.lib.ModDamageTypes;
 import com.hbm.packet.SyncField;
 import com.hbm.sound.ModSounds;
+import com.hbm.util.DamageClass;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -116,6 +120,11 @@ public class BlockEntityTurretTauon extends BlockEntityTurretBaseNT {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_TAUON_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         timer++;
 
@@ -123,7 +132,13 @@ public class BlockEntityTurretTauon extends BlockEntityTurretBaseNT {
             BulletConfig conf = getFirstConfigLoaded();
 
             if (conf != null && target != null && level instanceof ServerLevel server) {
-                target.hurt(level.damageSources().source(ModDamageTypes.ELECTRICITY), 30F + level.getRandom().nextInt(11));
+                target.hurt(
+                        new DamageSourceSedna(
+                                level.registryAccess()
+                                        .lookupOrThrow(Registries.DAMAGE_TYPE)
+                                        .getOrThrow(
+                                                ModDamageTypes.forClass(DamageClass.SUBATOMIC))),
+                        getBaseDamage() * (1 + level.getRandom().nextFloat() / 3F));
                 consumeAmmo(conf);
                 level.playSound(
                         null,

@@ -636,7 +636,7 @@ public class XFactory40mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_FLARE_DAMAGE)
                                                                         .delay(20)
                                                                         .reload(28)
                                                                         .jam(33)
@@ -683,7 +683,7 @@ public class XFactory40mm {
                                                         .smoke(LAMBDA_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(20F)
+                                                                        .dmg(GunValues.GUN_CONGO_LAKE_DAMAGE)
                                                                         .delay(24)
                                                                         .reload(16, 16, 16, 0)
                                                                         .jam(0)
@@ -730,7 +730,7 @@ public class XFactory40mm {
                                                         .hideCrosshair(false)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(25F)
+                                                                        .dmg(GunValues.GUN_MK108_DAMAGE)
                                                                         .delay(10)
                                                                         .auto(true)
                                                                         .dryfireAfterAuto(true)

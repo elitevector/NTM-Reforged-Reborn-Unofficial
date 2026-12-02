@@ -10,7 +10,7 @@ import com.hbm.saveddata.satellites.SatelliteType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +42,7 @@ public class SatelliteSavedData extends SavedDataCompat {
     public static final SavedDataType<SatelliteSavedData> TYPE =
             new SavedDataType<>(Library.id("satellites"), SatelliteSavedData::new, CODEC, null);
 
-    public final Map<Integer, Satellite> sats = new HashMap<>();
+    public final Map<Integer, Satellite> sats = new LinkedHashMap<>();
 
     public static SatelliteSavedData get(ServerLevel level) {
         return SavedDataType.computeIfAbsent(level.getDataStorage(), TYPE);
@@ -81,6 +81,18 @@ public class SatelliteSavedData extends SavedDataCompat {
         sats.put(freq, sat);
         setDirty();
         CHANGED.get().run();
+    }
+
+    public int getFreqFromTargetId(String targetId) {
+        if (targetId == null || targetId.isEmpty()) return -1;
+
+        for (Map.Entry<Integer, Satellite> sat : sats.entrySet()) {
+            if (targetId.equals(sat.getValue().getPositionData())) {
+                return sat.getKey();
+            }
+        }
+
+        return -1;
     }
 
     public boolean descend(int freq) {

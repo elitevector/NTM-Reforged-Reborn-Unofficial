@@ -7,6 +7,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.handler.CasingEjector;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactory50;
 import com.hbm.sound.ModSounds;
 import java.util.List;
@@ -86,6 +87,11 @@ public class BlockEntityTurretChekhov extends BlockEntityTurretBaseNT {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_CHEKHOV_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         timer++;
 
@@ -94,7 +100,7 @@ public class BlockEntityTurretChekhov extends BlockEntityTurretBaseNT {
 
             if (conf != null) {
                 cachedCasingConfig = conf.casing;
-                spawnBullet(conf, 10F);
+                spawnBullet(conf);
                 consumeAmmo(conf);
                 level.playSound(
                         null,

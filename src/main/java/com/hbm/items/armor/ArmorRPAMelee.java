@@ -4,6 +4,8 @@
 
 package com.hbm.items.armor;
 
+import com.hbm.config.ConfigEntry;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.BusAnimation;
@@ -51,6 +53,21 @@ public class ArmorRPAMelee extends ArmorPAMeleeBase {
     @Override
     protected boolean gibsOnKill(boolean light, LivingEntity victim) {
         return victim.getRandom().nextInt(light ? 10 : 3) == 0;
+    }
+
+    @Override
+    protected ConfigEntry<Double> lightDamage() {
+        return GunValues.MELEE_RPA_SWINGS_DAMAGE;
+    }
+
+    @Override
+    protected ConfigEntry<Double> heavyDamage() {
+        return GunValues.MELEE_RPA_SLAP_DAMAGE;
+    }
+
+    @Override
+    protected ConfigEntry<Double> largeMult() {
+        return GunValues.MELEE_RPA_LARGE_MULT;
     }
 
     @Override

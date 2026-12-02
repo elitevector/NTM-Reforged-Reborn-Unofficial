@@ -128,6 +128,12 @@ public class BlockEntityCraneGrabber extends BlockEntityCraneBase
         if (belt != null) {
             for (EntityMovingItem item : riders) {
                 if (item.isRemoved()) continue;
+
+                if (item.getItemStack().isEmpty()) {
+                    item.discard();
+                    continue;
+                }
+
                 if (!accepts(item.getItemStack())) continue;
 
                 lastGrabbedTick = level.getGameTime();
@@ -155,7 +161,14 @@ public class BlockEntityCraneGrabber extends BlockEntityCraneBase
         if (dest == null) return;
 
         for (EntityMovingItem item : riders) {
+            if (item.isRemoved()) continue;
+
             ItemStack stack = item.getItemStack();
+            if (stack.isEmpty()) {
+                item.discard();
+                continue;
+            }
+
             if (!accepts(stack)) continue;
 
             lastGrabbedTick = level.getGameTime();

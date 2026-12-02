@@ -7,6 +7,7 @@ import com.hbm.blocks.ModBlockEntities;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.inventory.container.MenuTurretBase;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.GunValues;
 import com.hbm.items.weapon.sedna.factory.XFactoryRocket;
 import com.hbm.packet.SyncField;
 import com.hbm.sound.ModSounds;
@@ -97,6 +98,11 @@ public class BlockEntityTurretRichard extends BlockEntityTurretBaseNT {
     }
 
     @Override
+    public float getBaseDamage() {
+        return GunValues.get(GunValues.TURRET_RICHARD_DAMAGE);
+    }
+
+    @Override
     public void updateFiringTick() {
         if (reload > 0) return;
 
@@ -106,7 +112,7 @@ public class BlockEntityTurretRichard extends BlockEntityTurretBaseNT {
             BulletConfig conf = getFirstConfigLoaded();
 
             if (conf != null) {
-                spawnBullet(conf, 30F);
+                spawnBullet(conf);
                 consumeAmmo(conf);
                 level.playSound(
                         null,
@@ -123,14 +129,14 @@ public class BlockEntityTurretRichard extends BlockEntityTurretBaseNT {
     }
 
     @Override
-    public void spawnBullet(BulletConfig bullet, float baseDamage) {
+    public void spawnBullet(BulletConfig bullet) {
         Vec3 tip = toWorld(barrelTip()); // backport-fix: BF-053
 
         EntityBulletBaseMK4 proj =
                 new EntityBulletBaseMK4(
                         level,
                         bullet,
-                        baseDamage,
+                        getBaseDamage(),
                         bullet.spread,
                         (float) worldYaw(),
                         (float) worldPitch());

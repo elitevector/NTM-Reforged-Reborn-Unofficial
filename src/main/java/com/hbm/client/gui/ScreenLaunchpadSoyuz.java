@@ -93,6 +93,10 @@ public class ScreenLaunchpadSoyuz extends ScreenInfoContainer<MenuLaunchpadSoyuz
                     18,
                     256,
                     256);
+        slotState(graphics, 97, 79, pad.loadedType != -1);
+        if (!pad.cargoMode) slotState(graphics, 97, 25, !pad.getItem(2).isEmpty());
+        else slotState(graphics, 79, 79, !pad.getItem(1).isEmpty());
+
         if (pad.soyuzStatus == BlockEntityLaunchpadSoyuz.SoyuzStatus.LAUNCHING)
             graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 88, 97, 210, 44, 18, 18, 256, 256);
 
@@ -112,24 +116,17 @@ public class ScreenLaunchpadSoyuz extends ScreenInfoContainer<MenuLaunchpadSoyuz
                 BlockEntityLaunchpadSoyuz.MAX_POWER);
 
         drawCustomInfoStat(
-                graphics,
-                mouseX,
-                mouseY,
-                -16,
-                53,
-                16,
-                16,
-                -8,
-                69,
-                lineArray("desc.gui.soyuz.desc"));
-        drawCustomInfoStat(
                 graphics, mouseX, mouseY, 79, 52, 18, 18, lineArray("desc.gui.soyuz.cargo"));
         drawCustomInfoStat(
                 graphics, mouseX, mouseY, 97, 52, 18, 18, lineArray("desc.gui.soyuz.satellite"));
-        drawInfoPanel(graphics, -16, 53, 16, 16, 2);
 
         super.extractLabels(graphics, mouseX, mouseY);
         status(graphics, pad);
+    }
+
+    private static void slotState(GuiGraphicsExtractor graphics, int x, int y, boolean filled) {
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, filled ? 228 : 210, 8, 18, 18, 256, 256);
     }
 
     private static void pip(GuiGraphicsExtractor graphics, int x, int y, boolean ready) {

@@ -65,7 +65,6 @@ public final class FlywheelResources {
         CloudTomVisual.initModels();
         CombustionEngineVisual.initModels();
         CompactLauncherVisual.initModels();
-        CompressorCompactVisual.initModels();
         CompressorVisual.initModels();
         CondenserPoweredVisual.initModels();
         ConveyorPressVisual.initModels();

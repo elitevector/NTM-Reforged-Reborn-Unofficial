@@ -4,7 +4,9 @@
 package com.hbm.client.render;
 
 import com.hbm.blockentity.BlockEntityDoorGeneric;
+import com.hbm.blockentity.DoorDecl;
 import com.hbm.main.ResourceManager;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public final class RenderSlidingBlastDoor implements DoorRenderer {
@@ -14,10 +16,12 @@ public final class RenderSlidingBlastDoor implements DoorRenderer {
     private static final int LEFT_LOCK = ResourceManager.pheo_blast_door.partId("LeftLock");
     private static final int RIGHT_LOCK = ResourceManager.pheo_blast_door.partId("RightLock");
 
-    private static void leaf(DoorFrame frame, float travel, int door, int lockPart, double lock) {
+    private static void leaf(
+            DoorState state, DoorFrame frame, float travel, int door, int lockPart, double lock) {
+        ResourceLocation skin = DoorDecl.SLIDE_DOOR.getSkinFromIndex(state.skinIndex);
         frame.push()
                 .obj(ResourceManager.pheo_blast_door, door)
-                .texture(ResourceManager.pheo_blast_door_tex)
+                .texture(skin)
                 .slide(0F, 0F, travel)
                 .slab(0F, 0F, 1F, 2.5F);
 
@@ -26,7 +30,7 @@ public final class RenderSlidingBlastDoor implements DoorRenderer {
         DoorFrame.Part pin =
                 frame.push()
                         .obj(ResourceManager.pheo_blast_door, lockPart)
-                        .texture(ResourceManager.pheo_blast_door_tex)
+                        .texture(skin)
                         .slide(0F, -1.8125F, 0F)
                         .halfspace(
                                 0F,
@@ -57,7 +61,7 @@ public final class RenderSlidingBlastDoor implements DoorRenderer {
         }
 
         float travel = (float) Mth.clamp(open, 0D, maxOpen);
-        leaf(frame, travel, LEFT_DOOR, RIGHT_LOCK, lock);
-        leaf(frame, -travel, RIGHT_DOOR, LEFT_LOCK, lock);
+        leaf(state, frame, travel, LEFT_DOOR, RIGHT_LOCK, lock);
+        leaf(state, frame, -travel, RIGHT_DOOR, LEFT_LOCK, lock);
     }
 }

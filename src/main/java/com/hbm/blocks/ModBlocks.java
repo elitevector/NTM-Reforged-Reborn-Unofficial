@@ -172,6 +172,7 @@ public final class ModBlocks {
                                             .forceSolidOn()
                                             .requiresCorrectToolForDrops())
                     .bakedBy(() -> new CableClassicModel());
+    /** Deprecated in 1.7.10 master: a plain cable now, hidden and uncraftable. */
     public static final RegistryHandle<CableDiodeBlock> CABLE_DIODE =
             Reg.blockItem(
                             "cable_diode",
@@ -184,6 +185,15 @@ public final class ModBlocks {
                             (block, props) ->
                                     new DescBlockItem(block, props, 1, DescBlockItem.Desc.PLAIN))
                     .bakedBy(() -> new DiodeModel());
+    public static final RegistryHandle<NetworkSeparatorBlock> NETWORK_SEPARATOR =
+            Reg.blockItem(
+                    "network_separator",
+                    NetworkSeparatorBlock::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
     public static final RegistryHandle<CableGaugeBlock> RED_CABLE_GAUGE =
             Reg.blockItem(
                     "red_cable_gauge",
@@ -601,6 +611,35 @@ public final class ModBlocks {
                             (block, props) ->
                                     new FluidPipeAnchorBlock.AnchorBlockItem(block, props))
                     .bakedBy(() -> new AnchorModel());
+    public static final RegistryHandle<ExhaustPipeAnchorBlock> PIPE_ANCHOR_EXHAUST =
+            Reg.blockItem(
+                            "pipe_anchor_exhaust",
+                            ExhaustPipeAnchorBlock::new,
+                            () ->
+                                    BlockBehaviour.Properties.of()
+                                            .strength(5.0F, 6.0F)
+                                            .sound(ModSoundTypes.PIPE)
+                                            .noOcclusion()
+                                            .forceSolidOn()
+                                            .requiresCorrectToolForDrops(),
+                            (block, props) ->
+                                    new FluidPipeAnchorBlock.AnchorBlockItem(block, props))
+                    .bakedBy(() -> new AnchorModel());
+    public static final RegistryHandle<PneumoPipeAnchorBlock> PIPE_ANCHOR_PNEUMATIC =
+            Reg.blockItem(
+                            "pipe_anchor_pneumatic",
+                            PneumoPipeAnchorBlock::new,
+                            () ->
+                                    BlockBehaviour.Properties.of()
+                                            .strength(5.0F, 6.0F)
+                                            .sound(ModSoundTypes.PIPE)
+                                            .noOcclusion()
+                                            .forceSolidOn()
+                                            .requiresCorrectToolForDrops(),
+                            (block, props) ->
+                                    new FluidPipeAnchorBlock.AnchorBlockItem(block, props))
+                    .bakedBy(() -> new AnchorModel());
+    /** Deprecated in 1.7.10 master: a plain pipe now, hidden and uncraftable. */
     public static final RegistryHandle<FluidPumpBlock> FLUID_PUMP =
             Reg.blockItem(
                     "fluid_pump",
@@ -610,6 +649,15 @@ public final class ModBlocks {
                                     .strength(5.0F, 6.0F)
                                     .noOcclusion()
                                     .requiresCorrectToolForDrops());
+    public static final RegistryHandle<FlowControlPumpBlock> FLOW_CONTROL_PUMP =
+            Reg.blockItem(
+                    "flow_control_pump",
+                    FlowControlPumpBlock::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
     public static final RegistryHandle<BlockRadiobox> RADIOBOX =
             Reg.blockItem(
                     "radiobox",
@@ -642,6 +690,8 @@ public final class ModBlocks {
             radioTorch("radio_torch_reader", RadioTorchBlock.Kind.READER);
     public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_CONTROLLER =
             radioTorch("radio_torch_controller", RadioTorchBlock.Kind.CONTROLLER);
+    public static final RegistryHandle<RadioTorchBlock> RADIO_TORCH_RELAY =
+            radioTorch("radio_torch_relay", RadioTorchBlock.Kind.RELAY);
     public static final RegistryHandle<RadioTelex> RADIO_TELEX =
             Reg.blockItem(
                     "radio_telex",
@@ -1861,9 +1911,9 @@ public final class ModBlocks {
                             (block, props) -> new BlockFluidBarrel.BarrelBlockItem(block, props))
                     .bakedBy(() -> new BarrelModel());
     public static final RegistryHandle<BlockFluidBarrel> BARREL_CORRODED =
-            Reg.blockItem(
+            Reg.<BlockFluidBarrel>blockItem(
                             "barrel_corroded",
-                            props -> new BlockFluidBarrel(props, 6_000, 4),
+                            props -> new BlockFluidBarrel.Corroded(props, 16_000, 1),
                             () ->
                                     BlockBehaviour.Properties.of()
                                             .strength(2.0F, 3.0F)
@@ -3129,6 +3179,16 @@ public final class ModBlocks {
             Reg.blockItem(
                     "launchpad_soyuz",
                     LaunchpadSoyuz::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.METAL)
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
+    public static final RegistryHandle<LaunchpadLambda> LAUNCHPAD_LAMBDA =
+            Reg.blockItem(
+                    "launchpad_lambda",
+                    LaunchpadLambda::new,
                     () ->
                             BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
@@ -4872,6 +4932,16 @@ public final class ModBlocks {
             massStorage("mass_storage_tcalloy", 1_000_000, "");
     public static final RegistryHandle<Block> ORE_OIL_SAND =
             fallingCube("ore_oil_sand", MapColor.SAND, SoundType.SAND, 0.5F, 0.6F);
+    public static final RegistryHandle<Block> DIRT_SWAMP =
+            Reg.<Block>block(
+                            "dirt_swamp",
+                            Block::new,
+                            () ->
+                                    BlockBehaviour.Properties.of()
+                                            .mapColor(MapColor.DIRT)
+                                            .sound(SoundType.GRAVEL)
+                                            .strength(5.0F, 5.0F))
+                    .andThen(h -> DECO_BLOCKS.add(decoItem("dirt_swamp", h)));
     public static final RegistryHandle<Block> DIRT_DEAD =
             fallingCube("dirt_dead", MapColor.DIRT, SoundType.GRAVEL, 0.5F, 0.5F);
     public static final RegistryHandle<Block> DIRT_OILY =
@@ -8968,13 +9038,14 @@ public final class ModBlocks {
                     case LOGIC -> "logic_off";
                     case READER -> "reader";
                     case CONTROLLER -> "controller";
+                    case RELAY -> "relay";
                 };
         String litSkin =
                 switch (kind) {
                     case SENDER -> "sender_on";
                     case RECEIVER -> "rec_on";
                     case LOGIC -> "logic_on";
-                    case COUNTER, READER, CONTROLLER -> null;
+                    case COUNTER, READER, CONTROLLER, RELAY -> null;
                 };
         RegistryHandle<RadioTorchBlock> block =
                 Reg.block(
@@ -8990,7 +9061,7 @@ public final class ModBlocks {
         int descLines =
                 switch (kind) {
                     case RECEIVER -> 1;
-                    case SENDER, COUNTER, READER, CONTROLLER -> 2;
+                    case SENDER, COUNTER, READER, CONTROLLER, RELAY -> 2;
                     case LOGIC -> 3;
                 };
         Reg.item(

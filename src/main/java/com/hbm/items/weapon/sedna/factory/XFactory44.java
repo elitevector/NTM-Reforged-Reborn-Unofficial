@@ -617,7 +617,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(10F)
+                                                                        .dmg(GunValues.GUN_HENRY_DAMAGE)
                                                                         .delay(20)
                                                                         .reload(25, 11, 14, 8)
                                                                         .jam(45)
@@ -667,7 +667,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(20F)
+                                                                        .dmg(GunValues.GUN_LINCOLN_DAMAGE)
                                                                         .spreadHipfire(0F)
                                                                         .delay(20)
                                                                         .reload(25, 11, 14, 8)
@@ -717,7 +717,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(15F)
+                                                                        .dmg(GunValues.GUN_HEAVY_REVOLVER_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -768,7 +768,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(30F)
+                                                                        .dmg(GunValues.GUN_LILMAC_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -818,7 +818,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(30F)
+                                                                        .dmg(GunValues.GUN_PROTEGE_DAMAGE)
                                                                         .delay(14)
                                                                         .reload(46)
                                                                         .jam(23)
@@ -869,7 +869,7 @@ public class XFactory44 {
                                                         .smoke(Lego.LAMBDA_STANDARD_SMOKE)
                                                         .rec(
                                                                 new Receiver(0)
-                                                                        .dmg(25F)
+                                                                        .dmg(GunValues.GUN_HANGMAN_DAMAGE)
                                                                         .delay(10)
                                                                         .reload(46)
                                                                         .jam(23)

@@ -109,7 +109,8 @@ public class MenuPneumoStorageAccess extends BlockEntityMenu<BlockEntityPneumoSt
 
     @Override
     public boolean stillValid(Player player) {
-        return player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(blockEntity().getBlockPos())) <= REACH_SQ;
+        return !blockEntity().isRemoved()
+                && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(blockEntity().getBlockPos())) <= REACH_SQ;
     }
 
     private ServerLevel viewLevel() {

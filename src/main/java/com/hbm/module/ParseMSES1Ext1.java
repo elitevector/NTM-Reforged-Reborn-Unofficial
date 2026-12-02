@@ -16,41 +16,41 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
         String lower = line.toLowerCase(Locale.US);
 
         if (lower.startsWith("splitter ")) {
-            if (line.length() <= 9) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 9) return EnumStatementReturn.PARAMETER_MISSING;
             ctx.splitString = substitute(ctx, line.substring(9), false);
             return EnumStatementReturn.OK;
         }
 
         if (lower.startsWith("split ")) {
-            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_MISSING;
             try {
                 int index = Integer.parseInt(substitute(ctx, line.substring(6), true));
-                if (index < 1) return EnumStatementReturn.PARAMETER_ERROR;
+                if (index < 1) return EnumStatementReturn.PARAMETER_OOB;
                 String[] frags = ctx.readBuffer().split(Pattern.quote(ctx.splitString));
-                if (index > frags.length) return EnumStatementReturn.PARAMETER_ERROR;
+                if (index > frags.length) return EnumStatementReturn.PARAMETER_OOB;
                 ctx.writeBuffer(frags[index - 1]);
                 return EnumStatementReturn.OK;
             } catch (Throwable ex) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.equals("splitcount")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             String[] frags = ctx.readBuffer().split(Pattern.quote(ctx.splitString));
             ctx.writeBuffer(frags.length + "");
             return EnumStatementReturn.OK;
         }
 
         if (lower.equals("push")) {
-            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.PARAMETER_ERROR;
+            if (ctx.readBuffer().isEmpty()) return EnumStatementReturn.BUFFER_EMPTY;
             return ctx.push(ctx.readBuffer())
                     ? EnumStatementReturn.OK
                     : EnumStatementReturn.STACK_EXCEEDED;
         }
 
         if (lower.startsWith("push ")) {
-            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
             return ctx.push(substitute(ctx, line.substring(5), false))
                     ? EnumStatementReturn.OK
                     : EnumStatementReturn.STACK_EXCEEDED;
@@ -76,7 +76,7 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
         }
 
         if (lower.startsWith("first ")) {
-            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 6) return EnumStatementReturn.PARAMETER_MISSING;
             try {
                 int length = Integer.parseInt(substitute(ctx, line.substring(6), true));
                 int max = ctx.readBuffer().length();
@@ -84,12 +84,12 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
                 ctx.writeBuffer(ctx.readBuffer().substring(0, length));
                 return EnumStatementReturn.OK;
             } catch (Exception x) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.startsWith("last ")) {
-            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
             try {
                 int length = Integer.parseInt(substitute(ctx, line.substring(5), true));
                 int max = ctx.readBuffer().length();
@@ -97,12 +97,12 @@ public class ParseMSES1Ext1 extends ParseMSES1 {
                 ctx.writeBuffer(ctx.readBuffer().substring(max - length, max));
                 return EnumStatementReturn.OK;
             } catch (Exception x) {
-                return EnumStatementReturn.PARAMETER_ERROR;
+                return EnumStatementReturn.PARAMETER_PARSE_ERROR;
             }
         }
 
         if (lower.startsWith("poll ")) {
-            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_ERROR;
+            if (line.length() <= 5) return EnumStatementReturn.PARAMETER_MISSING;
             RTTYChannel chan =
                     RTTYSystem.listen(ctx.world, substitute(ctx, line.substring(5), false));
             if (chan != null && chan.timeStamp >= ctx.world.getGameTime() - 1)

@@ -12815,5 +12815,66 @@
         "rolls": 1
       }
     ]
+  },
+  "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL": {
+    "type": "minecraft:empty",
+    "pools": [
+      {
+        "entries": [
+          {
+            "type": "minecraft:alternatives",
+            "children": [
+              {
+                "type": "minecraft:item",
+                "conditions": [
+                  {
+                    "condition": "minecraft:value_check",
+                    "range": {
+                      "max": 9
+                    },
+                    "value": {
+                      "type": "minecraft:uniform",
+                      "max": 29,
+                      "min": 0
+                    }
+                  }
+                ],
+                "name": "hbm:item_secret_aberrator",
+                "weight": 10
+              },
+              {
+                "type": "minecraft:alternatives",
+                "children": [
+                  {
+                    "type": "minecraft:item",
+                    "conditions": [
+                      {
+                        "condition": "minecraft:value_check",
+                        "range": {
+                          "max": 9
+                        },
+                        "value": {
+                          "type": "minecraft:uniform",
+                          "max": 19,
+                          "min": 0
+                        }
+                      }
+                    ],
+                    "name": "hbm:item_secret_folly",
+                    "weight": 10
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "hbm:blueprint_folder_secret",
+                    "weight": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rolls": 1
+      }
+    ]
   }
 }

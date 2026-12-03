@@ -330,7 +330,14 @@ public class BlockBobble extends BlockCompat implements EntityBlock {
                 "Abilities GUI, optimizations and many QoL improvements",
                 "NANTO SUBARASHII",
                 true,
-                ScrapType.CPU_REGISTER);
+                ScrapType.CPU_REGISTER),
+        WOLF(
+                "Wolf",
+                "WolfEclipses",
+                "Multiblock placement overlay, QMAW pages,$and various GUI and QoL Improvements",
+                "I <3 Lappland",
+                true,
+                ScrapType.GRAPHICAL_CARD);
 
         public final String name;
         public final String label;

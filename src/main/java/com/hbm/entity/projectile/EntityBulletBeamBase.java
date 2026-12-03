@@ -5,9 +5,12 @@
 package com.hbm.entity.projectile;
 
 import com.hbm.backport.SubLevelSpace;
+import com.hbm.blocks.generic.BlockRedBrick;
 import com.hbm.entity.ModEntities;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.util.HitscanUtil;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -20,7 +23,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import com.hbm.backport.storage.ValueInput;
@@ -195,18 +197,7 @@ public class EntityBulletBeamBase extends EntityCompat {
         Vec3 pos = this.position();
         Vec3 nextPos = pos.add(this.headingX, this.headingY, this.headingZ);
         HitResult mop = null;
-        if (!this.isSpectral()) {
-            BlockHitResult blockHit =
-                    this.level()
-                            .clip(
-                                    new ClipContext(
-                                            pos,
-                                            nextPos,
-                                            ClipContext.Block.COLLIDER,
-                                            ClipContext.Fluid.NONE,
-                                            this));
-            if (blockHit.getType() != HitResult.Type.MISS) mop = blockHit;
-        }
+        if (!this.isSpectral()) mop = HitscanUtil.hitscanBullet(this.level(), pos, nextPos, this);
 
         if (mop != null) {
             nextPos = inWorld(mop.getLocation());
@@ -405,6 +396,20 @@ public class EntityBulletBeamBase extends EntityCompat {
 
     protected void onImpact(HitResult mop) {
         if (!this.level().isClientSide()) {
+            if (this.config.corrupted
+                    && mop instanceof BlockHitResult blockHit
+                    && mop.getType() == HitResult.Type.BLOCK) {
+                BlockPos hit = blockHit.getBlockPos();
+                if (BlockRedBrick.isHidden(this.level().getBlockState(hit))) {
+                    BlockRedBrick.buildShaft(
+                            this.level(),
+                            hit.getX(),
+                            hit.getY(),
+                            hit.getZ(),
+                            blockHit.getDirection().getOpposite());
+                }
+            }
+
             if (this.config.onImpactBeam != null) this.config.onImpactBeam.accept(this, mop);
         }
     }

@@ -130,7 +130,8 @@ public class BlockEntityFEL extends BlockEntityMachineBase
                 worldPosition.getZ(),
                 2.0F,
                 10F,
-                2.0F);
+                2.0F,
+                10);
     }
 
     @Override

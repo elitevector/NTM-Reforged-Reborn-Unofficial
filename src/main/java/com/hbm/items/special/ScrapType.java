@@ -31,5 +31,8 @@ public enum ScrapType {
     MEM_16K_D,
 
     CARD_BOARD,
-    CARD_PROCESSOR
+    CARD_PROCESSOR,
+
+    // GPU
+    GRAPHICAL_CARD
 }

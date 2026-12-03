@@ -403,6 +403,7 @@ final class BobbleDraws {
                     CIRNO,
                     MICROWAVE,
                     PEEP,
+                    WOLF,
                     PU238 -> {}
         }
     }

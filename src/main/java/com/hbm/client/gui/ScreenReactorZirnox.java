@@ -23,13 +23,15 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
     private static final ResourceLocation TEXTURE = Library.id("textures/gui/reactors/gui_zirnox.png");
 
     public ScreenReactorZirnox(MenuReactorZirnox menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 203, 256);
-        this.inventoryLabelY = this.imageHeight - 96;
+        super(menu, playerInventory, title, 230, 251);
+        this.inventoryLabelX = 35;
+        this.inventoryLabelY = this.imageHeight - 96 + 2;
     }
 
+    // PR #3535: the reworked GUI has no title
     @Override
-    protected int titleCenterX() {
-        return this.imageWidth / 2;
+    protected boolean drawTitle() {
+        return false;
     }
 
     @Override
@@ -48,45 +50,19 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
 
         BlockEntityReactorZirnox be = be();
         if (be != null) {
-            SmoothLinearGaugeElement.draw(
+            SmoothGaugeElement.draw(
                     graphics,
                     162,
-                    114,
-                    (double) be.steam.getFill() / be.steam.getMaxFill(),
-                    2,
-                    5,
-                    0.75,
-                    14,
-                    0,
-                    0x7F0000,
-                    0);
-            SmoothLinearGaugeElement.draw(
-                    graphics,
-                    144,
-                    114,
+                    112,
                     (double) be.carbonDioxide.getFill() / be.carbonDioxide.getMaxFill(),
-                    2,
                     5,
-                    0.75,
-                    14,
-                    0,
+                    2,
+                    1,
                     0x7F0000,
                     0);
-            SmoothLinearGaugeElement.draw(
-                    graphics,
-                    180,
-                    114,
-                    (double) be.water.getFill() / be.water.getMaxFill(),
-                    2,
-                    5,
-                    0.75,
-                    14,
-                    0,
-                    0x7F0000,
-                    0);
-            SmoothGaugeElement.draw(graphics, 169, 42, be.heat / 100_000D, 5, 2, 1, 0x7F0000, 0);
+            SmoothGaugeElement.draw(graphics, 198, 14, be.heat / 100_000D, 5, 2, 1, 0x7F0000, 0);
             SmoothGaugeElement.draw(
-                    graphics, 187, 42, be.pressure / 100_000D, 5, 2, 1, 0x7F0000, 0);
+                    graphics, 198, 34, be.pressure / 100_000D, 5, 2, 1, 0x7F0000, 0);
 
             if (be.isOn) {
                 for (int x = 0; x < 4; x++)
@@ -94,10 +70,10 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
                         graphics.blit(
                                 RenderPipelines.GUI_TEXTURED,
                                 TEXTURE,
-                                7 + 36 * x,
-                                15 + 36 * y,
-                                238,
-                                238,
+                                9 + 36 * x,
+                                9 + 36 * y,
+                                230,
+                                16,
                                 18,
                                 18,
                                 256,
@@ -107,26 +83,28 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
                         graphics.blit(
                                 RenderPipelines.GUI_TEXTURED,
                                 TEXTURE,
-                                25 + 36 * x,
-                                33 + 36 * y,
-                                238,
-                                238,
+                                27 + 36 * x,
+                                27 + 36 * y,
+                                230,
+                                16,
                                 18,
                                 18,
                                 256,
                                 256);
                 graphics.blit(
-                        RenderPipelines.GUI_TEXTURED, TEXTURE, 142, 15, 220, 238, 18, 18, 256, 256);
+                        RenderPipelines.GUI_TEXTURED, TEXTURE, 156, 6, 230, 34, 18, 18, 256, 256);
+                graphics.blit(
+                        RenderPipelines.GUI_TEXTURED, TEXTURE, 157, 26, 230, 0, 16, 16, 256, 256);
             }
 
             drawCustomInfoStat(
                     graphics,
                     mouseX,
                     mouseY,
-                    160,
-                    33,
+                    189,
+                    5,
                     18,
-                    17,
+                    18,
                     List.of(
                             Component.translatable("desc.gui.reactorZirnox.temperature"),
                             Component.literal(
@@ -135,17 +113,17 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
                     graphics,
                     mouseX,
                     mouseY,
-                    178,
-                    33,
+                    189,
+                    25,
                     18,
-                    17,
+                    18,
                     List.of(
                             Component.translatable("desc.gui.reactorZirnox.pressure"),
                             Component.literal(
                                     "   " + Math.round(be.pressure * 0.00001 * 30) + " bar")));
-            drawFluidGaugeInfo(graphics, mouseX, mouseY, 160, 108, 18, 12, be.steam);
-            drawFluidGaugeInfo(graphics, mouseX, mouseY, 142, 108, 18, 12, be.carbonDioxide);
-            drawFluidGaugeInfo(graphics, mouseX, mouseY, 178, 108, 18, 12, be.water);
+            drawFluidGaugeInfo(graphics, mouseX, mouseY, 154, 56, 52, 16, be.steam);
+            drawFluidGaugeInfo(graphics, mouseX, mouseY, 154, 74, 52, 16, be.water);
+            drawFluidGaugeInfo(graphics, mouseX, mouseY, 153, 103, 18, 18, be.carbonDioxide);
 
             drawInfoPanel(graphics, -16, 36, 16, 16, 2);
             drawInfoPanel(graphics, -16, 52, 16, 16, 3);
@@ -199,6 +177,9 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
                         100,
                         lineArray("desc.gui.zirnox.warning2"));
             }
+
+            drawFluidBarH(graphics, 154, 56, 52, 16, be.steam);
+            drawFluidBarH(graphics, 154, 74, 52, 16, be.water);
         }
 
         super.extractLabels(graphics, mouseX, mouseY);
@@ -208,12 +189,12 @@ public class ScreenReactorZirnox extends ScreenInfoContainer<MenuReactorZirnox> 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
             int mx = (int) event.x(), my = (int) event.y();
-            if (checkClick(mx, my, 144, 35, 14, 14)) {
+            if (checkClick(mx, my, 157, 26, 16, 16)) {
                 sendControl("control");
                 playClick();
                 return true;
             }
-            if (checkClick(mx, my, 151, 51, 36, 36)) {
+            if (checkClick(mx, my, 189, 103, 36, 36)) {
                 sendControl("vent");
                 playClick();
                 return true;

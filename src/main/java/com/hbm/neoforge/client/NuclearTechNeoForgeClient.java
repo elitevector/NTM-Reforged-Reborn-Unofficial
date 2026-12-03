@@ -5,6 +5,7 @@ package com.hbm.neoforge.client;
 
 import com.hbm.NuclearTech;
 import com.hbm.api.fluidmk2.FluidPipeTintData;
+import com.hbm.blocks.MachineBlockTags;
 import com.hbm.blocks.fluid.ClassicFluid;
 import com.hbm.client.ClientRegistry;
 import com.hbm.client.FarView;
@@ -279,6 +280,10 @@ public final class NuclearTechNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(
                 (ItemTooltipEvent event) ->
                         ContainedHazardTooltipSync.request(event.getItemStack()));
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOW,
+                (ItemTooltipEvent event) ->
+                        MachineBlockTags.drawTooltip(event.getItemStack(), event.getToolTip()));
         NeoForge.EVENT_BUS.addListener(
                 (ClientPlayerNetworkEvent.LoggingOut event) -> ContainedHazardTooltipSync.reset());
         modBus.addListener(

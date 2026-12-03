@@ -65,6 +65,7 @@ public class GunValues {
 
     public static final ConfigEntry<Double> GUN_HENRY_DAMAGE = gun("GUN_HENRY_DAMAGE", 10D);
     public static final ConfigEntry<Double> GUN_LINCOLN_DAMAGE = gun("GUN_LINCOLN_DAMAGE", 20D);
+    public static final ConfigEntry<Double> GUN_COUNTER_DAMAGE = gun("GUN_COUNTER_DAMAGE", 50D);
     public static final ConfigEntry<Double> GUN_HEAVY_REVOLVER_DAMAGE =
             gun("GUN_HEAVY_REVOLVER_DAMAGE", 15D);
     public static final ConfigEntry<Double> GUN_LILMAC_DAMAGE = gun("GUN_LILMAC_DAMAGE", 30D);
@@ -96,6 +97,8 @@ public class GunValues {
             gun("GUN_MINIGUN_DUAL_LEFT_DAMAGE", 6D);
     public static final ConfigEntry<Double> GUN_MINIGUN_DUAL_RIGHT_DAMAGE =
             gun("GUN_MINIGUN_DUAL_RIGHT_DAMAGE", 6D);
+    public static final ConfigEntry<Double> GUN_MINIGUN_HELL_DAMAGE =
+            gun("GUN_MINIGUN_HELL_DAMAGE", 25D);
     public static final ConfigEntry<Double> GUN_SOUTH_STAR_DAMAGE =
             gun("GUN_SOUTH_STAR_DAMAGE", 30D);
     public static final ConfigEntry<Double> GUN_SOUTH_STAR_BAYONET_DAMAGE =
@@ -173,6 +176,7 @@ public class GunValues {
             gun("GUN_FLIEGERFAUST_DAMAGE", 15D);
     public static final ConfigEntry<Double> GUN_MISSILE_LAUNCHER_DAMAGE =
             gun("GUN_MISSILE_LAUNCHER_DAMAGE", 50D);
+    public static final ConfigEntry<Double> GUN_LASER_DAMAGE = gun("GUN_LASER_DAMAGE", 75D);
 
     public static final ConfigEntry<Double> GUN_EXTINGUISHER_DAMAGE =
             gun("GUN_EXTINGUISHER_DAMAGE", 0D);
@@ -236,6 +240,7 @@ public class GunValues {
                     GUN_MK108_DAMAGE,
                     GUN_HENRY_DAMAGE,
                     GUN_LINCOLN_DAMAGE,
+                    GUN_COUNTER_DAMAGE,
                     GUN_HEAVY_REVOLVER_DAMAGE,
                     GUN_LILMAC_DAMAGE,
                     GUN_PROTEGE_DAMAGE,
@@ -255,6 +260,7 @@ public class GunValues {
                     GUN_LACUNAE_DAMAGE,
                     GUN_MINIGUN_DUAL_LEFT_DAMAGE,
                     GUN_MINIGUN_DUAL_RIGHT_DAMAGE,
+                    GUN_MINIGUN_HELL_DAMAGE,
                     GUN_SOUTH_STAR_DAMAGE,
                     GUN_SOUTH_STAR_BAYONET_DAMAGE,
                     GUN_GREASEGUN_DAMAGE,
@@ -290,6 +296,7 @@ public class GunValues {
                     GUN_QUADRO_DAMAGE,
                     GUN_FLIEGERFAUST_DAMAGE,
                     GUN_MISSILE_LAUNCHER_DAMAGE,
+                    GUN_LASER_DAMAGE,
                     GUN_EXTINGUISHER_DAMAGE,
                     GUN_CHARGE_THROWER_DAMAGE,
                     TURRET_CHEKHOV_DAMAGE,

@@ -15,6 +15,10 @@
       "ingredient": "hbm:part_generic_alclad"
     },
     {
+      "count": 32,
+      "ingredient": "#hbm:ingots/any_highexplosive"
+    },
+    {
       "ingredient": "hbm:circuit_controller"
     }
   ],

@@ -1,0 +1,31 @@
+{
+  "content": {
+    "en_us": "███ §k█████████ §k███████ ███ ████████ ██ █ KEY ████ ███████ ███ ████ ████ █████████ █████ ██ ███ BLACK ROOM ███ ████ ██ ██████ ███ ████████ WALL ██ █████ ███ BEYOND §k█████ §k████<br><br>████ ██████ █████████ ███ WRATH ██ §k███"
+  },
+  "icon": "hbm:undefined",
+  "name": "█████████ ███████",
+  "noindex": true,
+  "title": {
+    "en_us": "█████████ ███████"
+  },
+  "trigger": [
+    {
+      "components": {
+        "minecraft:damage": 666
+      },
+      "items": "hbm:gun_henry_counter"
+    },
+    {
+      "components": {
+        "minecraft:damage": 666
+      },
+      "items": "hbm:gun_minigun_hell"
+    },
+    {
+      "components": {
+        "minecraft:damage": 666
+      },
+      "items": "hbm:gun_missile_launcher_laser"
+    }
+  ]
+}

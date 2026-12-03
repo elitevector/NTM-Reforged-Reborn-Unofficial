@@ -3,6 +3,7 @@
 
 package com.hbm.blocks.generic;
 
+import com.hbm.blocks.ModBlocks;
 import com.hbm.tags.HbmBlockTags;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -34,6 +35,23 @@ public class BlockMetalFence extends FenceBlockCompat {
     public boolean connectsTo(BlockState state, boolean faceSolid, Direction direction) {
         return state.is(HbmBlockTags.METAL_FENCE_JOINS)
                 || super.connectsTo(state, faceSolid, direction);
+    }
+
+    /** 1.7.10 hasPost: the post variant always has one, straight segments don't. */
+    public boolean hasPost(BlockState state) {
+        if (this == ModBlocks.FENCE_METAL_POST.get()) return true;
+
+        boolean xNeg = state.getValue(WEST);
+        boolean xPos = state.getValue(EAST);
+        boolean zNeg = state.getValue(NORTH);
+        boolean zPos = state.getValue(SOUTH);
+
+        boolean hasX = xNeg || xPos;
+        boolean hasZ = zNeg || zPos;
+
+        boolean straightX = !hasZ && xNeg && xPos;
+        boolean straightZ = !hasX && zNeg && zPos;
+        return !straightX && !straightZ;
     }
 
     @Override

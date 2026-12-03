@@ -14,6 +14,9 @@
       "items": "hbm:satellite_science"
     },
     {
+      "items": "hbm:satellite_science_assembler"
+    },
+    {
       "items": "hbm:satellite_science_sensor"
     }
   ]

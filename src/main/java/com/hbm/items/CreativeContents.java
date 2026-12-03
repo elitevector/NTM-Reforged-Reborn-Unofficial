@@ -1389,7 +1389,8 @@ public final class CreativeContents {
                 "wrench",
                 "crystal_horn",
                 "crystal_charred",
-                "orbital_assembly");
+                "orbital_assembly",
+                "orbital_assembly_singularity");
     }
 
     private static void acceptControl(Consumer<ItemStack> out) {
@@ -1453,9 +1454,8 @@ public final class CreativeContents {
                 "particle_sparkticle",
                 "particle_digamma",
                 "particle_lutece",
+                "singularity_proto",
                 "singularity",
-                "singularity_counter_resonant",
-                "singularity_super_heated",
                 "black_hole",
                 "singularity_spark",
                 "crystal_xen",
@@ -2178,6 +2178,7 @@ public final class CreativeContents {
                 "bobblehead_peep",
                 "bobblehead_mellow",
                 "bobblehead_abel",
+                "bobblehead_wolf",
                 "snowglobe_rivetcity",
                 "snowglobe_tenpennytower",
                 "snowglobe_lucky38",
@@ -3049,6 +3050,7 @@ public final class CreativeContents {
                 out,
                 "machine_satlinker",
                 "machine_satlink",
+                "machine_tracking_radar",
                 "machine_tape_drive",
                 "machine_forcefield",
                 "struct_launcher",

@@ -97,7 +97,7 @@ public class ScreenRBMKControl extends ScreenInfoContainer<MenuRBMKControl> {
                 29,
                 16,
                 56,
-                List.of(Component.literal((int) (level * 100) + "%")));
+                List.of(Component.literal((int) Math.round(level * 100) + "%")));
 
         if (be instanceof BlockEntityRBMKControlManual m && m.color != null) {
             int color = m.color.ordinal();

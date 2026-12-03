@@ -1943,6 +1943,15 @@
       }
     ]
   },
+  "mass_scream": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "hbm:entity/massscream",
+        "stream": false
+      }
+    ]
+  },
   "ufo_blast": {
     "category": "hostile",
     "sounds": [

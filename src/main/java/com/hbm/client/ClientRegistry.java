@@ -909,6 +909,7 @@ public final class ClientRegistry {
 
         reg.accept(ModEntities.MASK_MAN.get(), RenderMaskMan::new);
         reg.accept(ModEntities.UFO.get(), RenderUFO::new);
+        reg.accept(ModEntities.MASS.get(), RenderMass::new);
         reg.accept(ModEntities.BALLS_O_TRON.get(), RenderBOTPrime::head);
         reg.accept(ModEntities.BALLS_O_TRON_SEG.get(), RenderBOTPrime::body);
 
@@ -1145,6 +1146,7 @@ public final class ClientRegistry {
         reg.accept(ModMenus.MACHINE_FUNNEL.get(), ScreenMachineFunnel::new);
         reg.accept(ModMenus.MACHINE_MICROWAVE.get(), ScreenMachineMicrowave::new);
         reg.accept(ModMenus.MACHINE_SATLINKER.get(), ScreenMachineSatLinker::new);
+        reg.accept(ModMenus.TRACKING_RADAR.get(), ScreenTrackingRadar::new);
         reg.accept(ModMenus.MACHINE_SUPERCOMPUTER.get(), ScreenMachineSuperComputer::new);
         reg.accept(ModMenus.MACHINE_TAPE_DRIVE.get(), ScreenTapeDrive::new);
         reg.accept(ModMenus.MACHINE_KEYFORGE.get(), ScreenMachineKeyForge::new);
@@ -1225,6 +1227,7 @@ public final class ClientRegistry {
         reg.accept(ModBlockEntities.RADAR.get(), context -> new RenderRadar());
         reg.accept(ModBlockEntities.RADAR_LARGE.get(), context -> new RenderRadarLarge());
         reg.accept(ModBlockEntities.SATLINK.get(), context -> new RenderSatLink());
+        reg.accept(ModBlockEntities.TRACKING_RADAR.get(), context -> new RenderTrackingRadar());
         reg.accept(ModBlockEntities.RADAR_SCREEN.get(), context -> new RenderRadarScreen());
         reg.accept(ModBlockEntities.MACHINE_REACTOR_BREEDING.get(), context -> new RenderBreeder());
         reg.accept(ModBlockEntities.REACTOR_RESEARCH.get(), context -> new RenderSmallReactor());

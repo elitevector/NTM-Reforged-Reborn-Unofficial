@@ -95,6 +95,7 @@ import com.hbm.entity.mob.EntityQuackos;
 import com.hbm.entity.mob.EntityRADBeast;
 import com.hbm.entity.mob.EntityTaintCrab;
 import com.hbm.entity.mob.EntityTeslaCrab;
+import com.hbm.entity.mob.EntityMass;
 import com.hbm.entity.mob.EntityUFO;
 import com.hbm.entity.mob.EntityUndeadSoldier;
 import com.hbm.entity.mob.botprime.EntityBOTPrimeBody;
@@ -267,6 +268,7 @@ public final class ModEntities {
     public static RegistryHandle<EntityType<EntityRADBeast>> RAD_BEAST;
     public static RegistryHandle<EntityType<EntityMaskMan>> MASK_MAN;
     public static RegistryHandle<EntityType<EntityUFO>> UFO;
+    public static RegistryHandle<EntityType<EntityMass>> MASS;
     public static RegistryHandle<EntityType<EntityBOTPrimeHead>> BALLS_O_TRON;
     public static RegistryHandle<EntityType<EntityBOTPrimeBody>> BALLS_O_TRON_SEG;
     public static RegistryHandle<EntityType<EntityHunterChopper>> HUNTER_CHOPPER;
@@ -1345,6 +1347,20 @@ public final class ModEntities {
                                                         Registries.ENTITY_TYPE,
                                                         Library.id("entity_ufo"))).location().toString()));
         NeoForgeRegistrar.registerLivingAttributes(UFO, EntityUFO::createAttributes);
+        MASS =
+                Reg.entity(
+                        "entity_mass",
+                        () ->
+                                EntityType.Builder.<EntityMass>of(
+                                                EntityMass::new, MobCategory.MONSTER)
+                                        .sized(3.0F, 3.0F)
+                                        .eyeHeight(1.5F)
+                                        .clientTrackingRange(63)
+                                        .updateInterval(1)
+                                        .build((ResourceKey.create(
+                                                        Registries.ENTITY_TYPE,
+                                                        Library.id("entity_mass"))).location().toString()));
+        NeoForgeRegistrar.registerLivingAttributes(MASS, EntityMass::createAttributes);
         BALLS_O_TRON =
                 Reg.entity(
                         "entity_balls_o_tron",

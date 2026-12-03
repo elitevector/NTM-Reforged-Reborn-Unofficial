@@ -16,13 +16,15 @@ import net.minecraft.world.item.ItemStack;
 public class MenuReactorZirnox extends BlockEntityMenu<BlockEntityReactorZirnox> {
 
     private static final int SLOT_COUNT = 28;
+    /** Machine slots shown in the menu: 24 rods + CO2 in/out (slots 26/27 are unused since PR #3535). */
+    private static final int MENU_SLOTS = 26;
     private static final int[] ROD_X = {
-        26, 62, 98, 8, 44, 80, 116, 26, 62, 98, 8, 44, 80, 116, 26, 62, 98, 8, 44, 80, 116, 26, 62,
-        98
+        28, 64, 100, 10, 46, 82, 118, 28, 64, 100, 10, 46, 82, 118, 28, 64, 100, 10, 46, 82, 118,
+        28, 64, 100
     };
     private static final int[] ROD_Y = {
-        16, 16, 16, 34, 34, 34, 34, 52, 52, 52, 70, 70, 70, 70, 88, 88, 88, 106, 106, 106, 106, 124,
-        124, 124
+        10, 10, 10, 28, 28, 28, 28, 46, 46, 46, 64, 64, 64, 64, 82, 82, 82, 100, 100, 100, 100, 118,
+        118, 118
     };
 
     public MenuReactorZirnox(int containerId, Inventory playerInv, BlockEntityReactorZirnox be) {
@@ -48,12 +50,10 @@ public class MenuReactorZirnox extends BlockEntityMenu<BlockEntityReactorZirnox>
                                     s.getItem() instanceof ItemZirnoxRod
                                             || s.is(ModItems.METEORITE_SWORD_BRED.get())));
         }
-        addSlot(new Slot(container, 24, 143, 124));
-        addSlot(new SlotFiltered(container, 26, 143, 142, SlotFiltered.NONE));
-        addSlot(new Slot(container, 25, 179, 124));
-        addSlot(new SlotFiltered(container, 27, 179, 142, SlotFiltered.NONE));
+        addSlot(new Slot(container, 24, 154, 122));
+        addSlot(new SlotFiltered(container, 25, 172, 122, SlotFiltered.NONE));
 
-        addStandardInventorySlots(playerInv, 8, 174);
+        addStandardInventorySlots(playerInv, 35, 169);
     }
 
     @Override
@@ -65,14 +65,14 @@ public class MenuReactorZirnox extends BlockEntityMenu<BlockEntityReactorZirnox>
                 stack -> {
                     int invEnd = slots.size();
 
-                    if (index < SLOT_COUNT) return moveItemStackTo(stack, SLOT_COUNT, invEnd, true);
+                    // upstream merges into 25..end (incl. the CO2 output slot); starting at the
+                    // player inventory avoids merging a stack into itself
+                    if (index < MENU_SLOTS) return moveItemStackTo(stack, MENU_SLOTS, invEnd, true);
                     if (stack.getItem() instanceof ItemZirnoxRod)
                         return moveItemStackTo(stack, 0, 24, true);
                     if (blockEntity().carbonDioxide.containerContent(stack) > 0) {
                         return moveItemStackTo(stack, 24, 25, false);
                     }
-                    if (blockEntity().water.containerContent(stack) > 0)
-                        return moveItemStackTo(stack, 26, 27, false);
                     return false;
                 });
     }

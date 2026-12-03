@@ -28,8 +28,13 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
             Codec.unboundedMap(Codec.STRING, Codec.STRING);
     private static final int EXPRESSION_UNIT = 4;
     private static final int RESULT_UNIT = 5;
+    private static final int CONCAT_UNIT = 6;
 
     public boolean forceUpdate = false;
+
+    /** Concatenate mode: only substitutes the variables, the result is sent as text. */
+    @SyncField(units = 1L << CONCAT_UNIT)
+    public boolean concat = false;
 
     @SyncField(units = 1L << EXPRESSION_UNIT)
     public String expression = "";
@@ -37,8 +42,9 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
     /** channel name -> last received value */
     public Map<String, String> variables = new LinkedHashMap<>();
 
+    /** 1.7.10 lastState (a string since concat mode) */
     @SyncField(units = 1L << RESULT_UNIT)
-    public double result = 0D;
+    public String result = "";
 
     public BlockEntityRadioTorchRelay(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RTTY_RELAY.get(), pos, state);
@@ -68,14 +74,16 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
             // if at least once value has changed, either through polling or actual state change,
             // caluculate and send the result
             if (sendUpdate) {
-                // backport: the original lets a malformed expression throw out of the tick
-                // (a crash); here a bad expression just sends nothing, like the AUTOCAL's
-                // arithmetic error
+                // a malformed expression still broadcasts "0"
                 try {
-                    this.result = Calculator.evaluateExpression(this.generateExpression());
-                    RTTYSystem.broadcast(level, channel, "" + this.result);
-                } catch (Exception ignored) {
+                    this.result =
+                            this.concat
+                                    ? this.generateExpression()
+                                    : "" + Calculator.evaluateExpression(this.generateExpression());
+                } catch (Exception ex) {
+                    this.result = "0";
                 }
+                RTTYSystem.broadcast(level, channel, this.result);
             }
         }
 
@@ -85,18 +93,20 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
     @Override
     protected void loadRadio(ValueInput input) {
         polling = input.getBooleanOr("p", false);
+        concat = input.getBooleanOr("m", false);
         channel = input.getStringOr("c", "");
         expression = input.getStringOr("e", "");
-        result = input.getDoubleOr("l", 0D);
+        result = input.getStringOr("l", "");
         variables = new LinkedHashMap<>(input.read("v", VARIABLES_CODEC).orElse(Map.of()));
     }
 
     @Override
     protected void saveRadio(ValueOutput output) {
         output.putBoolean("p", polling);
+        output.putBoolean("m", concat);
         output.putString("c", channel);
         output.putString("e", expression);
-        output.putDouble("l", result);
+        output.putString("l", result);
         output.store("v", VARIABLES_CODEC, variables);
     }
 
@@ -104,6 +114,15 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
         if (this.channel.equals(channel)) return;
 
         this.channel = channel;
+        this.forceUpdate = true;
+    }
+
+    public void setConcat(boolean concat) {
+        // Bob's quirk: assignment, not comparison; only switching back to calculate forces an
+        // update
+        if (this.concat = concat) return;
+
+        this.concat = concat;
         this.forceUpdate = true;
     }
 
@@ -124,6 +143,7 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
         if (data.contains("p")) this.polling = Nbt.getBooleanOr(data, "p", polling);
         if (data.contains("e")) this.setExpression(Nbt.getStringOr(data, "e", expression));
         if (data.contains("c")) this.setChannel(Nbt.getStringOr(data, "c", channel));
+        if (data.contains("m")) this.setConcat(Nbt.getBooleanOr(data, "m", concat));
     }
 
     /** Substitutes all varnames with the actual variable values */
@@ -190,7 +210,10 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
 
     @Override
     public long syncUnitMask() {
-        return (super.syncUnitMask() | 1L << EXPRESSION_UNIT | 1L << RESULT_UNIT)
+        return (super.syncUnitMask()
+                        | 1L << EXPRESSION_UNIT
+                        | 1L << RESULT_UNIT
+                        | 1L << CONCAT_UNIT)
                 & ~(0xcL | SIGNAL_MASK);
     }
 
@@ -198,7 +221,8 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
     public void writeSyncUnit(int unit, ByteBuf output) {
         switch (unit) {
             case EXPRESSION_UNIT -> writeString(output, expression);
-            case RESULT_UNIT -> output.writeDouble(result);
+            case RESULT_UNIT -> writeString(output, result);
+            case CONCAT_UNIT -> output.writeBoolean(concat);
             default -> super.writeSyncUnit(unit, output);
         }
     }
@@ -207,7 +231,8 @@ public final class BlockEntityRadioTorchRelay extends BlockEntityRadioTorch {
     public void readSyncUnit(int unit, ByteBuf input) {
         switch (unit) {
             case EXPRESSION_UNIT -> expression = readString(input);
-            case RESULT_UNIT -> result = input.readDouble();
+            case RESULT_UNIT -> result = readString(input);
+            case CONCAT_UNIT -> concat = input.readBoolean();
             default -> super.readSyncUnit(unit, input);
         }
     }

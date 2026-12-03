@@ -36,6 +36,7 @@ public class RenderMassStorage
         implements BlockEntityRenderer<BlockEntityMassStorage, RenderMassStorage.State>,
                 ConcurrentRenderStateExtraction {
     public static final int TEXT_COLOR = 0xFF00FF00;
+    public static final int TEXT_COLOR_OUTPUT = 0xFFFF0000;
     public static final int VIEW_DISTANCE = 32;
 
     private final ItemModelResolver itemModelResolver;
@@ -44,6 +45,11 @@ public class RenderMassStorage
     public RenderMassStorage(BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = com.hbm.backport.client.itemmodel.ItemModelResolver.get();
         this.font = context.getFont();
+    }
+
+    // Upstream a6d198175: red count while in continuous output mode
+    public static int textColor(boolean output) {
+        return output ? TEXT_COLOR_OUTPUT : TEXT_COLOR;
     }
 
     public static String countText(int stockpile, boolean unicode) {
@@ -123,6 +129,7 @@ public class RenderMassStorage
                 state.type, type, ItemDisplayContext.GUI, storage.getLevel(), null, 0);
         state.facing = storage.getBlockState().getValue(BlockMassStorage.FACING);
         state.fraction = (float) storage.getStockpile() / storage.getCapacity();
+        state.output = storage.output;
         state.count =
                 countText(
                         storage.getStockpile(),
@@ -160,7 +167,7 @@ public class RenderMassStorage
                 true,
                 Font.DisplayMode.NORMAL,
                 LightTexture.FULL_BRIGHT,
-                TEXT_COLOR,
+                textColor(state.output),
                 0,
                 0);
         poseStack.popPose();
@@ -186,5 +193,6 @@ public class RenderMassStorage
         public float fraction;
         public String count = "0";
         public boolean iconOnly;
+        public boolean output;
     }
 }

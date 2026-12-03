@@ -194,6 +194,8 @@ public final class ResourceManager {
     public static final HFRWavefrontObject radar = load("models/machines/radar.obj");
     public static final HFRWavefrontObject radar_large = load("models/machines/radar_large.obj");
     public static final HFRWavefrontObject satlink = load("models/machines/satlink.obj");
+    public static final HFRWavefrontObject tracking_radar =
+            load("models/machines/tracking_radar.obj").noSmooth();
     public static final HFRWavefrontObject tower_small = load("models/machines/tower_small.obj");
     public static final HFRWavefrontObject tower_large = load("models/machines/tower_large.obj");
     public static final HFRWavefrontObject dieselgen = load("models/machines/dieselgen.obj");
@@ -485,6 +487,8 @@ public final class ResourceManager {
             Library.id("textures/block/models/machines/radar_large.png");
     public static final ResourceLocation satlink_tex =
             Library.id("textures/block/models/machines/satlink.png");
+    public static final ResourceLocation tracking_radar_tex =
+            Library.id("textures/block/models/machines/tracking_radar.png");
     public static final ResourceLocation cyclotron_ashes_tex =
             Library.id("textures/block/models/machines/cyclotron_ashes.png");
     public static final ResourceLocation cyclotron_ashes_filled_tex =
@@ -931,6 +935,8 @@ public final class ResourceManager {
             Library.id("textures/models/trinkets/abel.png");
     public static final ResourceLocation bobble_abel_glow_tex =
             Library.id("textures/models/trinkets/abel_glow.png");
+    public static final ResourceLocation bobble_wolf_tex =
+            Library.id("textures/models/trinkets/wolfeclipses.png");
     public static final HFRWavefrontObject snowglobe = load("models/trinkets/snowglobe.obj");
     public static final ResourceLocation snowglobe_tex =
             Library.id("textures/models/trinkets/snowglobe.png");
@@ -985,6 +991,8 @@ public final class ResourceManager {
     public static final ResourceLocation minigun_tex = Library.id("textures/models/weapons/minigun.png");
     public static final ResourceLocation minigun_lacunae_tex =
             Library.id("textures/models/weapons/minigun_lacunae.png");
+    public static final ResourceLocation minigun_hell_tex =
+            Library.id("textures/models/weapons/minigun_hell.png");
     public static final ResourceLocation minigun_dual_tex =
             Library.id("textures/models/weapons/minigun_dual.png");
     public static final HFRWavefrontObject mas36 = load("models/weapons/mas36.obj");
@@ -1002,6 +1010,8 @@ public final class ResourceManager {
     public static final ResourceLocation henry_tex = Library.id("textures/models/weapons/henry.png");
     public static final ResourceLocation henry_lincoln_tex =
             Library.id("textures/models/weapons/henry_lincoln.png");
+    public static final ResourceLocation henry_counter_tex =
+            Library.id("textures/models/weapons/henry_counter.png");
     public static final HFRWavefrontObject lilmac = load("models/weapons/lilmac.obj");
     public static final ResourceLocation heavy_revolver_tex =
             Library.id("textures/models/weapons/heavy_revolver.png");
@@ -1061,6 +1071,8 @@ public final class ResourceManager {
             load("models/weapons/missile_launcher.obj");
     public static final ResourceLocation missile_launcher_tex =
             Library.id("textures/models/weapons/missile_launcher.png");
+    public static final ResourceLocation missile_launcher_laser_tex =
+            Library.id("textures/models/weapons/missile_launcher_laser.png");
     public static final HFRWavefrontObject projectiles = load("models/projectiles/projectiles.obj");
     public static final ResourceLocation rocket_mirv_tex =
             Library.id("textures/models/projectiles/rocket_mirv.png");
@@ -1270,6 +1282,7 @@ public final class ResourceManager {
     public static final HFRWavefrontObject plasticbag = load("models/mobs/plasticbag.obj");
     public static final HFRWavefrontObject maskman = load("models/mobs/maskman.obj");
     public static final HFRWavefrontObject ufo = load("models/mobs/ufo.obj");
+    public static final HFRWavefrontObject mass = load("models/mobs/mass.obj");
     public static final HFRWavefrontObject bot_prime_head = load("models/mobs/bot_prime_head.obj");
     public static final HFRWavefrontObject bot_prime_body = load("models/mobs/bot_prime_body.obj");
     public static final ResourceLocation teslacrab_tex = Library.id("textures/entity/teslacrab.png");
@@ -1284,6 +1297,7 @@ public final class ResourceManager {
     public static final ResourceLocation maskman_tex = Library.id("textures/entity/maskman.png");
     public static final ResourceLocation iou_tex = Library.id("textures/entity/iou.png");
     public static final ResourceLocation ufo_tex = Library.id("textures/entity/ufo.png");
+    public static final ResourceLocation mass_tex = Library.id("textures/entity/mass.png");
     public static final ResourceLocation mark_zero_head_tex =
             Library.id("textures/entity/mark_zero_head.png");
     public static final ResourceLocation mark_zero_body_tex =

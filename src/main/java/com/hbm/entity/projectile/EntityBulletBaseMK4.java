@@ -4,12 +4,15 @@
 
 package com.hbm.entity.projectile;
 
+import com.hbm.blocks.generic.BlockRedBrick;
 import com.hbm.entity.ModEntities;
 import com.hbm.items.weapon.sedna.BulletConfig.ProjectileType;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryTool;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.ChunkUtil;
+import com.hbm.util.HitscanUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -219,6 +223,11 @@ public class EntityBulletBaseMK4 extends EntityThrowableInterp {
     }
 
     @Override
+    public HitResult doHitscan(Vec3 pos, Vec3 nextPos) {
+        return HitscanUtil.hitscanBullet(this.level(), pos, nextPos, this);
+    }
+
+    @Override
     public void remove(RemovalReason reason) {
         super.remove(reason);
 
@@ -228,6 +237,20 @@ public class EntityBulletBaseMK4 extends EntityThrowableInterp {
     @Override
     protected void onImpact(HitResult mop) {
         if (!this.level().isClientSide()) {
+
+            if (this.config.corrupted
+                    && mop instanceof BlockHitResult blockHit
+                    && mop.getType() == HitResult.Type.BLOCK) {
+                BlockPos hit = blockHit.getBlockPos();
+                if (BlockRedBrick.isHidden(this.level().getBlockState(hit))) {
+                    BlockRedBrick.buildShaft(
+                            this.level(),
+                            hit.getX(),
+                            hit.getY(),
+                            hit.getZ(),
+                            blockHit.getDirection().getOpposite());
+                }
+            }
 
             if (this.config.onImpact != null) this.config.onImpact.accept(this, mop);
             if (this.isRemoved() || this.inGround) return;

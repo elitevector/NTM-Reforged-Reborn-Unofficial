@@ -11,8 +11,7 @@
       "ingredient": "#hbm:billets/plutonium_rg"
     },
     {
-      "count": 12,
-      "ingredient": "hbm:circuit_atomic_clock"
+      "ingredient": "hbm:satellite_science_sensor"
     },
     {
       "count": 16,

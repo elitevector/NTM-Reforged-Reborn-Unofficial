@@ -536,6 +536,7 @@ public class LegoClient {
     public static RenderBeam.BeamDrawer RENDER_LASER_CYAN = laser(0x15, 0x15, 0x80);
     public static RenderBeam.BeamDrawer RENDER_LASER_PURPLE = laser(0x60, 0x15, 0x80);
     public static RenderBeam.BeamDrawer RENDER_LASER_WHITE = laser(0x15, 0x15, 0x15);
+    public static RenderBeam.BeamDrawer RENDER_LASER_ORANGE = laser(0x20, 0x10, 0x00, 6, 0.05F);
 
     private static double beamAge(RenderBeam.State state) {
         return Mth.clamp(
@@ -719,6 +720,11 @@ public class LegoClient {
     }
 
     private static RenderBeam.BeamDrawer laser(int r, int g, int b) {
+        return laser(r, g, b, 4, 0.025F);
+    }
+
+    private static RenderBeam.BeamDrawer laser(
+            int r, int g, int b, int layers, float thickness) {
         return (state, pose, collector) -> {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180 - state.yaw));
@@ -743,8 +749,8 @@ public class LegoClient {
                     state.age / 3,
                     (int) (state.beamLength / 2 + 1),
                     0F,
-                    4,
-                    0.025F);
+                    layers,
+                    thickness);
             pose.popPose();
         };
     }

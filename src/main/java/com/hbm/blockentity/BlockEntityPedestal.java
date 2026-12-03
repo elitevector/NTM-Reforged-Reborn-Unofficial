@@ -67,6 +67,9 @@ public class BlockEntityPedestal extends BlockEntityCompat implements Synced, Sy
     @SyncField(units = 1L)
     public ItemStack item = ItemStack.EMPTY;
 
+    /** 1.7.10 pedestal meta 1: taking the item breaks it and releases the Mass below. */
+    public boolean bait = false;
+
     public BlockEntityPedestal(BlockPos pos, BlockState state) {
         super(ModBlockEntities.NTM_PEDESTAL.get(), pos, state);
     }
@@ -131,12 +134,14 @@ public class BlockEntityPedestal extends BlockEntityCompat implements Synced, Sy
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         if (!item.isEmpty()) out.store("item", ItemStack.CODEC, item);
+        if (bait) out.putBoolean("bait", true);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         item = in.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        bait = in.getBooleanOr("bait", false);
     }
 
     @Override

@@ -6,6 +6,8 @@ package com.hbm.blocks.generic;
 import com.hbm.api.environment.Environment;
 import com.hbm.blockentity.BlockEntityPedestal;
 import com.hbm.blocks.ITickingBlock;
+import com.hbm.entity.ModEntities;
+import com.hbm.entity.mob.EntityMass;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.inventory.recipes.PedestalRecipe;
 import com.hbm.inventory.recipes.PedestalRecipes;
@@ -132,7 +134,15 @@ public class BlockPedestal extends BlockCompat implements ITickingBlock {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             player.setItemInHand(InteractionHand.MAIN_HAND, pedestal.item.copy());
             pedestal.item = ItemStack.EMPTY;
-            update(level, pos, state, pedestal);
+            if (pedestal.bait) {
+                pedestal.setChanged();
+                level.destroyBlock(pos, false);
+                EntityMass mass = new EntityMass(ModEntities.MASS.get(), level);
+                mass.moveTo(pos.getX() + 0.5, pos.getY() - 10, pos.getZ() + 0.5, 0F, 0F);
+                level.addFreshEntity(mass);
+            } else {
+                update(level, pos, state, pedestal);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

@@ -260,6 +260,8 @@ public class BulletConfig implements Cloneable {
     public boolean isSpectral = false;
     public int selfDamageDelay = 2;
     public boolean blackPowder = false;
+    /** Corrupted ammo: hitting a hidden red brick builds the brick shaft. */
+    public boolean corrupted = false;
     public boolean renderRotations = true;
     public SpentCasing casing;
     public BiConsumer<EntityBulletBeamBase, HitResult> onImpactBeam;
@@ -430,6 +432,11 @@ public class BulletConfig implements Cloneable {
 
     public BulletConfig setBlackPowder(boolean bp) {
         this.blackPowder = bp;
+        return this;
+    }
+
+    public BulletConfig setCorrupted(boolean c) {
+        this.corrupted = c;
         return this;
     }
 

@@ -7,8 +7,10 @@ package com.hbm.items.weapon.sedna.factory;
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.entity.effect.EntityFireLingering;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.entity.projectile.EntityBulletBeamBase;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.*;
+import com.hbm.handler.threading.TargetPoint;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.GunState;
@@ -18,6 +20,8 @@ import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
 import com.hbm.items.weapon.sedna.impl.ItemGunStinger;
 import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
+import com.hbm.packet.PacketWire;
+import com.hbm.packet.toclient.PlasmaBlastPayload;
 import com.hbm.registration.NeoForgeRegistrar;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.BusAnimation;
@@ -32,16 +36,19 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +64,8 @@ public class XFactoryRocket {
     public static BulletConfig[] rocket_ncrpa_steer;
 
     public static BulletConfig rocket_ff;
+
+    public static BulletConfig laser;
 
     public static Consumer<Entity> LAMBDA_STANDARD_ACCELERATE =
             (entity) -> {
@@ -121,6 +130,52 @@ public class XFactoryRocket {
                     }
                 }
             };
+    public static BiConsumer<EntityBulletBeamBase, HitResult> LAMBDA_LASER_HIT =
+            (beam, mop) -> {
+                Vec3 hit = mop.getLocation();
+                if (mop instanceof BlockHitResult blockHit
+                        && mop.getType() == HitResult.Type.BLOCK) {
+                    Direction dir = blockHit.getDirection();
+                    hit = hit.add(dir.getStepX() * 0.5, dir.getStepY() * 0.5, dir.getStepZ() * 0.5);
+                }
+
+                ExplosionVNT vnt =
+                        new ExplosionVNT(beam.level(), hit.x, hit.y, hit.z, 1F, beam.getThrower());
+                vnt.setEntityProcessor(
+                        new EntityProcessorCrossSmooth(1, beam.damage)
+                                .setDamageClass(beam.config.dmgClass));
+                vnt.setPlayerProcessor(new PlayerProcessorStandard());
+                vnt.explode();
+                beam.level()
+                        .playSound(
+                                null,
+                                hit.x,
+                                hit.y,
+                                hit.z,
+                                ModSounds.UFO_BLAST.get(),
+                                SoundSource.PLAYERS,
+                                5.0F,
+                                0.6F + beam.level().getRandom().nextFloat() * 0.2F);
+
+                if (beam.level() instanceof ServerLevel server) {
+                    float yaw = server.getRandom().nextFloat() * 180F;
+                    for (int i = 0; i < 3; i++) {
+                        PacketWire.sendToAllAround(
+                                new PlasmaBlastPayload(
+                                        hit.x,
+                                        hit.y,
+                                        hit.z,
+                                        1.0F,
+                                        0.25F,
+                                        0.0F,
+                                        -60F + 60F * i,
+                                        yaw,
+                                        2F),
+                                new TargetPoint(server, hit.x, hit.y, hit.z, 100));
+                    }
+                }
+            };
+
     public static BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_STANDARD_EXPLODE_DEMO =
             (bullet, mop) -> {
                 if (mop instanceof EntityHitResult && bullet.tickCount < 3) return;
@@ -635,6 +690,18 @@ public class XFactoryRocket {
                         .setVel(7F)
                         .setOnImpact(LAMBDA_MICRO_EXPLODE);
 
+        laser =
+                new BulletConfig()
+                        .setItem(() -> Items.REDSTONE)
+                        .setupDamageClass(DamageClass.SUBATOMIC)
+                        .setBeam()
+                        .setSpread(0.0F)
+                        .setLife(5)
+                        .setRenderRotations(false)
+                        .setDoesPenetrate(true)
+                        .setOnBeamImpact(LAMBDA_LASER_HIT)
+                        .setCorrupted(true);
+
         ModItems.GUN_PANZERSCHRECK =
                 NeoForgeRegistrar.registerItem(
                         "gun_panzerschreck",
@@ -873,6 +940,45 @@ public class XFactoryRocket {
                                                                 Orchestras
                                                                         .ORCHESTRA_MISSILE_LAUNCHER))
                                         .setDefaultAmmo(EnumAmmo.ROCKET_HEAT, 5),
+                        Item.Properties::new);
+        ModItems.GUN_MISSILE_LAUNCHER_LASER =
+                NeoForgeRegistrar.registerItem(
+                        "gun_missile_launcher_laser",
+                        props ->
+                                new ItemGunBaseNT(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        new GunConfig()
+                                                .dura(50_000)
+                                                .draw(20)
+                                                .inspect(40)
+                                                .crosshair(Crosshair.L_CIRCUMFLEX)
+                                                .hideCrosshair(false)
+                                                .rec(
+                                                        new Receiver(0)
+                                                                .dmg(GunValues.GUN_LASER_DAMAGE)
+                                                                .spreadHipfire(0F)
+                                                                .delay(20)
+                                                                .reload(48)
+                                                                .jam(33)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_ROCKET_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        2.0F)
+                                                                .mag(
+                                                                        new MagazineFullReload(
+                                                                                        0, 20)
+                                                                                .addConfigs(laser))
+                                                                .offset(1, -0.0625 * 1.5, -0.1875D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_ROCKET))
+                                                .setupStandardConfiguration()
+                                                .pp(LAMBDA_MISSILE_LAUNCHER_PRIMARY_PRESS)
+                                                .anim(LAMBDA_MISSILE_LAUNCHER_ANIMS)
+                                                .orchestra(Orchestras.ORCHESTRA_MISSILE_LAUNCHER)),
                         Item.Properties::new);
     }
 }

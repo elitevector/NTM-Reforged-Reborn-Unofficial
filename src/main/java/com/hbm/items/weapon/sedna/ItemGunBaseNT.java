@@ -37,6 +37,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -107,8 +108,28 @@ public class ItemGunBaseNT extends ItemCompat
         this.quality = quality;
         this.lastShot = new long[cfg.length];
         for (int i = 0; i < cfg.length; i++) cfg[i].index = i;
-        if (quality == WeaponQuality.LEGENDARY || quality == WeaponQuality.SECRET)
-            secrets.add(this);
+        if (quality == WeaponQuality.LEGENDARY
+                || quality == WeaponQuality.SECRET
+                || quality == WeaponQuality.CORRUPTED) secrets.add(this);
+    }
+
+    /**
+     * 1.7.10 meta 666: a CORRUPTED gun only works and renders with it. Guns have no durability,
+     * so the raw damage component (unclamped) stands in for the metadata.
+     */
+    public static final int CORRUPTED_META = 666;
+
+    public static boolean hasCorruptedMeta(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.DAMAGE, 0) == CORRUPTED_META;
+    }
+
+    public static void setCorruptedMeta(ItemStack stack) {
+        stack.set(DataComponents.DAMAGE, CORRUPTED_META);
+    }
+
+    /** CORRUPTED quality without meta 666: keybinds ignored, not rendered. */
+    public boolean isInert(ItemStack stack) {
+        return this.quality == WeaponQuality.CORRUPTED && !hasCorruptedMeta(stack);
     }
 
     public static void setupRecoil(float vertical, float horizontal, float decay, float rebound) {
@@ -535,6 +556,14 @@ public class ItemGunBaseNT extends ItemCompat
                         Component.translatable("gui.weapon.quality.utility")
                                 .withStyle(ChatFormatting.GREEN));
                 break;
+            case CORRUPTED:
+                list.accept(
+                        Component.translatable("gui.weapon.quality.corrupted")
+                                .withStyle(
+                                        BobMathUtil.getBlink()
+                                                ? ChatFormatting.DARK_PURPLE
+                                                : ChatFormatting.LIGHT_PURPLE));
+                break;
             case SECRET:
                 list.accept(
                         Component.translatable("gui.weapon.quality.secret")
@@ -583,6 +612,7 @@ public class ItemGunBaseNT extends ItemCompat
             EnumKeybind keybind,
             boolean newState) {
         if (!ItemData.ENABLE_GUNS.get()) return;
+        if (this.isInert(stack)) return;
 
         int configs = this.configs_DNA.length;
 
@@ -729,6 +759,7 @@ public class ItemGunBaseNT extends ItemCompat
         LEGENDARY,
         SPECIAL,
         UTILITY,
+        CORRUPTED,
         SECRET,
         DEBUG
     }

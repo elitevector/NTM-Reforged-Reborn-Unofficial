@@ -215,7 +215,8 @@ public class GunItemRenderer
                 dark,
                 light,
                 grip,
-                firstPerson);
+                firstPerson,
+                stack.getItem() instanceof ItemGunBaseNT gun && gun.isInert(stack));
     }
 
     public Shot shot(ItemStack stack, DrawSet set, @Nullable ItemOwner owner) {
@@ -238,6 +239,7 @@ public class GunItemRenderer
     }
 
     public void visitDraws(Argument argument, DrawVisitor visitor) {
+        if (argument.inert()) return;
         List<BakedDraw> active =
                 switch (argument.set()) {
                     case GUI -> guiDraws;
@@ -266,6 +268,7 @@ public class GunItemRenderer
     }
 
     public void visitMuzzles(Argument argument, MuzzleVisitor visitor) {
+        if (argument.inert()) return;
         List<BakedMuzzle> muzzles =
                 switch (argument.set()) {
                     case EQUIPPED -> equippedMuzzles;
@@ -338,8 +341,11 @@ public class GunItemRenderer
                                 -1,
                                 -1,
                                 -1,
-                                null)
+                                null,
+                                false)
                         : argument;
+        // corrupted guns without meta 666 are not rendered at all
+        if (arg.inert()) return;
         if (arg.firstPerson() != null) {
             FirstPerson firstPerson = arg.firstPerson();
             ItemRenderWeaponBase renderer = firstPerson.renderer();
@@ -559,7 +565,8 @@ public class GunItemRenderer
             int dark,
             int light,
             int grip,
-            @Nullable FirstPerson firstPerson) {}
+            @Nullable FirstPerson firstPerson,
+            boolean inert) {}
 
     public record FirstPerson(
             @Nullable ItemRenderWeaponBase renderer,

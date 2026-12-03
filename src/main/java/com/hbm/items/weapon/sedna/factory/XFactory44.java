@@ -8,13 +8,18 @@ import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.EntityBoxcar;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityTorpedo;
+import com.hbm.inventory.material.MaterialShapes;
+import com.hbm.inventory.material.Mats;
 import com.hbm.items.EnumCasingType;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.GunState;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.WeaponQuality;
+import com.hbm.items.special.Autogen;
 import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
+import com.hbm.items.weapon.sedna.impl.ItemGunCounter;
 import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
@@ -27,11 +32,14 @@ import com.hbm.render.anim.BusAnimation;
 import com.hbm.render.anim.BusAnimationKeyframe.IType;
 import com.hbm.render.anim.BusAnimationSequence;
 import com.hbm.sound.ModSounds;
+import com.hbm.util.DamageClass;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
@@ -49,6 +57,7 @@ public class XFactory44 {
     public static BulletConfig m44_express;
     public static BulletConfig m44_equestrian_pip;
     public static BulletConfig m44_equestrian_mn7;
+    public static BulletConfig rebar;
 
     public static BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_BOXCAR =
             (bullet, mop) -> {
@@ -526,6 +535,20 @@ public class XFactory44 {
                 return null;
             };
 
+    public static IProtectiveItem COUNTER_PROTECTION_MODULE =
+            new IProtectiveItem() {
+                @Override
+                public float[] getCurrentDTDR(
+                        ItemStack stack,
+                        LivingEntity entity,
+                        DamageSource damage,
+                        float amount,
+                        float pierceDT,
+                        float pierce) {
+                    return new float[] {30F, 0F};
+                }
+            };
+
     public static void init() {
         SpentCasing casing44 =
                 new SpentCasing(CasingType.STRAIGHT)
@@ -600,6 +623,15 @@ public class XFactory44 {
                                 casing44.clone()
                                         .setColor(SpentCasing.COLOR_CASE_EQUESTRIAN)
                                         .register("m44equestrianMn7"));
+        rebar =
+                new BulletConfig()
+                        .setItem(() -> Autogen.require(MaterialShapes.BOLT, Mats.MAT_STEEL))
+                        .setupDamageClass(DamageClass.EXPLOSIVE)
+                        .setThresholdNegation(35F)
+                        .setArmorPiercing(0.5F)
+                        .setHeadshot(2.5F)
+                        .setCorrupted(true)
+                        .setCasing(casing44.clone().register("rebar"));
 
         ModItems.GUN_HENRY =
                 NeoForgeRegistrar.registerItem(
@@ -700,6 +732,46 @@ public class XFactory44 {
                                                         .anim(LAMBDA_HENRY_ANIMS)
                                                         .orchestra(Orchestras.ORCHESTRA_HENRY))
                                         .setDefaultAmmo(EnumAmmo.M44_JHP, 14),
+                        Item.Properties::new);
+        ModItems.GUN_HENRY_COUNTER =
+                NeoForgeRegistrar.registerItem(
+                        "gun_henry_counter",
+                        props ->
+                                new ItemGunCounter(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        new GunConfig()
+                                                .dura(30_000)
+                                                .draw(15)
+                                                .inspect(23)
+                                                .reloadSequential(true)
+                                                .crosshair(Crosshair.L_CIRCUMFLEX)
+                                                .smoke(Lego.LAMBDA_STANDARD_SMOKE)
+                                                .rec(
+                                                        new Receiver(0)
+                                                                .dmg(GunValues.GUN_COUNTER_DAMAGE)
+                                                                .spreadHipfire(0F)
+                                                                .delay(20)
+                                                                .reload(25, 11, 14, 8)
+                                                                .jam(45)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_RIFLE_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        0.75F)
+                                                                .mag(
+                                                                        new MagazineSingleReload(
+                                                                                        0, 14)
+                                                                                .addConfigs(rebar))
+                                                                .offset(0.75, -0.0625, -0.1875D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_HENRY))
+                                                .setupStandardConfiguration()
+                                                .resistance(COUNTER_PROTECTION_MODULE)
+                                                .anim(LAMBDA_HENRY_ANIMS)
+                                                .orchestra(Orchestras.ORCHESTRA_HENRY)),
                         Item.Properties::new);
 
         ModItems.GUN_HEAVY_REVOLVER =

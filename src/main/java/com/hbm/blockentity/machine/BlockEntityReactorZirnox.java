@@ -179,8 +179,8 @@ public class BlockEntityReactorZirnox extends BlockEntityMachineBase
         if (redstonePowered) isOn = true;
         this.output = 0;
 
-        boolean loaded = carbonDioxide.loadTank(24, 26, inventory);
-        loaded |= water.loadTank(25, 27, inventory);
+        // PR #3535: water is no longer loaded from containers, CO2 empties into slot 25
+        boolean loaded = carbonDioxide.loadTank(24, 25, inventory);
         if (loaded) setChanged();
 
         if (isOn) {

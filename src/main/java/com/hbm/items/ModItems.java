@@ -3038,6 +3038,8 @@ public final class ModItems {
                             () -> new Item.Properties().stacksTo(1))
                     .subtypes(ItemSubtype.MISSILE);
 
+    public static final RegistryHandle<ItemSingularity> SINGULARITY_PROTO =
+            singularity("singularity_proto", ItemSingularity::protoBlast);
     public static final RegistryHandle<ItemSingularity> BLACK_HOLE =
             singularity("black_hole", EntityBlackHole::new, 1.5F);
     public static final RegistryHandle<ItemSingularity> SINGULARITY =
@@ -4964,6 +4966,11 @@ public final class ModItems {
     public static final RegistryHandle<ItemOrbitalAssembly> ORBITAL_ASSEMBLY =
             Reg.item(
                     "orbital_assembly",
+                    ItemOrbitalAssembly::new,
+                    () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<ItemOrbitalAssembly> ORBITAL_ASSEMBLY_SINGULARITY =
+            Reg.item(
+                    "orbital_assembly_singularity",
                     ItemOrbitalAssembly::new,
                     () -> new Item.Properties().stacksTo(1));
     public static final RegistryHandle<ItemSatelliteChip> SAT_MAPPER =
@@ -9080,6 +9087,7 @@ public final class ModItems {
     public static RegistryHandle<ItemGunBaseNT> GUN_LIGHT_REVOLVER_DANI;
     public static RegistryHandle<ItemGunBaseNT> GUN_HENRY;
     public static RegistryHandle<ItemGunBaseNT> GUN_HENRY_LINCOLN;
+    public static RegistryHandle<ItemGunBaseNT> GUN_HENRY_COUNTER;
     public static RegistryHandle<ItemGunBaseNT> GUN_HEAVY_REVOLVER;
     public static RegistryHandle<ItemGunBaseNT> GUN_HEAVY_REVOLVER_LILMAC;
     public static RegistryHandle<ItemGunBaseNT> GUN_HEAVY_REVOLVER_PROTEGE;
@@ -9138,12 +9146,14 @@ public final class ModItems {
     public static RegistryHandle<ItemGunBaseNT> GUN_QUADRO;
     public static RegistryHandle<ItemGunBaseNT> GUN_FLIEGERFAUST;
     public static RegistryHandle<ItemGunBaseNT> GUN_MISSILE_LAUNCHER;
+    public static RegistryHandle<ItemGunBaseNT> GUN_MISSILE_LAUNCHER_LASER;
     public static RegistryHandle<ItemGunNI4NI> GUN_N_I_4_N_I;
     public static RegistryHandle<ItemGunBaseNT> GUN_DOUBLE_BARREL;
     public static RegistryHandle<ItemGunBaseNT> GUN_DOUBLE_BARREL_SACRED_DRAGON;
     public static RegistryHandle<ItemGunBaseNT> GUN_MINIGUN;
     public static RegistryHandle<ItemGunBaseNT> GUN_MINIGUN_LACUNAE;
     public static RegistryHandle<ItemGunBaseNT> GUN_MINIGUN_DUAL;
+    public static RegistryHandle<ItemGunBaseNT> GUN_MINIGUN_HELL;
     public static RegistryHandle<ItemGunBaseNT> GUN_MAS36;
     private static @Nullable Map<Item, ItemLike> fuelMap;
 
@@ -10394,6 +10404,14 @@ public final class ModItems {
         return Reg.item(
                 name,
                 props -> new ItemSingularity(factory, size, props),
+                () -> new Item.Properties().stacksTo(1).craftRemainder(NUCLEAR_WASTE.get()));
+    }
+
+    private static RegistryHandle<ItemSingularity> singularity(
+            String name, java.util.function.Consumer<net.minecraft.world.entity.item.ItemEntity> effect) {
+        return Reg.item(
+                name,
+                props -> new ItemSingularity(effect, props),
                 () -> new Item.Properties().stacksTo(1).craftRemainder(NUCLEAR_WASTE.get()));
     }
 

@@ -8,5 +8,6 @@ public enum EnumSecretType {
     CONTROLLER,
     SELENIUM_STEEL,
     ABERRATOR,
-    FOLLY
+    FOLLY,
+    GLOB
 }

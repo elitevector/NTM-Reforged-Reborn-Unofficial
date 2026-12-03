@@ -55,6 +55,10 @@
       "weight": 2
     },
     {
+      "structure": "hbm:altar",
+      "weight": 2
+    },
+    {
       "structure": "hbm:features",
       "weight": 50
     },

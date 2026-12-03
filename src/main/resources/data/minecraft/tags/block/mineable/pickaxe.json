@@ -55,6 +55,7 @@
     "hbm:machine_fensu",
     "hbm:press_preheater",
     "hbm:machine_satlink",
+    "hbm:machine_tracking_radar",
     "hbm:deco_emitter",
     "hbm:part_emitter",
     "hbm:multiblock_cell_h3_r3",

@@ -546,6 +546,11 @@ public final class RecipePages {
         hidden.add(ModItems.GUIDE_BOOK.stack(com.hbm.items.tool.ItemGuideBook.BookType.TEST));
         hidden.add(ModItems.GUIDE_BOOK.stack(com.hbm.items.tool.ItemGuideBook.BookType.HADRON));
         hidden.add(new ItemStack(ModItems.AMS_CORE_THINGY));
+        // removed upstream with the singularity rework, kept registered for old worlds
+        hidden.add(new ItemStack(ModItems.SINGULARITY_COUNTER_RESONANT.get()));
+        hidden.add(new ItemStack(ModItems.SINGULARITY_SUPER_HEATED.get()));
+        // old 1x1 pump: deprecated upstream (no recipe, no creative tab), replaced by flow_control_pump
+        hidden.add(new ItemStack(ModBlocks.FLUID_PUMP.get()));
         ItemBattery memory = ModItems.MEMORY.get();
         hidden.add(memory.empty());
         hidden.add(memory.full());

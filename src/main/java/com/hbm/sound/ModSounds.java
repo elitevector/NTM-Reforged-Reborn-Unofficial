@@ -42,6 +42,7 @@ public final class ModSounds {
     public static RegistryHandle<SoundEvent> QMAW_SINGER;
     public static RegistryHandle<SoundEvent> STOP;
     public static RegistryHandle<SoundEvent> UFO_BLAST;
+    public static RegistryHandle<SoundEvent> MASS_SCREAM;
     public static RegistryHandle<SoundEvent> PRESS_OPERATE;
     public static RegistryHandle<SoundEvent> LEVER_LARGE;
     public static RegistryHandle<SoundEvent> LEVER_START;
@@ -323,6 +324,7 @@ public final class ModSounds {
         GAVEL = NeoForgeRegistrar.registerSound("weapon.whack");
         STOP = NeoForgeRegistrar.registerSound("weapon.stop");
         UFO_BLAST = NeoForgeRegistrar.registerSound("ufo_blast");
+        MASS_SCREAM = NeoForgeRegistrar.registerSound("mass_scream");
         PRESS_OPERATE = NeoForgeRegistrar.registerSound("press_operate");
         LEVER_LARGE = NeoForgeRegistrar.registerSound("block.lever_large");
         LEVER_START = NeoForgeRegistrar.registerSound("block.lever_start");

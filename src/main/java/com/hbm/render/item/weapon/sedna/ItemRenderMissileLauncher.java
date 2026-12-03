@@ -15,12 +15,19 @@ import net.minecraft.client.renderer.RenderType;
 import com.hbm.backport.client.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 public class ItemRenderMissileLauncher extends ItemRenderWeaponBase {
     protected static String label = "AUTO";
-    private final RenderType body = RenderTypes.entityCutout(ResourceManager.missile_launcher_tex);
+    protected final ResourceLocation texture;
+    private final RenderType body;
+
+    public ItemRenderMissileLauncher(ResourceLocation texture) {
+        this.texture = texture;
+        this.body = RenderTypes.entityCutout(texture);
+    }
 
     @Override
     protected float aimZoom(ItemStack stack) {
@@ -130,22 +137,22 @@ public class ItemRenderMissileLauncher extends ItemRenderWeaponBase {
                 m,
                 ResourceManager.missile_launcher,
                 Parts.LAUNCHER,
-                ResourceManager.missile_launcher_tex);
+                texture);
         body.part(
                 m,
                 ResourceManager.missile_launcher,
                 Parts.FRONT,
-                ResourceManager.missile_launcher_tex);
+                texture);
         body.part(
                 m,
                 ResourceManager.missile_launcher,
                 Parts.PART_BARREL,
-                ResourceManager.missile_launcher_tex);
+                texture);
         body.part(
                 m,
                 ResourceManager.missile_launcher,
                 Parts.PART_MISSILE,
-                ResourceManager.missile_launcher_tex);
+                texture);
     }
 
     private static final class Parts {

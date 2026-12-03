@@ -46,6 +46,7 @@ public final class MassStorageVisual extends HbmDynamicBlockEntityVisual<BlockEn
     private float lastFraction = Float.NaN;
     private String lastCount = "";
     private boolean lastShown;
+    private boolean lastOutput;
     private boolean initialized;
 
     public MassStorageVisual(
@@ -119,10 +120,18 @@ public final class MassStorageVisual extends HbmDynamicBlockEntityVisual<BlockEn
                         : "";
         icon.set(shown ? type : ItemStack.EMPTY, ItemDisplayContext.GUI);
         icon.write(iconPose, partialTick);
-        if (!initialized || !text.equals(lastCount) || shown != lastShown) {
+        boolean output = blockEntity.output;
+        if (!initialized
+                || !text.equals(lastCount)
+                || shown != lastShown
+                || output != lastOutput) {
             count.set(
-                    shown ? Component.literal(text) : null, 0F, 44F, RenderMassStorage.TEXT_COLOR);
+                    shown ? Component.literal(text) : null,
+                    0F,
+                    44F,
+                    RenderMassStorage.textColor(output));
             lastCount = text;
+            lastOutput = output;
         }
         count.write(countPosing);
         if (initialized && shown == lastShown && fraction == lastFraction) return;

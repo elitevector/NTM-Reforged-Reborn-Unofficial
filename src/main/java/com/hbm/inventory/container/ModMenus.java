@@ -219,6 +219,7 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<MenuMachineFunnel>> MACHINE_FUNNEL;
     public static RegistryHandle<MenuType<MenuMachineMicrowave>> MACHINE_MICROWAVE;
     public static RegistryHandle<MenuType<MenuMachineSatLinker>> MACHINE_SATLINKER;
+    public static RegistryHandle<MenuType<MenuTrackingRadar>> TRACKING_RADAR;
     public static RegistryHandle<MenuType<MenuMachineSuperComputer>> MACHINE_SUPERCOMPUTER;
     public static RegistryHandle<MenuType<MenuTapeDrive>> MACHINE_TAPE_DRIVE;
     public static RegistryHandle<MenuType<MenuMachineKeyForge>> MACHINE_KEYFORGE;
@@ -650,6 +651,9 @@ public final class ModMenus {
         MACHINE_SATLINKER =
                 NeoForgeRegistrar.registerBlockEntityMenu(
                         "machine_satlinker", BlockEntityMachineSatLinker.class);
+        TRACKING_RADAR =
+                NeoForgeRegistrar.registerBlockEntityMenu(
+                        "machine_tracking_radar", BlockEntityMachineTrackingRadar.class);
         MACHINE_SUPERCOMPUTER =
                 NeoForgeRegistrar.registerBlockEntityMenu(
                         "machine_supercomputer", BlockEntityMachineSuperComputer.class);

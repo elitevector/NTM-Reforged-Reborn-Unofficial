@@ -1239,6 +1239,12 @@ public final class ModBlockEntities {
             be("satlink", BlockEntityMachineSatLink::new, ModBlocks.MACHINE_SATLINK)
                     .ticksClientAt(BlockEntityMachineSatLink::tickClient)
                     .ticksServerAt(BlockEntityMachineSatLink::tickServer);
+    public static final RegistryHandle<BlockEntityType<BlockEntityMachineTrackingRadar>>
+            TRACKING_RADAR =
+                    clientMachine(
+                            "tracking_radar",
+                            BlockEntityMachineTrackingRadar::new,
+                            ModBlocks.MACHINE_TRACKING_RADAR);
     public static final RegistryHandle<BlockEntityType<BlockEntityMachineKeyForge>> KEY_FORGE =
             be("key_forge", BlockEntityMachineKeyForge::new, ModBlocks.MACHINE_KEYFORGE);
     public static final RegistryHandle<BlockEntityType<BlockEntityThresher>> THRESHER =

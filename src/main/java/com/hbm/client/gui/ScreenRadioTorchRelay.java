@@ -28,6 +28,7 @@ public final class ScreenRadioTorchRelay extends ScreenCompat {
             Library.id("textures/gui/machine/gui_rtty_relay.png");
     private static final int X_SIZE = 256;
     private static final int Y_SIZE = 78;
+    private static final int CONCAT_X = 137;
     private static final int POLLING_X = 173;
     private static final int SAVE_X = 209;
     private static final int BUTTON_Y = 17;
@@ -107,6 +108,19 @@ public final class ScreenRadioTorchRelay extends ScreenCompat {
                     256,
                     256);
         }
+        if (rtty.concat) {
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    TEXTURE,
+                    guiLeft + CONCAT_X,
+                    guiTop + BUTTON_Y,
+                    18F,
+                    78F,
+                    BUTTON_SIZE,
+                    BUTTON_SIZE,
+                    256,
+                    256);
+        }
     }
 
     @Override
@@ -122,7 +136,13 @@ public final class ScreenRadioTorchRelay extends ScreenCompat {
                 0xFF404040,
                 false);
 
-        if (inButton(mouseX, mouseY, POLLING_X)) {
+        if (inButton(mouseX, mouseY, CONCAT_X)) {
+            graphics.setTooltipForNextFrame(
+                    font,
+                    Component.literal(rtty.concat ? "Concatenate" : "Calculate"),
+                    mouseX,
+                    mouseY);
+        } else if (inButton(mouseX, mouseY, POLLING_X)) {
             graphics.setTooltipForNextFrame(
                     font,
                     Component.literal(rtty.polling ? "Polling" : "State Change"),
@@ -138,6 +158,14 @@ public final class ScreenRadioTorchRelay extends ScreenCompat {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+
+        if (inButton(mouseX, mouseY, CONCAT_X)) {
+            click();
+            CompoundTag data = new CompoundTag();
+            data.putBoolean("m", !rtty.concat);
+            send(data);
+            return true;
+        }
 
         if (inButton(mouseX, mouseY, POLLING_X)) {
             click();

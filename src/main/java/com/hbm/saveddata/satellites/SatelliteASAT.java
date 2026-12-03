@@ -78,7 +78,8 @@ public class SatelliteASAT extends Satellite {
             SatelliteSavedData data = SatelliteSavedData.get(level);
             int freq = data.getFreqFromTargetId(target);
 
-            if (data.isFreqTaken(freq) && rand.nextBoolean()) {
+            if (data.isFreqTaken(freq)
+                    && (rand.nextBoolean() || target.equals(this.getPositionData()))) {
                 data.descend(freq);
                 ASATCreator.composeEffect(level);
                 this.tx = "TARGET DESTROYED";

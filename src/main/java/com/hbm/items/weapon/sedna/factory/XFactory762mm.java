@@ -6,10 +6,13 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.items.EnumCasingType;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
+import com.hbm.items.MaterialShapeRoster;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.GunState;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.LambdaContext;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT.WeaponQuality;
@@ -27,6 +30,8 @@ import com.hbm.sound.ModSounds;
 import com.hbm.util.DamageClass;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
@@ -44,6 +49,7 @@ public class XFactory762mm {
     public static BulletConfig energy_lacunae;
     public static BulletConfig energy_lacunae_overcharge;
     public static BulletConfig energy_lacunae_ir;
+    public static BulletConfig hell_pellet;
 
     public static BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_TINY_EXPLODE =
             (bullet, mop) -> {
@@ -52,6 +58,19 @@ public class XFactory762mm {
                         && entityHit.getEntity() == bullet.getThrower()) return;
                 Lego.tinyExplode(bullet, mop, 1.5F);
                 bullet.discard();
+            };
+    public static IProtectiveItem HELL_PROTECTION_MODULE =
+            new IProtectiveItem() {
+                @Override
+                public float[] getCurrentDTDR(
+                        ItemStack stack,
+                        LivingEntity entity,
+                        DamageSource damage,
+                        float amount,
+                        float pierceDT,
+                        float pierce) {
+                    return new float[] {30F, 0F};
+                }
             };
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_SECOND_MINIGUN =
             (stack, ctx) -> {
@@ -572,6 +591,23 @@ public class XFactory762mm {
                                         .setColor(SpentCasing.COLOR_CASE_44)
                                         .register("r762he"));
 
+        hell_pellet =
+                new BulletConfig()
+                        .setItem(() -> MaterialShapeRoster.require(MaterialShapes.NUGGET, Mats.MAT_LEAD))
+                        .setupDamageClass(DamageClass.ELECTRIC)
+                        .setCasing(EnumCasingType.SMALL_STEEL, 6)
+                        .setVel(0.5F)
+                        .setSpread(0.02F)
+                        .setThresholdNegation(25F)
+                        .setArmorPiercing(0.5F)
+                        .setCorrupted(true)
+                        .setLife(200)
+                        .setCasing(
+                                casing762
+                                        .clone()
+                                        .setColor(SpentCasing.COLOR_CASE_44)
+                                        .register("r762hell"));
+
         energy_lacunae =
                 new BulletConfig()
                         .setItem(EnumAmmo.CAPACITOR)
@@ -851,6 +887,45 @@ public class XFactory762mm {
                                                         .orchestra(
                                                                 Orchestras.ORCHESTRA_MINIGUN_DUAL))
                                         .setDefaultAmmo(EnumAmmo.R762_SP, 50),
+                        Item.Properties::new);
+        ModItems.GUN_MINIGUN_HELL =
+                NeoForgeRegistrar.registerItem(
+                        "gun_minigun_hell",
+                        props ->
+                                new ItemGunBaseNT(
+                                        WeaponQuality.CORRUPTED,
+                                        props,
+                                        new GunConfig()
+                                                .dura(500_000)
+                                                .draw(20)
+                                                .inspect(20)
+                                                .crosshair(Crosshair.L_CIRCLE)
+                                                .smoke(LAMBDA_SMOKE)
+                                                .rec(
+                                                        new Receiver(0)
+                                                                .dmg(GunValues.GUN_MINIGUN_HELL_DAMAGE)
+                                                                .delay(2)
+                                                                .auto(true)
+                                                                .dry(15)
+                                                                .spread(0.01F)
+                                                                .sound(
+                                                                        () ->
+                                                                                ModSounds
+                                                                                        .GUN_MINIGUN_FIRE
+                                                                                        .get(),
+                                                                        1.0F,
+                                                                        1.5F)
+                                                                .mag(
+                                                                        new MagazineBelt()
+                                                                                .addConfigs(
+                                                                                        hell_pellet))
+                                                                .offset(1, -0.0625 * 2.5, -0.25D)
+                                                                .setupStandardFire()
+                                                                .recoil(LAMBDA_RECOIL_MINIGUN))
+                                                .setupStandardConfiguration()
+                                                .resistance(HELL_PROTECTION_MODULE)
+                                                .anim(LAMBDA_MINIGUN_ANIMS)
+                                                .orchestra(Orchestras.ORCHESTRA_MINIGUN)),
                         Item.Properties::new);
 
         ModItems.GUN_MAS36 =

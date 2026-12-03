@@ -1,0 +1,21 @@
+{
+  "type": "hbm:plasma_forge",
+  "duration": 1200,
+  "ignition_temp": 10000000,
+  "input_fluids": [
+    {
+      "type": "hbm:stellar_flux",
+      "amount": 16000
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": "hbm:singularity"
+    }
+  ],
+  "order": 448,
+  "output_items": [
+    "hbm:black_hole"
+  ],
+  "power": 10000000
+}

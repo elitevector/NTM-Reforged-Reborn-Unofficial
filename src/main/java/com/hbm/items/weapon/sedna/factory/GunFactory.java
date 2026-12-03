@@ -4,6 +4,7 @@
 
 package com.hbm.items.weapon.sedna.factory;
 
+import com.hbm.handler.Identity;
 import com.hbm.items.ItemAmmoEnums;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.*;
@@ -18,6 +19,7 @@ import com.hbm.registration.Reg;
 import com.hbm.sound.ModSounds;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -217,6 +219,24 @@ public class GunFactory {
         XFactoryTool.init();
         XFactoryDrill.init();
         XFactoryPA.init();
+    }
+
+    public static void grantCorruptedItem(Player player) {
+
+        /// preliminary crap code ///
+        int id = Identity.value % 3;
+        ItemStack stack =
+                id == 0
+                        ? new ItemStack(ModItems.GUN_HENRY_COUNTER.get())
+                        : id == 2
+                                ? new ItemStack(ModItems.GUN_MINIGUN_HELL.get())
+                                : new ItemStack(ModItems.GUN_MISSILE_LAUNCHER_LASER.get());
+        ItemGunBaseNT.setCorruptedMeta(stack);
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        } else {
+            player.inventoryMenu.broadcastChanges();
+        }
     }
 
     public enum EnumAmmo {

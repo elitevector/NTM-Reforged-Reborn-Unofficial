@@ -98,6 +98,9 @@ public final class NuclearTechNeoForge {
         NeoForgeServerEvents.install();
         NeoForgeRegistrar.subscribe(modBus);
         NuclearTech.init();
+        // corrupted guns: per-install identity (config/identity) and glob/stat-track events
+        com.hbm.handler.Identity.init(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().toFile());
+        com.hbm.handler.CorruptedHandler.register();
         // backport: Create electric motors (com.hbm.integration.create.motor); registered here, with
         // NTM's own blocks, and only with Create installed
         if (ModList.get().isLoaded("create"))

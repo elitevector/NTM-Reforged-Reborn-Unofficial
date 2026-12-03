@@ -193,7 +193,8 @@ public final class ModBlocks {
                             BlockBehaviour.Properties.of()
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) -> new DescBlockItem(block, props, 3));
     public static final RegistryHandle<CableGaugeBlock> RED_CABLE_GAUGE =
             Reg.blockItem(
                     "red_cable_gauge",
@@ -657,7 +658,8 @@ public final class ModBlocks {
                             BlockBehaviour.Properties.of()
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) -> new DescBlockItem(block, props, 3));
     public static final RegistryHandle<BlockRadiobox> RADIOBOX =
             Reg.blockItem(
                     "radiobox",
@@ -1538,7 +1540,8 @@ public final class ModBlocks {
                             BlockBehaviour.Properties.of()
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) -> new ItemBlockFluidTank(block, props, 16_000_000, 3));
     public static final RegistryHandle<MachineOrbus> MACHINE_ORBUS =
             Reg.blockItem(
                     "machine_orbus",
@@ -1547,7 +1550,8 @@ public final class ModBlocks {
                             BlockBehaviour.Properties.of()
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) -> new ItemBlockFluidTank(block, props, 512_000, 3));
     public static final RegistryHandle<MachineUF6Tank> MACHINE_UF6_TANK =
             Reg.blockItem(
                     "machine_uf6_tank",
@@ -1588,6 +1592,16 @@ public final class ModBlocks {
             Reg.blockItem(
                     "machine_satlink",
                     MachineSatLink::new,
+                    () ->
+                            BlockBehaviour.Properties.of()
+                                    .mapColor(MapColor.METAL)
+                                    .strength(5.0F, 6.0F)
+                                    .requiresCorrectToolForDrops()
+                                    .noOcclusion());
+    public static final RegistryHandle<MachineTrackingRadar> MACHINE_TRACKING_RADAR =
+            Reg.blockItem(
+                    "machine_tracking_radar",
+                    MachineTrackingRadar::new,
                     () ->
                             BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
@@ -1898,7 +1912,8 @@ public final class ModBlocks {
                             BlockBehaviour.Properties.of()
                                     .strength(5.0F, 12.0F)
                                     .requiresCorrectToolForDrops()
-                                    .noOcclusion());
+                                    .noOcclusion(),
+                    (block, props) -> new ItemBlockFluidTank(block, props, 256_000, 4));
     public static final RegistryHandle<BlockFluidBarrel> BARREL_PLASTIC =
             Reg.<BlockFluidBarrel>blockItem(
                             "barrel_plastic",

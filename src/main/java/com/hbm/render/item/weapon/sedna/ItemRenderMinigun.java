@@ -44,6 +44,7 @@ public class ItemRenderMinigun extends ItemRenderWeaponBase {
             ItemStack stack, PoseStack pose, SubmitNodeCollector collector, int light) {
 
         ItemGunBaseNT gun = (ItemGunBaseNT) stack.getItem();
+        boolean shortened = isShort(stack);
         double scale = 0.375D;
         pose.scale((float) scale, (float) scale, (float) scale);
 
@@ -62,6 +63,11 @@ public class ItemRenderMinigun extends ItemRenderWeaponBase {
 
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees((float) rotate[2]));
+        if (shortened) {
+            pose.translate(0, 0, -2);
+            pose.scale(1F, 1F, 0.5F);
+            pose.translate(0, 0, 2);
+        }
         submitPart(collector, pose, body, ResourceManager.minigun, Parts.BARRELS, light);
         pose.popPose();
 
@@ -75,7 +81,7 @@ public class ItemRenderMinigun extends ItemRenderWeaponBase {
         pose.popPose();
 
         pose.pushPose();
-        pose.translate(0, 0, 12);
+        pose.translate(0, 0, shortened ? 5 : 12);
         pose.mulPose(Axis.YP.rotationDegrees(90));
 
         if (stack.getItem() == ModItems.GUN_MINIGUN_LACUNAE.get()) {
@@ -99,6 +105,10 @@ public class ItemRenderMinigun extends ItemRenderWeaponBase {
         body.part(m, ResourceManager.minigun, Parts.GUN, texture);
         body.part(m, ResourceManager.minigun, Parts.GRIP, texture);
         body.part(m, ResourceManager.minigun, Parts.BARRELS, texture);
+    }
+
+    public boolean isShort(ItemStack stack) {
+        return stack.getItem() == ModItems.GUN_MINIGUN_HELL.get();
     }
 
     private static final class Parts {

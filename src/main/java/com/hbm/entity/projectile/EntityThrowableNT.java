@@ -160,18 +160,7 @@ public abstract class EntityThrowableNT extends ThrowableProjectileCompat {
             Vec3 pos = this.position();
             Vec3 nextPos = pos.add(motion);
             HitResult mop = null;
-            if (!this.isSpectral()) {
-                BlockHitResult blockHit =
-                        this.level()
-                                .clip(
-                                        new ClipContext(
-                                                pos,
-                                                nextPos,
-                                                ClipContext.Block.COLLIDER,
-                                                ClipContext.Fluid.NONE,
-                                                this));
-                if (blockHit.getType() != HitResult.Type.MISS) mop = blockHit;
-            }
+            if (!this.isSpectral()) mop = doHitscan(pos, nextPos);
 
             if (mop != null) {
                 nextPos = mop.getLocation();
@@ -272,6 +261,20 @@ public abstract class EntityThrowableNT extends ThrowableProjectileCompat {
 
             this.setDeltaMovement(this.getDeltaMovement().scale(drag).subtract(0, gravity, 0));
         }
+    }
+
+    /** Block raytrace of one movement step, null on a miss. */
+    public HitResult doHitscan(Vec3 pos, Vec3 nextPos) {
+        BlockHitResult blockHit =
+                this.level()
+                        .clip(
+                                new ClipContext(
+                                        pos,
+                                        nextPos,
+                                        ClipContext.Block.COLLIDER,
+                                        ClipContext.Fluid.NONE,
+                                        this));
+        return blockHit.getType() != HitResult.Type.MISS ? blockHit : null;
     }
 
     public boolean fullBlockCollisions() {

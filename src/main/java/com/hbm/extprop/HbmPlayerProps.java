@@ -68,7 +68,10 @@ public final class HbmPlayerProps {
                                                     .forGetter(p -> p.fbiMark),
                                             Codec.BOOL
                                                     .optionalFieldOf("radMark", false)
-                                                    .forGetter(p -> p.radMark))
+                                                    .forGetter(p -> p.radMark),
+                                            Codec.INT
+                                                    .optionalFieldOf("globsCollected", 0)
+                                                    .forGetter(p -> p.globsCollected))
                                     .apply(i, HbmPlayerProps::create));
     public final boolean[] craneKeysPressed = new boolean[EnumCraneKey.VALUES.length];
     public final boolean[] toolKeysPressed = new boolean[EnumToolKey.VALUES.length];
@@ -88,6 +91,9 @@ public final class HbmPlayerProps {
     public int maskManTimer;
     public long fbiMark;
     public boolean radMark;
+
+    /** Secret gun globs collected */
+    public int globsCollected = 0;
     public boolean dashKeyPressed;
     public int armorFlightIntent;
     public boolean euphemiumFallCapped;
@@ -109,8 +115,10 @@ public final class HbmPlayerProps {
             boolean crateOpenHeld,
             int maskManTimer,
             long fbiMark,
-            boolean radMark) {
+            boolean radMark,
+            int globsCollected) {
         HbmPlayerProps p = new HbmPlayerProps();
+        p.globsCollected = globsCollected;
         p.maskManTimer = maskManTimer;
         p.fbiMark = fbiMark;
         p.radMark = radMark;

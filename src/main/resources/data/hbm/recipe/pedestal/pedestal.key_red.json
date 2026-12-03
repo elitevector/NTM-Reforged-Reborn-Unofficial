@@ -2,31 +2,19 @@
   "type": "hbm:pedestal",
   "key": {
     "A": {
-      "ingredient": "hbm:key_red_cracked"
+      "ingredient": "hbm:item_secret_selenium_steel"
     },
     "B": {
-      "ingredient": "hbm:key_red_cracked"
+      "ingredient": "hbm:item_secret_selenium_steel"
     },
     "C": {
       "ingredient": "hbm:key_red_cracked"
     },
     "D": {
-      "ingredient": "hbm:key_red_cracked"
+      "ingredient": "hbm:item_secret_selenium_steel"
     },
     "E": {
       "ingredient": "hbm:gem_alexandrite"
-    },
-    "F": {
-      "ingredient": "hbm:key_red_cracked"
-    },
-    "G": {
-      "ingredient": "hbm:key_red_cracked"
-    },
-    "H": {
-      "ingredient": "hbm:key_red_cracked"
-    },
-    "I": {
-      "ingredient": "hbm:key_red_cracked"
     }
   },
   "order": 4352,
@@ -34,8 +22,8 @@
     "hbm:key_red"
   ],
   "pattern": [
-    "ABC",
-    "DEF",
-    "GHI"
+    " A ",
+    "BCD",
+    " E "
   ]
 }

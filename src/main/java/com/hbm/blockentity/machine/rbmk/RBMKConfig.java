@@ -5,6 +5,7 @@ package com.hbm.blockentity.machine.rbmk;
 
 import com.hbm.blocks.machine.rbmk.RBMKBase;
 import com.hbm.config.BalanceConfig;
+import com.hbm.config.NeoForgeHbmConfig;
 import com.hbm.data.MachineData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -79,7 +80,10 @@ public final class RBMKConfig {
     }
 
     public static boolean getReasimBoilers(Level world) {
-        return MachineData.RBMK_REASIM_BOILERS.get() || BalanceConfig.enable528ReasimBoilers;
+        // backport-fix: BF-163 the /ntmserver switch (rbmk reasim_boilers) first, then the data pack and 528
+        return NeoForgeHbmConfig.runtime().rbmkReasimBoilers()
+                || MachineData.RBMK_REASIM_BOILERS.get()
+                || BalanceConfig.enable528ReasimBoilers;
     }
 
     public static double getReaSimBoilerSpeed(Level world) {

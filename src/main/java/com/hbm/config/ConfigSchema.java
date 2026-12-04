@@ -38,6 +38,18 @@ public final class ConfigSchema {
                     false,
                     "Require redstone or remote control to operate large doors by hand, except the water door.");
 
+    // backport-fix: BF-163 1.7.10's gamerule dialReasimBoilers had no in-game switch here, only the
+    // machine_config/rbmk.json data pack value; settable again, now with /ntmserver
+    public static final ConfigEntry<Boolean> RBMK_REASIM_BOILERS =
+            bool(
+                    Domain.RUNTIME,
+                    "rbmk",
+                    "reasim_boilers",
+                    false,
+                    "ReaSim boilers (1.7.10 gamerule dialReasimBoilers): RBMK fuel channels boil water "
+                            + "themselves, fed by ReaSim water inlets and emptied by steam outlets. Also on when the "
+                            + "data pack value machine_config/rbmk.json reasim_boilers or 528 mode turns it on.");
+
     public static final ConfigEntry<Boolean> ENABLE_BOMBER_SHORT_MODE =
             bool(
                     Domain.RUNTIME,
@@ -611,6 +623,7 @@ public final class ConfigSchema {
                     CONVEYOR_CRAM_MAX,
                     CONVEYOR_CRAM_EXPLODE,
                     ULTRA_LARP_MODE,
+                    RBMK_REASIM_BOILERS,
                     ENABLE_BOMBER_SHORT_MODE,
                     FAR_TRACKING_RANGE,
                     ENABLE_LBSM,

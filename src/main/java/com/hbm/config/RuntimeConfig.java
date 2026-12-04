@@ -19,6 +19,11 @@ public interface RuntimeConfig {
         return store().get(ConfigSchema.ULTRA_LARP_MODE);
     }
 
+    // backport-fix: BF-163
+    default boolean rbmkReasimBoilers() {
+        return store().get(ConfigSchema.RBMK_REASIM_BOILERS);
+    }
+
     default int farTrackingRange() {
         return store().get(ConfigSchema.FAR_TRACKING_RANGE);
     }

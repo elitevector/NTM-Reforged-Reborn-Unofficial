@@ -67,6 +67,28 @@ public final class ChunkPublication {
                     RISEN.clear();
                     postLoads = 0;
                 });
+        NeoForgeServerEvents.onServerTickPost(server -> closeOrphans()); // backport-fix: BF-161
+    }
+
+    /**
+     * backport-fix: BF-161 a chunk opened in {@link #enter} and never closed. Vanilla's FULL task runs
+     * registerAllBlockEntitiesAfterLevelLoad and registerTickContainerInLevel back to back, so on the
+     * ground an entry lives inside one call. Sable loads the plot chunks of physics builds itself and
+     * only the first runs: the entry stayed for good, so loadingAny held every connector redraw of the
+     * level back (fittings stuck after a pipe or cable was broken) and the block entities of the plot
+     * chunk never joined their graphs (a barrel feeding nothing after a reload). Whatever is still
+     * open at the end of a tick is such an orphan: it is published here as registered would have.
+     */
+    private static void closeOrphans() {
+        if (LOADING.isEmpty()) return;
+        for (Loading entry : LOADING.toArray(new Loading[0x0])) {
+            if (entry.level.getChunkSource().getChunkNow(entry.chunk.getPos().x, entry.chunk.getPos().z)
+                    == entry.chunk) {
+                registered(entry.level, entry.chunk);
+            } else {
+                LOADING.remove(entry);
+            }
+        }
     }
 
     private static final class Loading {

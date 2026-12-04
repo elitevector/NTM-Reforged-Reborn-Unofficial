@@ -246,7 +246,10 @@ public final class PhysicalGraph {
     private static void publish(
             ServerLevel level, BlockPos pos, BlockState state, BlockState drawn) {
         if (drawn == state) return;
-        if (ChunkPublication.loadingAny(level) || ChunkDuctNodes.loadingChunk()) {
+        // backport-fix: BF-154 also while a chunk's saved block entities are being created
+        if (ChunkPublication.loadingAny(level)
+                || ChunkDuctNodes.loadingChunk()
+                || ChunkPublication.postLoading()) {
             DEFERRED.computeIfAbsent(level, l -> new LongOpenHashSet()).add(pos.asLong());
             return;
         }

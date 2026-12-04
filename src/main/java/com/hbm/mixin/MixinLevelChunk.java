@@ -89,6 +89,22 @@ public abstract class MixinLevelChunk extends ChunkAccess {
         }
     }
 
+    // backport-fix: BF-154 block entities saved in the chunk are created here, before the
+    // publication window; writes they cause wait until the end of the tick (ChunkPublication)
+    @WrapMethod(method = "runPostLoad")
+    private void hbm$postLoadWindow(Operation<Void> original) {
+        if (!(level instanceof ServerLevel)) {
+            original.call();
+            return;
+        }
+        ChunkPublication.enterPostLoad();
+        try {
+            original.call();
+        } finally {
+            ChunkPublication.leavePostLoad();
+        }
+    }
+
     @Inject(method = "registerTickContainerInLevel", at = @At("TAIL"))
     private void hbm$publish(ServerLevel server, CallbackInfo ci) {
         ChunkPublication.registered(server, (LevelChunk) (Object) this);

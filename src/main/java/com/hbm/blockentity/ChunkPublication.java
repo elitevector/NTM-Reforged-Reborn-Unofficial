@@ -36,13 +36,36 @@ public final class ChunkPublication {
     private static final List<Loading> LOADING = new ArrayList<>(2);
     private static final List<LevelChunk> RISEN = new ArrayList<>();
 
+    /**
+     * backport-fix: BF-154 depth of LevelChunk.runPostLoad on the server thread. That runs in the
+     * chunk's FULL task before the block-entity window above: block entities saved in the chunk are
+     * created there, and their clearRemoved (an RBMK column refreshing the loader below it) redrew
+     * neighbouring connectors with Level.setBlock. With Sable the block-change hook read a
+     * neighbouring chunk with a loading getChunk and the server thread parked until the watchdog.
+     */
+    private static int postLoads;
+
     private ChunkPublication() {}
+
+    public static void enterPostLoad() {
+        postLoads++;
+    }
+
+    public static void leavePostLoad() {
+        if (postLoads > 0) postLoads--;
+    }
+
+    /** backport-fix: BF-154 true while a chunk's saved block entities are being created. */
+    public static boolean postLoading() {
+        return postLoads > 0;
+    }
 
     public static void init() {
         NeoForgeServerEvents.onServerStopping(
                 server -> {
                     LOADING.clear();
                     RISEN.clear();
+                    postLoads = 0;
                 });
     }
 

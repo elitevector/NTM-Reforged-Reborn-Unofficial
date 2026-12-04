@@ -5,5 +5,5 @@
   "plugin": "com.hbm.mixin.sable.SableMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["MixinSableAssemblyListener", "MixinHoneyGlueEntity", "MixinSableTntImpact", "MixinSableBombImpact", "MixinSableTurbofanThrust"],
-  "client": ["MixinSableGasFlameParticle"]
+  "client": ["MixinSableGasFlameParticle", "MixinSableCoolingTowerParticle"]
 }

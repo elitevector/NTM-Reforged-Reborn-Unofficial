@@ -116,16 +116,43 @@ public final class WorldgenHeight {
     }
 
     public static int averageBaseHeight(Structure.GenerationContext context, BoundingBox box) {
+        ChunkGenerator generator = context.chunkGenerator();
+        int[] out = new int[box.getXSpan() * box.getZSpan()];
         long total = 0;
-        for (int height :
-                baseHeights(
-                        context.chunkGenerator(),
-                        context.heightAccessor(),
-                        context.randomState(),
-                        box)) {
-            total += height;
+        if (scanned(generator, context.heightAccessor(), context.randomState(), box, out)) {
+            for (int height : out) total += height;
+            return (int) (total / out.length);
         }
-        return (int) (total / ((long) box.getXSpan() * box.getZSpan()));
+        // backport-fix: BF-156 without the fast scan every column is a separate noise query
+        // (~2 ms each): a 24x24 footprint took over a second per try. An average does not need every
+        // column, every 4th in each direction (and the far edge) gives the same height
+        int count = 0;
+        for (int z = box.minZ(); ; z = Math.min(z + 4, box.maxZ())) {
+            for (int x = box.minX(); ; x = Math.min(x + 4, box.maxX())) {
+                total +=
+                        generator.getBaseHeight(
+                                x,
+                                z,
+                                Heightmap.Types.OCEAN_FLOOR_WG,
+                                context.heightAccessor(),
+                                context.randomState());
+                count++;
+                if (x == box.maxX()) break;
+            }
+            if (z == box.maxZ()) break;
+        }
+        return (int) (total / count);
+    }
+
+    private static boolean scanned(
+            ChunkGenerator generator,
+            LevelHeightAccessor heightAccessor,
+            RandomState randomState,
+            BoundingBox box,
+            int[] out) {
+        return generator.getClass() == NoiseBasedChunkGenerator.class
+                && BaseHeightScan.fill(
+                        (NoiseBasedChunkGenerator) generator, heightAccessor, randomState, box, out);
     }
 
     public static int[] baseHeights(
@@ -134,15 +161,7 @@ public final class WorldgenHeight {
             RandomState randomState,
             BoundingBox box) {
         int[] out = new int[box.getXSpan() * box.getZSpan()];
-        if (generator.getClass() == NoiseBasedChunkGenerator.class
-                && BaseHeightScan.fill(
-                        (NoiseBasedChunkGenerator) generator,
-                        heightAccessor,
-                        randomState,
-                        box,
-                        out)) {
-            return out;
-        }
+        if (scanned(generator, heightAccessor, randomState, box, out)) return out;
         int i = 0;
         for (int z = box.minZ(); z <= box.maxZ(); z++) {
             for (int x = box.minX(); x <= box.maxX(); x++) {

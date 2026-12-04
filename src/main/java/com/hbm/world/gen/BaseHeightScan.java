@@ -38,6 +38,7 @@ final class BaseHeightScan {
         if (cellCountY <= 0) return true;
         Aquifer.FluidPicker fluids = generator.globalFluidPicker.get();
         int cellCount = 16 / noise.getCellWidth();
+        int cellMinY = Mth.floorDiv(noise.minY(), noise.getCellHeight());
         for (int chunkZ = box.minZ() >> 4; chunkZ <= box.maxZ() >> 4; chunkZ++) {
             for (int chunkX = box.minX() >> 4; chunkX <= box.maxX() >> 4; chunkX++) {
                 NoiseChunk chunk =
@@ -51,16 +52,26 @@ final class BaseHeightScan {
                                 settings,
                                 fluids,
                                 Blender.empty());
-                scan(
-                        chunk,
-                        chunkX << 4,
-                        chunkZ << 4,
-                        cellCount,
-                        noise,
-                        settings.defaultBlock(),
-                        cellCountY,
-                        box,
-                        out);
+                // backport-fix: BF-156 worldgen mods may build the noise chunk over a narrower height
+                // than the generator's settings (UltraTerraForged: per chunk, a few dozen cells instead
+                // of 48); scanning the full column then read past its slices
+                // (ArrayIndexOutOfBoundsException in NoiseInterpolator.selectCellYZ, structures in that
+                // chunk failed). Such generators get the generator's own getBaseHeight per column
+                if (chunk.cellCountY != cellCountY || chunk.cellNoiseMinY != cellMinY) return false;
+                try {
+                    scan(
+                            chunk,
+                            chunkX << 4,
+                            chunkZ << 4,
+                            cellCount,
+                            noise,
+                            settings.defaultBlock(),
+                            cellCountY,
+                            box,
+                            out);
+                } catch (IndexOutOfBoundsException e) {
+                    return false;
+                }
             }
         }
         return true;

@@ -49,7 +49,7 @@ public class EntityFallingBlockNT extends FallingBlockEntityCompat {
         return entity;
     }
 
-    static EntityFallingBlockNT create(Level level, BlockPos pos, BlockState state) {
+    public static EntityFallingBlockNT create(Level level, BlockPos pos, BlockState state) {
         EntityFallingBlockNT entity =
                 new EntityFallingBlockNT(ModEntities.FALLING_BLOCK_NT.get(), level);
         entity.blockState =
@@ -221,11 +221,17 @@ public class EntityFallingBlockNT extends FallingBlockEntityCompat {
                                         blockEntity.setChanged();
                                     }
                                 }
-                            } else if (this.dropItem
-                                    && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            } else {
+                                // backport-fix: BF-162 as in 1.7.10 (setDead before trying to place) the
+                                // faller is gone either way; 1.21's FallingBlockEntity kept one without
+                                // dropItem forever when setBlock refused (the same block already there),
+                                // so fallen leaves landing on leaves piled up as stuck entities
                                 this.discard();
-                                this.callOnBrokenAfterFall(block, pos);
-                                this.spawnAtLocation(block);
+                                if (this.dropItem
+                                        && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                                    this.callOnBrokenAfterFall(block, pos);
+                                    this.spawnAtLocation(block);
+                                }
                             }
                         } else {
                             this.discard();

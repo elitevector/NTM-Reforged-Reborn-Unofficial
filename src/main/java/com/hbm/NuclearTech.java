@@ -219,6 +219,7 @@ public final class NuclearTech {
         ArmorSuitEffects.init();
         ChunkUtil.init();
         ChunkPublication.init();
+        com.hbm.blocks.generic.WasteLeaves.init(); // backport-fix: BF-162 stuck fallen leaves from older saves
         com.hbm.backport.ChunkFullSafetyNet.init();
         com.hbm.uninos.graph.PhysicalGraph.init(); // backport-fix: BF-097 redraws deferred out of chunk loading // backport-fix: BF-037 safety net behind ChunkPublication
         AssembledMembers.init();

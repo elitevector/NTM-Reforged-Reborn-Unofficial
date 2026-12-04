@@ -5,10 +5,13 @@ package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.client.ClientEffects;
+import com.hbm.entity.item.EntityFallingBlockNT;
 import com.hbm.particle.HbmEffectNT;
+import com.hbm.platform.NeoForgeServerEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -27,7 +30,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.hbm.backport.compat.BlockCompat;
@@ -93,6 +95,27 @@ public class WasteLeaves extends BlockCompat implements SimpleWaterloggedBlock {
         return Shapes.empty();
     }
 
+    /**
+     * backport-fix: BF-162 fallen leaves stuck before the fix are vanilla falling blocks saved with
+     * the world; they never land, so they are cleared when they load.
+     */
+    public static void init() {
+        NeoForgeServerEvents.onEntityLoad(
+                (entity, level) -> {
+                    if (entity.getType() == EntityType.FALLING_BLOCK
+                            && entity instanceof FallingBlockEntity falling
+                            && !falling.dropItem
+                            && falling.getBlockState().is(ModBlocks.LEAVES_LAYER.get())) {
+                        MinecraftServer server = level.getServer();
+                        server.tell(
+                                server.wrapRunnable(
+                                        () -> {
+                                            if (!falling.isRemoved()) falling.discard();
+                                        }));
+                    }
+                });
+    }
+
     @Override
     protected void randomTick(
             BlockState state, ServerLevel level, BlockPos pos, RandomSource rand) {
@@ -100,16 +123,11 @@ public class WasteLeaves extends BlockCompat implements SimpleWaterloggedBlock {
             level.removeBlock(pos, false);
 
             if (level.getBlockState(pos.below()).isAir()) {
-                FallingBlockEntity leaves =
-                        new FallingBlockEntity(EntityType.FALLING_BLOCK, level);
-                leaves.blockState = ModBlocks.LEAVES_LAYER.get().defaultBlockState();
-                leaves.blocksBuilding = true;
-                leaves.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                leaves.setDeltaMovement(Vec3.ZERO);
-                leaves.xo = leaves.getX();
-                leaves.yo = leaves.getY();
-                leaves.zo = leaves.getZ();
-                leaves.setStartPos(pos);
+                // backport-fix: BF-162 NTM's faller, which disappears on landing like 1.7.10's; the
+                // vanilla one stayed forever when it landed on fallen leaves already there
+                EntityFallingBlockNT leaves =
+                        EntityFallingBlockNT.create(
+                                level, pos, ModBlocks.LEAVES_LAYER.get().defaultBlockState());
                 leaves.time = FALL_TIME;
                 leaves.dropItem = false;
                 level.addFreshEntity(leaves);

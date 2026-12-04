@@ -131,7 +131,7 @@ public final class RecipeInputState {
 
     public static boolean preservesRemainder(ItemStack stack) {
         ItemStackTemplate template = ItemStackTemplate.remainderOf(stack);
-        if (template == null) return false;
+        if (template == null) return wornOutOnLastUse(stack);
         ItemStack remaining = template.create();
         for (var change : stack.getComponentsPatch().entrySet()) {
             DataComponentType<?> type = change.getKey();
@@ -141,6 +141,27 @@ public final class RecipeInputState {
                     && remaining.getDamageValue() == stack.getDamageValue() + 1) continue;
             if (!Objects.equals(stack.get(type), remaining.get(type))) return false;
         }
+        return true;
+    }
+
+    /**
+     * backport-fix: BF-153 laboratory glassware (and other crafting tools that wear down) at its
+     * last point of durability did one more craft in 1.7.10 and broke: the container item went past
+     * its max damage and Forge destroyed it. Here it has no remainder then, so the recipe refused it
+     * and the tool stayed in the grid forever, worn out but never gone. Now that last use crafts and
+     * the tool is used up.
+     */
+    private static boolean wornOutOnLastUse(ItemStack stack) {
+        return stack.getItem() instanceof ItemCraftingDegradation
+                && stack.isDamageableItem()
+                && stack.getDamageValue() >= stack.getMaxDamage()
+                && onlyDamage(stack);
+    }
+
+    private static boolean onlyDamage(ItemStack stack) {
+        for (var change : stack.getComponentsPatch().entrySet())
+            if (change.getKey() != DataComponents.DAMAGE && !recipeNeutral(change.getKey()))
+                return false;
         return true;
     }
 

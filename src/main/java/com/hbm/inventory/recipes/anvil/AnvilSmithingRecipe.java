@@ -5,13 +5,13 @@ package com.hbm.inventory.recipes.anvil;
 
 import com.hbm.config.BalanceConfig;
 import com.hbm.inventory.recipes.ingredient.CountIngredient;
-import com.hbm.inventory.recipes.ingredient.RecipeInputState;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
 import com.hbm.items.food.FoodAdditives;
 import com.hbm.items.special.ItemHot;
+import com.hbm.registration.ItemStates;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -190,12 +190,27 @@ public class AnvilSmithingRecipe extends GenericRecipe {
             return ItemHot.getHeat(input, gameTime) >= 0.5D
                     && input.getCount() >= recipe.count()
                     && recipe.ingredient().test(input)
-                    && RecipeInputState.only(
-                            input,
-                            ModDataComponents.HOT_ITEM_HEAT.get(),
-                            ModDataComponents.HOT_UNTIL.get());
+                    && onlyHeatAndState(input);
         }
         return recipe.test(input);
+    }
+
+    /**
+     * backport-fix: BF-152 a hot input may carry its heat and its item state (the fold count of
+     * dusted steel), nothing else. Only the heat was allowed, so dusted steel folded once (fold
+     * count 1 is a changed component, 0 is the default) never matched again: stage 2 and chainsteel
+     * could not be smithed. The ingredient itself already checks the fold count of the recipe.
+     */
+    private static boolean onlyHeatAndState(ItemStack input) {
+        var state = ItemStates.of(input.getItem());
+        for (var change : input.getComponentsPatch().entrySet()) {
+            var type = change.getKey();
+            if (type == ModDataComponents.HOT_ITEM_HEAT.get()
+                    || type == ModDataComponents.HOT_UNTIL.get()
+                    || state.contains(type)) continue;
+            return false;
+        }
+        return true;
     }
 
     public long expiresAt(ItemStack left, ItemStack right) {

@@ -259,14 +259,18 @@ public class BlockEntityMachineElectrolyser extends BlockEntityMachineBase
         ElectrolyserFluidRecipe recipe =
                 ElectrolyserFluidRecipes.INSTANCE.getRecipe(tanks[0].getTankType());
         if (recipe == null) return false;
-        if (recipe.inputFluid[0].amount() > tanks[0].getFill()) return false;
         FluidStackNTM output1 = recipe.outputFluid[0];
         FluidStackNTM output2 = secondOutput(recipe);
-        if (output1.type() == tanks[1].getTankType()
-                && output1.amount() + tanks[1].getFill() > tanks[1].getMaxFill()) return false;
-        if (output2 != null
-                && output2.type() == tanks[2].getTankType()
-                && output2.amount() + tanks[2].getFill() > tanks[2].getMaxFill()) return false;
+        // backport-fix: BF-157 as in 1.7.10 the output tanks take the recipe's fluids right away,
+        // before the input amount is checked; they changed only after the first operation, so with
+        // heavy water but less than 2000 mB in the tank the GUI kept showing hydrogen and the
+        // machine looked like it made hydrogen instead of deuterium
+        tanks[1].setTankType(output1.type());
+        tanks[2].setTankType(output2 != null ? output2.type() : null);
+        if (recipe.inputFluid[0].amount() > tanks[0].getFill()) return false;
+        if (output1.amount() + tanks[1].getFill() > tanks[1].getMaxFill()) return false;
+        if (output2 != null && output2.amount() + tanks[2].getFill() > tanks[2].getMaxFill())
+            return false;
 
         for (int i = 0; i < recipe.outputItems().length; i++) {
             ItemStack slot = inventory.get(11 + i);

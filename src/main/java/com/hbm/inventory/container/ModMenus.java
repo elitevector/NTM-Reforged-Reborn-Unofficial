@@ -43,6 +43,7 @@ import com.hbm.items.tool.ItemAmmoBag;
 import com.hbm.items.tool.ItemCasingBag;
 import com.hbm.items.tool.ItemLeadBox;
 import com.hbm.items.tool.ItemPlasticBag;
+import com.hbm.items.tool.ItemRebornBackpack;
 import com.hbm.items.tool.ItemToolBox;
 import com.hbm.registration.NeoForgeRegistrar;
 import com.hbm.registration.RegistryHandle;
@@ -62,6 +63,7 @@ public final class ModMenus {
     public static RegistryHandle<MenuType<MenuItemBox>> AMMO_BAG;
     public static RegistryHandle<MenuType<MenuItemBox>> CASING_BAG;
     public static RegistryHandle<MenuType<MenuItemBox>> PLASTIC_BAG;
+    public static RegistryHandle<MenuType<MenuItemBox>> BACKPACK;
     public static RegistryHandle<MenuType<MenuRebarPlacer>> REBAR_PLACER;
     public static RegistryHandle<MenuType<MenuMachineCentrifuge>> MACHINE_CENTRIFUGE;
     public static RegistryHandle<MenuType<MenuMachineGasCent>> MACHINE_GASCENT;
@@ -697,6 +699,12 @@ public final class ModMenus {
                         "plastic_bag",
                         (id, inv) ->
                                 new MenuItemBox(PLASTIC_BAG.get(), id, inv, ItemPlasticBag.LAYOUT));
+        BACKPACK =
+                NeoForgeRegistrar.registerMenu(
+                        "backpack",
+                        (id, inv) ->
+                                new MenuItemBox(
+                                        BACKPACK.get(), id, inv, ItemRebornBackpack.LAYOUT));
         REBAR_PLACER = NeoForgeRegistrar.registerMenu("rebar_placer", MenuRebarPlacer::new);
 
         for (CrateType type : CrateType.values()) {

@@ -7691,6 +7691,9 @@ public final class ModItems {
             Reg.item("neutrino_lens", ItemModLens::new, Item.Properties::new).addTo(ARMOR_MOD_ALL);
     public static final RegistryHandle<ItemToolBox> TOOLBOX =
             Reg.item("toolbox", ItemToolBox::new, () -> new Item.Properties().stacksTo(1));
+    public static final RegistryHandle<ItemRebornBackpack> BACKPACK_REINFORCED_STEEL =
+            Reg.item("backpack_reinforced_steel", ItemRebornBackpack::new, Item.Properties::new)
+                    .addTo(MISC_ALL);
     public static final RegistryHandle<ItemAmmoBag> AMMO_BAG =
             Reg.item(
                     "ammo_bag",

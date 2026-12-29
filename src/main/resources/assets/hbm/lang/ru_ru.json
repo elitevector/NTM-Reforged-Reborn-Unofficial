@@ -6354,6 +6354,8 @@
   "item.hbm.titanium_plate": "Титановый нагрудник",
   "item.hbm.titanium_shovel": "Титановая лопата",
   "item.hbm.titanium_sword": "Титановый меч",
+  "item.hbm.backpack_reinforced_steel": "Рюкзак из армированной стали",
+  "tooltip.hbm.backpack.storage_capacity": "Вместимость: %s слотов",
   "item.hbm.toolbox": "Ящик для инструментов",
   "item.hbm.toothpicks": "Зубочистки",
   "item.hbm.train_cargo_tram": "Трамвай с плоской платформой",

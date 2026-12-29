@@ -1160,6 +1160,7 @@ public final class ClientRegistry {
         reg.accept(ModMenus.AMMO_BAG.get(), ScreenItemBox::new);
         reg.accept(ModMenus.CASING_BAG.get(), ScreenItemBox::new);
         reg.accept(ModMenus.PLASTIC_BAG.get(), ScreenItemBox::new);
+        reg.accept(ModMenus.BACKPACK.get(), ScreenItemBox::new);
         reg.accept(ModMenus.REBAR_PLACER.get(), ScreenRebarPlacer::new);
     }
 

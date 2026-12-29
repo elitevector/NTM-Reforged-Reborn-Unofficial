@@ -152,7 +152,8 @@ public class MenuItemBox extends NtmContainerMenu {
         }
         if (type == ModMenus.PLASTIC_BAG.get()
                 || type == ModMenus.TOOLBOX.get()
-                || type == ModMenus.CONTAINMENT_BOX.get()) return true;
+                || type == ModMenus.CONTAINMENT_BOX.get()
+                || type == ModMenus.BACKPACK.get()) return true;
         for (var component : stack.getComponentsPatch().entrySet()) {
             if (component.getKey() != DataComponents.DAMAGE
                     && !ItemStates.isState(component.getKey())) {

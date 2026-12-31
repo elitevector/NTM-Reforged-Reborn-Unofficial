@@ -6,13 +6,16 @@ Additional terms under GPL-3.0 section 7 apply: see NOTICE.md
 
 # Compatibility
 
-All of these are optional. NTM: DE runs fine on its own, and every integration switches on by itself when
-the other mod is installed.
+Integrations are optional unless the table says otherwise. NTM: DE remains playable without any of the mods below.
 
 | Mod | Status | What you get |
 |---|:---:|---|
 | **Create: Aeronautics / Sable** | ✅ | Machines, cables, pipes and multiblocks work on airships and other physics builds |
 | **Create** | ✅ | Plays nicely: NTM bundles the same Flywheel and Ponder that Create 6 uses. From 1.0.0-beta.5: Engineer's Goggles go into an NTM helmet (helmet or extra slot of the armor modification table) and work from there. Electric motors turn NTM's HE into rotation: the Electric Motor (64 RPM, 1024 SU) and the Desh Electric Motor (128 RPM, 8192 SU) pay HE for the load on their shaft, about what an NTM machine pays for the same work. Radio torches, drone waypoints, spotlights and charges ride contraptions |
+| **AE2** | 🟡 | Existing NTM transfer capabilities are bridged to NeoForge item/fluid/energy capabilities. AE2's Storage Bus and Pattern Provider can interact with NTM inventories or fluid handlers on blocks that expose the corresponding standard capability. This does **not** connect NTM HE to AE2's power network; individual machine sides and filters still apply. |
+| **OpenComputers: Rebooted** | 🛠️ | Dedicated NTM drivers are in development. The existing CC: Tweaked peripheral layer is not an OpenComputers implementation; do not assume CC peripherals appear in OC:R. |
+| **Superb Warfare** | 🛠️ | Dedicated vehicle, weapon, projectile and damage interoperability is in development. Basic vanilla entity interactions are not a substitute for full NTM/SBW integration. |
+| **Explosion Overhaul: A New Level of Destruction** | 🛠️ | Compatibility is under investigation. NTM has custom explosion engines that do not all use the vanilla explosion pipeline, so visual effects, shockwaves, damage and block destruction must be integrated without processing the same blast twice. |
 | **JEI** | ✅ | Every NTM recipe type |
 | **REI** | ✅ | Every NTM recipe type, the same pages as in JEI |
 | **Jade** | ✅ | Energy and fluid info; looking at any part of a multiblock shows its core |
@@ -60,8 +63,8 @@ that's a lot faster, and the lag spike after a large blast is much shorter. One 
 behind Create: Aeronautics) refuses to start next to ScalableLux, so it's one or the other. If you fly
 airships, skip ScalableLux: NTM works fine without it, the relight just takes longer.
 
-**Airships.** When you assemble a ship with a machine on board, make sure the *whole* multiblock is part of
-the build (Super Glue helps). If only one block of a multiblock gets picked up, the machine breaks apart.
+**Airships.** When you assemble a ship with a machine on board, make sure the *whole* multiblock is part of the
+build (Super Glue helps). If only one block of a multiblock gets picked up, the machine breaks apart.
 
 **Performance flag.** Adding the JVM argument `--add-modules=jdk.incubator.vector` turns on faster SIMD code
 for radiation and noise. Without it the mod falls back to plain Java, which works just as well, only slower

@@ -234,11 +234,14 @@ public final class NuclearTechNeoForge {
                 (RegisterCapabilitiesEvent event) -> {
                     NtmCapabilities.declareAll(!DatagenModLoader.isRunningDataGen());
                     NeoForgeCaps.flush(event);
-                    // backport: no AE2 integration in DE (AE2Capabilities is not registered)
+                    // AE2 uses the standard NeoForge item/fluid capabilities exported by TransferBridge; no AE2-only capability is needed.
                 });
         modBus.addListener(
                 (FMLCommonSetupEvent event) -> {
                     NuclearTech.commonSetup();
+                    // OpenComputers: Rebooted adapter driver (the integration class is linked only when OC:R is installed)
+                    if (ModList.get().isLoaded("opencomputers"))
+                        com.hbm.compat.opencomputers.OpenComputersCompat.register();
                     // backport: Create: Aeronautics assembles NTM multiblocks whole (SimulatedCompat)
                     if (ModList.get().isLoaded("simulated"))
                         com.hbm.backport.SimulatedCompat.register();

@@ -78,7 +78,7 @@ side = "BOTH"
 [[dependencies.hbm]]
 modId = "opencomputers"
 type = "optional"
-versionRange = "[7.0.0-alpha,)"
+versionRange = "[1.9.5,)"
 ordering = "AFTER"
 side = "BOTH"
 

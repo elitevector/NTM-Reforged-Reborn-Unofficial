@@ -241,7 +241,7 @@ public final class NuclearTechNeoForge {
                     NuclearTech.commonSetup();
                     // OpenComputers: Rebooted adapter driver (the integration class is linked only when OC:R is installed)
                     if (ModList.get().isLoaded("opencomputers"))
-                        com.hbm.compat.opencomputers.OpenComputersCompat.register();
+                        event.enqueueWork(com.hbm.compat.opencomputers.OpenComputersCompat::register);
                     // backport: Create: Aeronautics assembles NTM multiblocks whole (SimulatedCompat)
                     if (ModList.get().isLoaded("simulated"))
                         com.hbm.backport.SimulatedCompat.register();

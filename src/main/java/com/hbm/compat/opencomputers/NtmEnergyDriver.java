@@ -13,6 +13,7 @@ import li.cil.oc.api.network.ManagedEnvironment;
 import li.cil.oc.api.network.Visibility;
 import li.cil.oc.api.prefab.AbstractManagedEnvironment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -28,6 +29,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  */
 final class NtmEnergyDriver implements DriverBlock {
 
+    private static boolean isNtmBlock(Level level, BlockPos pos) {
+        return "hbm".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getNamespace());
+    }
+
     private static BlockCapabilityCache<IEnergyStorage, Direction> createCache(
             ServerLevel level, BlockPos pos, Direction side) {
         return BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, level, pos, side);
@@ -35,13 +40,13 @@ final class NtmEnergyDriver implements DriverBlock {
 
     @Override
     public boolean worksWith(Level level, BlockPos pos, Direction side) {
-        if (!(level instanceof ServerLevel serverLevel)) return false;
+        if (!(level instanceof ServerLevel serverLevel) || !isNtmBlock(level, pos)) return false;
         return createCache(serverLevel, pos, side).getCapability() != null;
     }
 
     @Override
     public ManagedEnvironment createEnvironment(Level level, BlockPos pos, Direction side) {
-        if (!(level instanceof ServerLevel serverLevel)) return null;
+        if (!(level instanceof ServerLevel serverLevel) || !isNtmBlock(level, pos)) return null;
         BlockCapabilityCache<IEnergyStorage, Direction> cache = createCache(serverLevel, pos, side);
         if (cache.getCapability() == null) return null;
         return new NtmEnergyEnvironment(cache);
